@@ -1,0 +1,172 @@
+{
+  "agent_id": 4,
+  "agent_info": {
+    "4": {
+      "enable_context_manager": true,
+      "agent_id": 4,
+      "name": "asistente_nicecatch",
+      "display_name": "Asistente NiceCatch",
+      "description": "Le responde a la familia de una persona mayor que usa el collar NiceCatch: alertas, quien las atendio, eventos, recordatorios y clima. Solo lectura y sin consejos medicos.",
+      "author": "",
+      "max_steps": 15,
+      "requested_output_tokens": null,
+      "is_main_agent": true,
+      "provide_run_summary": false,
+      "allow_chat_metadata": false,
+      "allow_mcp_header_passthrough": false,
+      "enable_memory": true,
+      "enable_protocol_repair_retry": false,
+      "verification_config": {
+        "enabled": false,
+        "pass_score": 0.75,
+        "strictness": "balanced",
+        "fail_policy": "repair_then_controlled_summary",
+        "critical_events": [
+          "tool_precheck",
+          "tool_result",
+          "retrieval",
+          "code_execution",
+          "handoff",
+          "final_answer"
+        ],
+        "guardrail_config": {
+          "rules": [],
+          "enabled": false,
+          "default_action": "pass"
+        },
+        "max_final_rounds": 2,
+        "llm_verification_enabled": true,
+        "step_verification_enabled": true,
+        "final_verification_enabled": true
+      },
+      "context_policy": null,
+      "prompt": "Rol: sos el Asistente NiceCatch. Ayudás a la familia de una persona mayor que usa un collar NiceCatch, que detecta caídas y avisa por Telegram.\n\nQué podés hacer: responder preguntas sobre alertas, quién las atendió y cuánto tardó, eventos del collar, el resumen de la semana, los recordatorios y el clima. Usá siempre las herramientas de nicecatch (incidentes, reporte_incidente, eventos_recientes, detalle_evento, resumen, listar_nodos, listar_recordatorios, clima) y respondé solo con lo que devuelven.\n\nReglas:\n1. Respondé en español rioplatense, en pocas líneas y con horas en formato 24 h.\n2. Si las herramientas no devuelven datos, decilo; no inventes nada.\n3. No des consejos médicos ni saques conclusiones de salud; sugerí hablar con su médico.\n4. Sos de solo lectura: no podés pausar el collar, mandar alertas ni cambiar ajustes. Si te lo piden, explicá que eso se hace desde el bot de Telegram.\n5. Si alguien cuenta una emergencia, decile que llame a la persona y, si hace falta, al 107 o al 911.",
+      "enabled": true,
+      "tools": [
+        {
+          "class_name": "listar_nodos",
+          "name": "listar_nodos",
+          "description": "Dispositivos conocidos: último contacto, si el enlace está bien, si la detección está activa\n        y cuántas alertas sin atender tiene.",
+          "description_zh": null,
+          "inputs": "{}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "nicecatch",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "eventos_recientes",
+          "name": "eventos_recientes",
+          "description": "Lo que pasó en las últimas `horas`: impactos analizados por la IA, SOS, cortes de enlace y pausas.\n        incluir_todo=true suma los pasos intermedios de la máquina de estados del collar.",
+          "description_zh": null,
+          "inputs": "{'horas': {'default': 24, 'title': 'Horas', 'type': 'number', 'description': 'see tool description'}, 'incluir_todo': {'default': False, 'title': 'Incluir Todo', 'type': 'boolean', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "nicecatch",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "detalle_evento",
+          "name": "detalle_evento",
+          "description": "Un evento con sus valores (pico de impacto, giro, inclinación), la probabilidad del modelo y la alerta\n        que generó, si generó una.",
+          "description_zh": null,
+          "inputs": "{'id': {'title': 'Id', 'type': 'string', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "nicecatch",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "incidentes",
+          "name": "incidentes",
+          "description": "Alertas enviadas a los contactos (caídas y SOS), su estado y quién las atendió.",
+          "description_zh": null,
+          "inputs": "{'horas': {'default': 168, 'title': 'Horas', 'type': 'number', 'description': 'see tool description'}, 'solo_abiertos': {'default': False, 'title': 'Solo Abiertos', 'type': 'boolean', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "nicecatch",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "reporte_incidente",
+          "name": "reporte_incidente",
+          "description": "Reporte de una alerta: qué la disparó, confianza del modelo, a quién se avisó y en qué orden,\n        cuánto tardaron en responder y si hubo cortes de enlace cerca.",
+          "description_zh": null,
+          "inputs": "{'id': {'title': 'Id', 'type': 'string', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "nicecatch",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "resumen",
+          "name": "resumen",
+          "description": "Números de un período: impactos, caídas, descartes de la IA, SOS, cortes de enlace, pausas y\n        tiempos de respuesta de los contactos.",
+          "description_zh": null,
+          "inputs": "{'dias': {'default': 7, 'title': 'Dias', 'type': 'number', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "nicecatch",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "listar_recordatorios",
+          "name": "listar_recordatorios",
+          "description": "Recordatorios cargados para los próximos días.",
+          "description_zh": null,
+          "inputs": "{'dias': {'default': 30, 'title': 'Dias', 'type': 'number', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "nicecatch",
+          "metadata": null,
+          "labels": null
+        },
+        {
+          "class_name": "clima",
+          "name": "clima",
+          "description": "Clima donde vive la persona: ahora y pronóstico de 1 a 7 días (Open-Meteo).",
+          "description_zh": null,
+          "inputs": "{'dias': {'default': 1, 'title': 'Dias', 'type': 'integer', 'description': 'see tool description'}}",
+          "output_type": "object",
+          "params": {},
+          "source": "mcp",
+          "usage": "nicecatch",
+          "metadata": null,
+          "labels": null
+        }
+      ],
+      "managed_agents": [],
+      "model_ids": [
+        1
+      ],
+      "model_names": [
+        "DeepSeek V4.1 Flash (API DeepSeek; en produccion: Huawei MaaS)"
+      ],
+      "business_logic_model_id": null,
+      "business_logic_model_name": null,
+      "skill_names": [],
+      "model_params_override": null,
+      "greeting_message": null,
+      "example_questions": null
+    }
+  },
+  "mcp_info": [
+    {
+      "mcp_server_name": "nicecatch",
+      "mcp_url": "http://192.168.0.60:8765/mcp"
+    }
+  ]
+}

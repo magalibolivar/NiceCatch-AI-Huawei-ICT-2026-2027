@@ -17,8 +17,11 @@ De Huawei: el agente (ModelEngine Nexent), las herramientas (MCP de NiceCatch), 
 
 Funciona: Nexent v2.9.2, modelo DeepSeek V4.1 Flash («Available»), MCP `nicecatch` con sus 8 herramientas,
 agente «Asistente NiceCatch» publicado (v1). Por ahora usa los **datos de prueba** del servidor MCP
-(`datos_de_prueba.py`, una semana inventada): no son alertas reales. Capturas 18 a 21 en
-`docs/evidencias/capturas`.
+(`datos_de_prueba.py`, una semana inventada): no son alertas reales. Capturas 18 a 22 en
+`docs/evidencias/capturas`. La configuración exportada del agente (sin claves) está en
+`nube/despliegue/nexent_agente_asistente_nicecatch.json`: en un Nexent nuevo, Agent Configuration → Import,
+y después elegir el modelo y el MCP de ese tenant. En el chat publicado conviene apagar la memoria («Turn off
+memory»): no hay modelo de embeddings y así no se guarda nada de las conversaciones.
 
 Lo que encontramos y cómo lo resolvimos:
 
