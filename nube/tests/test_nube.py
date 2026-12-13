@@ -1,5 +1,5 @@
 """
-Prueba de punta a punta de la parte de nube de GuardLife AI, sin cuenta de Huawei Cloud.
+Prueba de punta a punta de la parte de nube de NiceCatch, sin cuenta de Huawei Cloud.
 
   1. Genera líneas del Master con el código C real (tests_host/window_pipeline.c)
      sobre ensayos de FallAllD.
@@ -86,11 +86,11 @@ def test_local_bridge(lines, truth):
     return decisions
 
 
-def iotda_event(line, device="guardlife-collar-001"):
+def iotda_event(line, device="nicecatch-collar-001"):
     import serial_bridge
     body = json.loads(serial_bridge.iotda_payload(json.loads(line)))
     return {"resource": "device.message", "event": "report", "event_time": "20261126T170000Z",
-            "notify_data": {"header": {"device_id": device, "product_id": "guardlife"}, "body": body}}
+            "notify_data": {"header": {"device_id": device, "product_id": "nicecatch"}, "body": body}}
 
 
 class FakeContext:
@@ -103,7 +103,7 @@ class FakeContext:
 
 def test_functiongraph(lines):
     import index
-    ctx = FakeContext({"GUARDLIFE_HISTORY_FILE": str(Path(tempfile.mkdtemp()) / "h.jsonl")})
+    ctx = FakeContext({"NICECATCH_HISTORY_FILE": str(Path(tempfile.mkdtemp()) / "h.jsonl")})
     r = json.loads(index.handler(iotda_event(lines[0]), ctx)["body"])
     check("FunctionGraph: procesa una ventana", r["decision"]["action"] in ("alert", "alert_collar", "alert_ai", "no_alert")
           and r["model_source"] == "modelo local", f"({r['decision']['action']}, {r['latency_ms']} ms)")
@@ -127,7 +127,7 @@ def start_fake_modelarts():
     sys.modules["model_service.python_model_service"] = base
     sys.path.insert(0, str(NUBE / "modelarts"))
     cs = importlib.import_module("customize_service")
-    svc = cs.UserService("guardlife", str(NUBE / "guardlife_ai" / "model.json"))
+    svc = cs.UserService("nicecatch", str(NUBE / "nicecatch" / "model.json"))
 
     class H(BaseHTTPRequestHandler):
         def do_POST(self):
@@ -149,7 +149,7 @@ def start_fake_modelarts():
 
 def test_modelarts(lines):
     import index
-    from guardlife_ai import analyze_window_message
+    from nicecatch import analyze_window_message
     srv, svc = start_fake_modelarts()
     url = f"http://127.0.0.1:{srv.server_port}/"
     r = json.loads(index.handler(iotda_event(lines[1]), FakeContext({"MODELARTS_URL": url}))["body"])
@@ -198,16 +198,16 @@ def test_mqtt(lines):
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
         f.write("\n".join(lines[:3] + ['{"type":"event","event":"impact_detected","state":"impact_confirm"}']) + "\n")
     serial_bridge.main(["--replay", f.name, "--iotda", "--host", "127.0.0.1", "--mqtt-port", str(port),
-                        "--device-id", "guardlife-collar-001", "--secret", "secreto-de-prueba",
-                        "--topic", "test/oc/devices/guardlife-collar-001/sys/messages/up"])
+                        "--device-id", "nicecatch-collar-001", "--secret", "secreto-de-prueba",
+                        "--topic", "test/oc/devices/nicecatch-collar-001/sys/messages/up"])
     time.sleep(1.5)
     sub.loop_stop()
     topics = {t for t, _ in got}
     payload = json.loads(got[0][1]) if got else {}
     check("MQTT: publica cada mensaje", len(got) == 4, f"({len(got)}/4)")
-    check("MQTT: llega al tópico pedido", topics == {"test/oc/devices/guardlife-collar-001/sys/messages/up"}, str(topics))
-    check("MQTT: tópico de IoTDA", serial_bridge.iotda_topic("guardlife-collar-001")
-          == "$oc/devices/guardlife-collar-001/sys/messages/up")
+    check("MQTT: llega al tópico pedido", topics == {"test/oc/devices/nicecatch-collar-001/sys/messages/up"}, str(topics))
+    check("MQTT: tópico de IoTDA", serial_bridge.iotda_topic("nicecatch-collar-001")
+          == "$oc/devices/nicecatch-collar-001/sys/messages/up")
     check("MQTT: formato de sistema (name + content)", payload.get("name") == "window"
           and payload.get("content", {}).get("type") == "window")
     creds = serial_bridge.iotda_credentials("dev123", "abc")

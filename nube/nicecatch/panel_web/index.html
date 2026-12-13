@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>NiceCatch · Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bordo:#881230;--acento:#D50851;--oscuro:#661125;--txt:#2B1218;--txt2:#4A2A32;--txt3:#5B4249;--borde:#EFE6E8;--fondo:#FAF7F5;--rosa:#F7E9ED;--azul:#EEF1F6;--azult:#2E3A52;--rojo:#B3261E;--rojof:#FCEBEA}
+*{box-sizing:border-box}
+body{margin:0;font-family:Montserrat,Arial,sans-serif;color:var(--txt);background:var(--fondo);font-size:16px;line-height:1.5}
+button,input,select{font-family:inherit;font-size:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acento);outline-offset:2px;border-radius:6px}
+a{color:var(--bordo)}
+.app{display:flex;min-height:100vh}
+.side{display:none;flex:0 0 248px;flex-direction:column;gap:20px;padding:24px 16px;background:#fff;border-right:1px solid var(--borde)}
+.side nav,.tabs{display:flex}
+.side nav{flex-direction:column;gap:4px}
+.nav-b{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 14px;border:0;border-radius:12px;background:transparent;color:var(--txt2);font-weight:500;text-align:left}
+.nav-b[aria-current="page"]{background:var(--rosa);color:var(--bordo);font-weight:700;box-shadow:inset 3px 0 0 var(--bordo)}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;background:#fff;border-bottom:1px solid var(--borde)}
+.marca{font-size:20px;font-weight:800;color:var(--oscuro);letter-spacing:-.01em}
+.marca b{color:var(--acento)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;padding:6px 10px;border-radius:999px}
+main{flex:1;padding:18px 16px 110px;max-width:1080px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:24px;line-height:30px;color:var(--oscuro)}
+h2{margin:0;font-size:18px;color:var(--oscuro)}
+.card{background:#fff;border:1px solid var(--borde);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.muted{color:var(--txt3);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{border:1px solid var(--borde);border-radius:16px;background:#fff;padding:14px;display:flex;flex-direction:column;gap:4px}
+.kpi .v{font-size:22px;font-weight:700}
+.estado{border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--txt);color:#fff;font-weight:600}
+.btn2{min-height:46px;padding:0 18px;border-radius:12px;border:1.5px solid var(--txt);background:#fff;color:var(--txt);font-weight:600}
+.btn-urg{background:var(--rojo)}
+.fila{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.alerta{display:flex;gap:12px;text-align:left;padding:14px;border-radius:16px;background:#fff;border:2px solid var(--borde);width:100%}
+.alerta[aria-pressed="true"]{border-color:var(--bordo)}
+.ico{width:40px;height:40px;flex:0 0 40px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.linea{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.linea b{display:inline-block;width:52px;color:var(--bordo)}
+.barras{position:relative;height:200px;display:flex;align-items:flex-end;gap:6px;padding-top:10px}
+.barra{flex:1;min-width:0;height:100%;border:0;padding:0;background:transparent;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.barra span.b{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;display:flex;align-items:flex-end;justify-content:center;font-size:13px;color:var(--txt3)}
+.banda{position:absolute;left:0;right:0;background:rgba(136,18,48,.08);border-top:1px dashed #9F0F3E;border-bottom:1px dashed #9F0F3E}
+.ley{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--txt3)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;border-top:1px solid #F3ECEE;padding:6px 0}
+.tog{width:52px;height:30px;flex:0 0 52px;border:0;border-radius:999px;padding:3px;display:flex}
+.tog span{width:24px;height:24px;border-radius:50%;background:#fff}
+.tabs{position:fixed;left:0;right:0;bottom:0;justify-content:space-around;padding:6px 4px 10px;background:#fff;border-top:1px solid var(--borde)}
+.tab{flex:1;min-height:52px;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--txt2)}
+.tab[aria-current="page"]{color:var(--bordo);font-weight:700}
+.centro{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.caja{max-width:440px;width:100%;display:flex;flex-direction:column;gap:14px}
+.aviso{padding:12px 14px;border-radius:14px;font-size:15px}
+.oculto{display:none!important}
+@media (min-width:880px){.side{display:flex}.tabs{display:none}main{padding-bottom:40px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.dos{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;align-items:start}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="raiz" aria-live="polite"></div>
+<script>
+"use strict";
+const BASE = location.pathname.replace(/\/panel(\/.*)?$/, "/panel");
+const API = BASE + "/api/";
+const raiz = document.getElementById("raiz");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const miles = (n) => n == null ? "—" : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const aprox = (n) => n == null ? null : "unos " + miles(Math.round(n / 100) * 100);
+const dur = (m) => m == null ? "—" : (Math.floor(m / 60) ? `${Math.floor(m / 60)} h ${String(Math.round(m % 60)).padStart(2, "0")}` : `${Math.round(m)} min`);
+const ICO = {inicio:"M3 11l9-7 9 7M5 10v10h5v-6h4v6h5V10",alertas:"M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0",actividad:"M3 12h4l3-7 4 14 3-7h4",noches:"M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z",recordatorios:"M8 3v4M16 3v4M4 9h16M5 5h14v15H5z",permisos:"M16 20v-1a4 4 0 0 0-8 0v1M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM21 20v-1a3 3 0 0 0-2.5-2.9M17 6.2a3 3 0 0 1 0 5.6",accesos:"M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",sesiones:"M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3",mas:"M5 12h.01M12 12h.01M19 12h.01",sos:"M12 3v9M7.5 6.5a7 7 0 1 0 9 0",caida:"M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01",ok:"M5 12l5 5L19 7",wifi:"M3 3l18 18M8.5 16.5a5 5 0 0 1 7 0M12 20h.01"};
+const svg = (k, s = 20) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICO[k]}"></path></svg>`;
+
+let YO = null, VISTA = "inicio", ESTADO = {};
+
+async function api(ruta, opciones = {}) {
+  const r = await fetch(API + ruta, {credentials: "same-origin", headers: {"Content-Type": "application/json"}, ...opciones});
+  if (r.status === 401) { pantallaBienvenida(); throw new Error("sin_sesion"); }
+  if (r.status === 403) return {prohibido: true};
+  return r.json();
+}
+
+// ---------------------------------------------------------------- acceso
+function pantalla(html) { raiz.innerHTML = `<div class="centro"><div class="caja">${html}</div></div>`; }
+function pantallaBienvenida() {
+  pantalla(`<span class="marca">nice<b>catch</b></span>
+    <h1>Entrá con Telegram</h1>
+    <p>No hace falta contraseña. Las personas que eligió quien usa el collar entran desde el chat del bot de NiceCatch.</p>
+    <ol style="margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px">
+      <li>Abrí el chat privado con el bot de NiceCatch.</li><li>Escribí <b>/panel</b>.</li><li>Abrí el link que te llega. Sirve una sola vez y dura 15 minutos.</li></ol>
+    <div class="aviso" style="background:#F6F3F4">¿No usás Telegram? Pedile ayuda al equipo de NiceCatch para entrar. Quien usa el collar decide quién puede ver qué.</div>`);
+}
+async function entrar(token) {
+  pantalla(`<span class="marca">nice<b>catch</b></span><h1 role="status">Verificando tu link…</h1><p class="muted">Esto tarda unos segundos.</p>`);
+  history.replaceState(null, "", BASE + "/");
+  const r = await fetch(API + "canjear", {method: "POST", credentials: "same-origin", headers: {"Content-Type": "application/json"}, body: JSON.stringify({token})});
+  const j = await r.json().catch(() => ({}));
+  if (!j.ok) {
+    pantalla(`<span class="marca">nice<b>catch</b></span><h1>Este link ya no sirve</h1>
+      <p>Los links para entrar sirven una sola vez y duran 15 minutos, para cuidar los datos de quien usa el collar.</p>
+      <p>Pedí uno nuevo: escribile <b>/panel</b> al bot de NiceCatch.</p>
+      <div class="aviso" style="background:#F6F3F4">¿No pediste este link? Avisale al equipo de NiceCatch.</div>`);
+    return;
+  }
+  iniciar();
+}
+async function iniciar() {
+  try { YO = await api("yo"); } catch { return; }
+  if (YO.prohibido) { pantalla(`<h1>Ya no tenés acceso a este panel</h1><p>Cambiaron los permisos de quién puede ver estos datos. Si tenés dudas, lo mejor es hablarlo con quien usa el collar.</p>`); return; }
+  const h = (location.hash || "").replace("#", "");
+  VISTA = SECC.some((s) => s[0] === h) ? h : "inicio";
+  armar();
+}
+
+// ---------------------------------------------------------------- armado
+const SECC = [["inicio","Inicio","inicio",null],["alertas","Alertas","alertas","alertas"],["actividad","Actividad","actividad","rutina"],["noches","Noches","noches","rutina"],["recordatorios","Recordatorios","recordatorios","rutina"],["permisos","Personas y permisos","permisos","titular"],["accesos","Quién miró los datos","accesos","titular"],["sesiones","Sesiones","sesiones",null]];
+const visibles = () => SECC.filter((s) => !s[3] || YO.permisos[s[3]]);
+function armar() {
+  const nav = visibles().map((s) => `<button class="nav-b" data-v="${s[0]}" ${s[0] === VISTA ? 'aria-current="page"' : ""}>${svg(s[2])}${s[1]}</button>`).join("");
+  const tabs = visibles().slice(0, 4).map((s) => `<button class="tab" data-v="${s[0]}" ${s[0] === VISTA ? 'aria-current="page"' : ""}>${svg(s[2], 22)}${s[1].split(" ")[0]}</button>`).join("")
+    + (visibles().length > 4 ? `<button class="tab" data-v="mas" ${visibles().slice(4).some((s) => s[0] === VISTA) ? 'aria-current="page"' : ""}>${svg("mas", 22)}Más</button>` : "");
+  raiz.innerHTML = `<div class="app"><aside class="side"><span class="marca">nice<b>catch</b></span><nav aria-label="Secciones">${nav}</nav>
+    <div class="muted" style="margin-top:auto">Entraste como <b>${esc(YO.nombre)}</b>${YO.rol === "titular" ? " (titular)" : ""}.<br><button class="btn2" id="salir" style="margin-top:8px;min-height:40px">Salir</button></div></aside>
+    <div class="main"><header class="top"><span class="marca">nice<b>catch</b></span><span id="conex"></span></header><main id="vista" tabindex="-1"><p class="muted">Cargando…</p></main>
+    <nav class="tabs" aria-label="Secciones">${tabs}</nav></div></div>`;
+  raiz.querySelectorAll("[data-v]").forEach((b) => b.onclick = () => ir(b.dataset.v));
+  document.getElementById("salir").onclick = salir;
+  mostrar();
+}
+function ir(v) {
+  if (v === "mas") v = visibles().slice(4)[0][0];
+  VISTA = v; location.hash = v; armar();
+}
+async function salir() { await fetch(API + "salir", {method: "POST", credentials: "same-origin"}); pantallaBienvenida(); }
+async function mostrar() {
+  const el = document.getElementById("vista");
+  try { el.innerHTML = await VISTAS[VISTA](); } catch (e) { if (e.message !== "sin_sesion") el.innerHTML = `<div class="aviso" style="background:var(--rojof)">No se pudieron cargar los datos. Probá de nuevo en un rato.</div>`; return; }
+  el.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => ACCIONES[b.dataset.act](b.dataset));
+}
+const sinPermiso = (que) => `<div class="card" style="background:#F6F3F4"><b>${esc(YO.persona)} no compartió ${que} con vos.</b><span>Si querés saber cómo anda, lo mejor es preguntarle.</span></div>`;
+
+// ---------------------------------------------------------------- vistas
+const VISTAS = {
+  async inicio() {
+    const r = await api("resumen");
+    document.getElementById("conex").innerHTML = r.conectado
+      ? `<span class="chip" style="background:var(--azul);color:var(--azult)">Datos hasta ${esc(String(r.ultimo_dato).replace(/^Hoy/, "hoy").replace(/^Ayer/, "ayer"))}</span>`
+      : `<span class="chip" style="background:#F6F3F4;color:#4A3A3F">${svg("wifi", 14)}Sin datos recientes</span>`;
+    const ab = r.alertas_abiertas || [];
+    let est;
+    if (ab.length) est = {f: "var(--rojof)", c: "#8C1D16", e: "Alerta urgente abierta", t: `${ab[0].titulo} · ${ab[0].cuando}. ${ab[0].estado_txt}.`, d: "Llamala ahora. Si no contesta, andá o pedí ayuda al 107 o al 911.", b: true};
+    else if (!r.conectado) est = {f: "#F6F3F4", c: "#4A3A3F", e: "Sin datos recientes", t: r.ultimo_dato ? `El collar no envía datos desde ${r.ultimo_dato}.` : "Todavía no llegaron datos del collar.", d: "Mientras tanto, NiceCatch no puede avisar caídas. Puede ser que haya salido, que se lo haya sacado o que falte Internet. Que no haya datos no significa que esté todo bien: si no supiste de ella hoy, llamala."};
+    else est = {f: "var(--azul)", c: "var(--azult)", e: "Sin alertas abiertas", t: "No hay alertas abiertas.", d: "Esto describe lo que registra el collar, no cómo se siente. Para eso, lo mejor es hablar con ella."};
+    let html = `<div><h1>Hola, ${esc(YO.nombre)}</h1><p class="muted" style="margin:0">${YO.rol === "titular" ? "Esta es tu cuenta: vos decidís qué se comparte." : `Lo que ${esc(r.persona)} eligió compartir con vos.`}</p></div>
+      <section class="estado" style="background:${est.f}"><span style="font-weight:700;color:${est.c}">${est.e}</span><b style="font-size:19px">${esc(est.t)}</b><span>${est.d}</span>
+      ${est.b ? `<div class="fila"><button class="btn btn-urg" data-act="verAlertas">Ver la alerta</button></div>` : ""}</section>`;
+    const k = [];
+    if (r.hoy) k.push(["Pasos hoy (aprox.)", r.hoy.pasos == null ? "Sin datos" : aprox(r.hoy.pasos), `${r.hoy.horas_con_datos} h con datos hoy`]);
+    if (r.hoy !== undefined) k.push(["Anoche en cama", r.anoche ? `unas ${dur(r.anoche.en_cama_min)}` : "Sin datos", r.anoche ? `se incorporó ${r.anoche.levantadas} ${r.anoche.levantadas === 1 ? "vez" : "veces"}` : "estimado por movimiento"]);
+    if (r.alertas_7d !== undefined) k.push(["Alertas (7 días)", String(r.alertas_7d), ab.length ? `${ab.length} abierta${ab.length > 1 ? "s" : ""}` : "ninguna abierta"]);
+    if (k.length) html += `<div class="grid">${k.map((x) => `<div class="kpi"><span class="muted">${x[0]}</span><span class="v">${esc(x[1])}</span><span class="muted">${esc(x[2])}</span></div>`).join("")}</div>`;
+    if (r.cambios !== undefined) {
+      const items = r.aprendiendo ? [`Todavía no hay suficientes días para comparar con su rutina (van ${r.dias_base} de 7).`] : (r.cambios.length ? r.cambios : ["Lo registrado se parece a sus días habituales."]);
+      html += `<section class="card"><h2>Cambios en la rutina</h2><p class="muted" style="margin:0">Comparado con sus propios últimos 14 días, no con otras personas. Un cambio no es bueno ni malo: puede ser un motivo para llamarla, no para preguntarle por los datos.</p>${items.map((t) => `<div style="padding:10px 12px;border-radius:12px;background:var(--azul)">${esc(t)}</div>`).join("")}</section>`;
+    } else if (!YO.permisos.rutina) html += sinPermiso("su actividad");
+    return html;
+  },
+  async alertas() {
+    const r = await api("alertas?dias=30");
+    if (r.prohibido) return sinPermiso("sus alertas");
+    ESTADO.alertas = r.alertas;
+    const sel = r.alertas.find((a) => a.id === ESTADO.sel) || r.alertas[0];
+    if (!sel) return `<h1>Alertas</h1><div class="card"><b>No hubo alertas en los últimos 30 días.</b><span class="muted">Que no haya alertas no significa que no haya pasado nada: si el collar no estaba puesto o no había conexión, no puede avisar.</span></div>`;
+    const lista = r.alertas.map((a) => `<button class="alerta" data-act="elegir" data-id="${a.id}" aria-pressed="${a.id === sel.id}">
+      <span class="ico" style="background:${a.abierta ? "var(--rojof)" : "var(--rosa)"};color:${a.abierta ? "var(--rojo)" : "var(--bordo)"}">${svg(a.sos ? "sos" : "caida")}</span>
+      <span style="display:flex;flex-direction:column;gap:2px"><b>${esc(a.titulo)}${a.clasificacion_txt ? " · " + esc(a.clasificacion_txt.toLowerCase()) : ""}</b><span class="muted">${esc(a.cuando)}</span><span style="font-size:14px;font-weight:700;color:${a.abierta ? "var(--rojo)" : "#23613D"}">${esc(a.estado_txt)}${a.atiende ? " · " + esc(a.atiende) : ""}</span></span></button>`).join("");
+    const acciones = !sel.abierta ? "" : (sel.estado === "acknowledged"
+      ? (ESTADO.confirmar ? `<div class="aviso" style="background:#F6F3F4;display:flex;flex-direction:column;gap:10px" role="alertdialog" aria-label="Confirmar"><b>¿Confirmás que ${esc(YO.persona)} está bien o acompañada? Se dejan de enviar avisos a las demás personas.</b><div class="fila"><button class="btn" data-act="resolver" data-id="${sel.id}">Sí, resuelto</button><button class="btn2" data-act="volver">Volver</button></div></div>`
+        : `<button class="btn2" data-act="confirmar">Marcar como resuelto</button>`)
+      : `<button class="btn" data-act="atender" data-id="${sel.id}">Lo atiendo</button><span class="muted">Primero llamala. Si no contesta, andá o pedí ayuda al 107 o al 911.</span>`);
+    const op = [["si", "Fue caída", "fall"], ["no", "No fue caída", "not_fall"], ["nose", "No sé", "unsure"]];
+    return `<h1>Alertas</h1><div class="dos"><section style="display:flex;flex-direction:column;gap:10px">${lista}</section>
+      <section style="display:flex;flex-direction:column;gap:14px"><div class="card"><span class="muted" style="font-weight:700">1 · ATENCIÓN</span><h2>${esc(sel.titulo)} · ${esc(sel.cuando)}</h2>
+      <span>${sel.sos ? "Pidió ayuda manteniendo apretado el botón del collar." : "Posible caída, sin verificar. Se trata como urgente hasta que alguien hable con ella."}</span>
+      <ol class="linea">${sel.linea.map((l) => `<li><b>${esc(l.hora)}</b>${esc(l.texto)}</li>`).join("")}</ol><div class="fila">${acciones}</div></div>
+      ${sel.sos ? "" : `<div class="card" style="border-style:dashed"><span class="muted" style="font-weight:700">2 · ¿QUÉ PASÓ?</span><span class="muted">No cambia la atención de la alerta. Mejor si lo cuenta ella o lo charlan con ella. No es obligatorio.</span>
+      <div class="fila" role="group" aria-label="Clasificación">${op.map((o) => `<button class="btn2" data-act="clasificar" data-id="${sel.id}" data-valor="${o[0]}" aria-pressed="${sel.clasificacion === o[2]}" style="${sel.clasificacion === o[2] ? "background:var(--txt);color:#fff" : ""}">${o[1]}</button>`).join("")}</div></div>`}</section></div>`;
+  },
+  async actividad() {
+    const p = ESTADO.periodo || "semana";
+    const r = await api("actividad?periodo=" + p);
+    if (r.prohibido) return sinPermiso("su actividad");
+    const max = Math.max(4000, ...r.dias.map((d) => d.pasos || 0), r.rango && r.rango.hasta || 0) * 1.1, H = 170;
+    const banda = r.rango && r.rango.desde != null ? `<div class="banda" aria-hidden="true" style="bottom:${Math.round(r.rango.desde / max * H) + 24}px;height:${Math.round((r.rango.hasta - r.rango.desde) / max * H)}px"></div>` : "";
+    const fmtF = (f) => { const d = new Date(f + "T12:00:00"); return p === "mes" ? `${d.getDate()}/${d.getMonth() + 1}` : ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][d.getDay()]; };
+    const barras = r.dias.map((d, i) => {
+      const sin = d.pasos == null, punteada = sin || d.en_curso || !d.valido;
+      const alto = sin ? 60 : Math.max(4, Math.round(d.pasos / max * H));
+      const aria = `${fmtF(d.fecha)}: ${sin ? "sin datos suficientes" : aprox(d.pasos) + " pasos"}${d.en_curso ? ", día en curso" : ""}${!sin && !d.valido && !d.en_curso ? ", día incompleto" : ""}`;
+      return `<button class="barra" data-act="dia" data-i="${i}" aria-label="${esc(aria)}"><span class="b" style="height:${alto}px;background:${punteada ? "transparent" : "var(--bordo)"};border:${punteada ? "1.5px dashed #7D6369" : "0"}">${sin ? "?" : ""}</span><span style="font-size:13px;color:var(--txt3)">${fmtF(d.fecha)}</span></button>`;
+    }).join("");
+    const det = ESTADO.dia != null && r.dias[ESTADO.dia] ? (() => { const d = r.dias[ESTADO.dia];
+      return d.pasos == null ? `${fmtF(d.fecha)}: casi sin datos (${d.horas_con_datos} h). No es un día sin movimiento: no sabemos.` : `${fmtF(d.fecha)}: ${aprox(d.pasos)} pasos en ${d.horas_con_datos} h con datos${d.en_curso ? " (el día sigue en curso)" : !d.valido ? " (día incompleto: no se compara)" : ""}.`; })()
+      : r.rango && r.rango.desde != null ? `Su rango habitual: entre ${miles(r.rango.desde)} y ${miles(r.rango.hasta)} pasos por día (la mitad central de sus últimos ${r.rango.dias} días completos).` : `Todavía no hay suficientes días completos para calcular su rango habitual (van ${r.rango ? r.rango.dias : 0} de 7).`;
+    return `<div class="fila" style="justify-content:space-between"><h1>Actividad</h1><div class="fila" role="group" aria-label="Período">${["semana", "mes"].map((x) => `<button class="${x === p ? "btn" : "btn2"}" data-act="periodo" data-p="${x}" aria-pressed="${x === p}" style="min-height:40px">${x === "semana" ? "Semana" : "4 semanas"}</button>`).join("")}</div></div>
+      <section class="card"><h2>Pasos estimados por día</h2><div class="barras">${banda}${barras}</div>
+      <div class="ley"><span>■ Día con datos</span><span>⬚ Sin datos, incompleto o en curso</span>${banda ? "<span>▭ Su rango habitual</span>" : ""}</div><div class="aviso" style="background:var(--fondo)">${esc(det)}</div></section>
+      <p class="muted" style="margin:0">Pasos estimados por el movimiento del collar en el cuello: pueden diferir de los de un podómetro o un celular, y con marcha lenta, bastón o andador se cuentan de menos. Todavía no están validados con personas mayores. Solo cuentan las horas con el collar puesto. Un día cuenta como completo con 8 h de datos o más.</p>`;
+  },
+  async noches() {
+    const r = await api("noches");
+    if (r.prohibido) return sinPermiso("sus noches");
+    const pos = (t) => { if (t == null) return null; const d = new Date(t * 1000); let h = d.getHours() + d.getMinutes() / 60; h = h >= 20 ? h - 20 : h + 4; return Math.max(0, Math.min(100, h / 16 * 100)); };
+    const filas = r.noches.slice().reverse().map((n) => { const d = new Date(n.fecha + "T12:00:00"); const dia = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][d.getDay()] + " " + d.getDate();
+      if (!n.valida) return `<div class="sw"><span style="width:64px;font-weight:600">${dia}</span><span class="muted" style="flex:1">Sin datos suficientes de esa noche</span></div>`;
+      const a = pos(n.acostarse_t), b = pos(n.levantarse_t);
+      return `<div class="sw"><span style="width:64px;font-weight:600">${dia}</span><span style="position:relative;flex:1;height:14px;border-radius:5px;background:#F4EEF0"><span style="position:absolute;top:0;bottom:0;left:${a}%;width:${Math.max(2, b - a)}%;background:var(--bordo);border-radius:5px"></span></span><span style="width:150px;text-align:right;font-size:14px">${esc(n.acostarse)}–${esc(n.levantarse)} · ${n.levantadas} ${n.levantadas === 1 ? "vez" : "veces"}</span></div>`; }).join("");
+    return `<h1>Noches (estimadas por movimiento)</h1><div class="aviso" style="background:var(--azul);color:var(--azult)"><b>Tiempo en cama estimado por la postura y el movimiento.</b> No mide el sueño: estar quieta no significa estar dormida, ni incorporarse significa haberse despertado mal. Si se sacó el collar para dormir, todavía no lo sabe.</div>
+      <section class="card"><h2>Últimas 7 noches</h2><div class="muted" style="display:flex;justify-content:space-between;padding-left:64px;padding-right:150px"><span>20 h</span><span>0 h</span><span>4 h</span><span>8 h</span><span>12 h</span></div>${filas}<span class="muted">«Veces»: cuántas veces se incorporó en la cama (sentarse también cuenta).</span></section>`;
+  },
+  async recordatorios() {
+    const r = await api("recordatorios");
+    if (r.prohibido) return sinPermiso("sus recordatorios");
+    return `<h1>Recordatorios</h1>${r.recordatorios.length ? r.recordatorios.map((x) => `<div class="card"><span class="muted" style="font-weight:700;text-transform:uppercase">${esc(x.tipo)}</span><b style="font-size:17px">${esc(x.texto)}</b><span>${esc(x.cuando)}${x.repite ? " · se repite " + esc(x.repite) : ""}</span>${x.cargado_por ? `<span class="muted">Lo cargó ${esc(x.cargado_por)}</span>` : ""}</div>`).join("") : `<div class="card">No hay recordatorios cargados en los próximos 30 días.</div>`}
+      <p class="muted">Para crear uno, escribile al bot en Telegram, por ejemplo: «recordale el turno con la cardióloga el lunes a las 15:30». Crear desde la web: próximamente.</p>`;
+  },
+  async permisos() {
+    const r = await api("permisos");
+    if (r.prohibido) return sinPermiso("esta sección");
+    const sw = (p, k) => { const on = !!p[k], dis = p.rol === "titular" || (p.rol === "grupo" && k === "rutina");
+      return `<span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="font-size:14px;font-weight:600">${on ? "Sí" : "No"}</span><button class="tog" ${dis ? "disabled" : ""} role="switch" aria-checked="${on}" aria-label="${esc(p.nombre)}: ${k === "alertas" ? "alertas urgentes" : "su rutina"}" data-act="permiso" data-id="${esc(p.tg_id)}" data-k="${k}" data-on="${on}" style="justify-content:${on ? "flex-end" : "flex-start"};background:${on ? "var(--bordo)" : "#7D6369"};opacity:${dis ? ".5" : "1"}"><span></span></button></span>`; };
+    return `<h1>Personas y permisos</h1><p style="margin:0">Las alertas urgentes y la rutina son permisos distintos. Podés cambiarlos cuando quieras; el cambio corre desde la próxima consulta.</p>
+      <section class="card">${r.personas.map((p) => `<div style="display:flex;flex-direction:column;gap:4px;padding:10px 0;border-top:1px solid #F3ECEE"><b>${esc(p.nombre)}${p.rol === "titular" ? " (vos, titular)" : p.rol === "grupo" ? " (grupo de Telegram)" : ""}</b>
+        <div class="sw" style="border:0"><span>Alertas urgentes<br><span class="muted">Posible caída o pedido de ayuda</span></span>${sw(p, "alertas")}</div>
+        <div class="sw" style="border:0"><span>Mi rutina<br><span class="muted">${p.rol === "grupo" ? "Un grupo no puede ver la rutina" : "Actividad, noches, recordatorios"}</span></span>${sw(p, "rutina")}</div></div>`).join("")}</section>
+      <p class="muted">Hoy quién recibe los avisos por Telegram lo configura el equipo; estos permisos controlan qué ve cada persona en el panel.</p>`;
+  },
+  async accesos() {
+    const r = await api("accesos");
+    if (r.prohibido) return sinPermiso("esta sección");
+    return `<h1>Quién miró tus datos</h1><section class="card">${r.accesos.length ? r.accesos.map((a) => `<div style="display:flex;gap:12px"><span class="muted" style="width:120px;flex:0 0 120px">${esc(a.cuando)}</span><span><b>${esc(a.quien)}</b> ${esc(a.que)}</span></div>`).join("") : "Todavía nadie entró."}</section>`;
+  },
+  async sesiones() {
+    const r = await api("sesiones");
+    return `<h1>Sesiones abiertas</h1><section class="card">${r.sesiones.map((s) => `<div class="sw"><span><b>${esc(s.quien)}${s.esta ? " · esta sesión" : ""}</b><br><span class="muted">Desde ${esc(s.desde)}${s.navegador ? " · " + esc(s.navegador.slice(0, 60)) : ""}</span></span>${s.esta ? "" : `<button class="btn2" data-act="cerrarSesion" data-id="${s.id}" style="min-height:40px">Cerrar</button>`}</div>`).join("")}</section>
+      <button class="btn" data-act="cerrarSesion" data-id="todas">Cerrar en todos los dispositivos</button>`;
+  },
+};
+
+// ---------------------------------------------------------------- acciones
+const post = (ruta, cuerpo, metodo = "POST") => api(ruta, {method: metodo, body: JSON.stringify(cuerpo || {})});
+const ACCIONES = {
+  verAlertas() { ir("alertas"); },
+  elegir(d) { ESTADO.sel = d.id; ESTADO.confirmar = false; mostrar(); },
+  async atender(d) { await post(`alertas/${d.id}/atender`); mostrar(); },
+  confirmar() { ESTADO.confirmar = true; mostrar(); },
+  volver() { ESTADO.confirmar = false; mostrar(); },
+  async resolver(d) { ESTADO.confirmar = false; await post(`alertas/${d.id}/resolver`, {confirmo: true}); mostrar(); },
+  async clasificar(d) { await post(`alertas/${d.id}/clasificar`, {valor: d.valor}); mostrar(); },
+  periodo(d) { ESTADO.periodo = d.p; ESTADO.dia = null; mostrar(); },
+  dia(d) { ESTADO.dia = Number(d.i); mostrar(); },
+  async permiso(d) { await post(`permisos/${encodeURIComponent(d.id)}`, {[d.k]: d.on !== "true"}, "PUT"); mostrar(); },
+  async cerrarSesion(d) { await post(`sesiones/${d.id}/cerrar`); if (d.id === "todas") pantallaBienvenida(); else mostrar(); },
+};
+
+// ---------------------------------------------------------------- arranque
+window.addEventListener("hashchange", () => {
+  const h = location.hash.slice(1);
+  if (YO && h !== VISTA && visibles().some((s) => s[0] === h)) { VISTA = h; armar(); }
+});
+(function () {
+  const frag = (location.hash || "").slice(1);
+  if (/\/entrar\/?$/.test(location.pathname) && frag) entrar(decodeURIComponent(frag));
+  else iniciar();
+})();
+</script>
+</body>
+</html>

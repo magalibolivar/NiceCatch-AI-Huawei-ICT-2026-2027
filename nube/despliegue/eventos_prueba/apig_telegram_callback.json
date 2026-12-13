@@ -1,0 +1,10 @@
+{
+  "httpMethod": "POST",
+  "path": "/nicecatch/telegram",
+  "isBase64Encoded": true,
+  "headers": {
+    "content-type": "application/json",
+    "x-telegram-bot-api-secret-token": "<TELEGRAM_WEBHOOK_SECRET>"
+  },
+  "body": "eyJ1cGRhdGVfaWQiOiAxLCAiY2FsbGJhY2tfcXVlcnkiOiB7ImlkIjogImNiMSIsICJkYXRhIjogImFjazo8aWQgZGVsIGluY2lkZW50ZT4iLCAiZnJvbSI6IHsiaWQiOiAxMTEsICJmaXJzdF9uYW1lIjogIkhpamEifSwgIm1lc3NhZ2UiOiB7ImNoYXQiOiB7ImlkIjogMTExfX19fQ=="
+}

@@ -20,6 +20,7 @@ typedef enum {
     TELEMETRY_MSG_EVENT,
     TELEMETRY_MSG_STATUS,
     TELEMETRY_MSG_EDGE_AI,
+    TELEMETRY_MSG_ACTIVITY,
 } telemetry_msg_type_t;
 
 typedef struct {
@@ -33,6 +34,8 @@ typedef struct {
     bool ai_fall;                 /* valid when type == EDGE_AI */
     uint32_t ai_impact_ts_ms;     /* valid when type == EDGE_AI */
     uint32_t ai_elapsed_us;       /* valid when type == EDGE_AI */
+    as_minute_t minute;           /* valid when type == ACTIVITY */
+    uint32_t minute_end_s;        /* valid when type == ACTIVITY */
 } telemetry_msg_t;
 
 static const char *TAG = "telemetry";
@@ -60,6 +63,7 @@ static const char *fall_event_name(fall_event_type_t t)
     case FALL_EVENT_FALL_CONFIRMED: return "fall_confirmed";
     case FALL_EVENT_SOS: return "sos";
     case FALL_EVENT_AI_FALL: return "ai_fall";
+    case FALL_EVENT_CHECKIN_OK: return "checkin_ok";
     }
     return "unknown";
 }
@@ -114,6 +118,7 @@ static void print_event(const fall_event_t *ev)
                event_name, state_name, ev->ts_ms, ev->peak_impact_svm_g, ev->tilt_change_deg, ev->peak_gyro_dps);
         break;
     case FALL_EVENT_SOS:
+    case FALL_EVENT_CHECKIN_OK:
         printf("{\"type\":\"event\",\"event\":\"%s\",\"state\":\"%s\",\"ts_ms\":%" PRIu32 "}\n",
                event_name, state_name, ev->ts_ms);
         break;
@@ -126,6 +131,8 @@ static void print_event(const fall_event_t *ev)
 
     if (ev->type == FALL_EVENT_SOS) {
         ESP_LOGE(TAG, "SOS (button held)");
+    } else if (ev->type == FALL_EVENT_CHECKIN_OK) {
+        ESP_LOGW(TAG, "wearer answered the check-in: I'm OK (no alert)");
     } else if (ev->type == FALL_EVENT_AI_FALL) {
         ESP_LOGE(TAG, "FALL DETECTED BY THE ON-PENDANT AI (state machine had rejected it)");
     } else if (ev->type == FALL_EVENT_FALL_CONFIRMED) {
@@ -163,6 +170,14 @@ static void telemetry_task(void *arg)
                        "\"fall\":%s,\"elapsed_ms\":%.1f}\n",
                        msg.ai_impact_ts_ms, msg.ai_probability, msg.ai_fall ? "true" : "false",
                        msg.ai_elapsed_us / 1000.0);
+                break;
+            case TELEMETRY_MSG_ACTIVITY:
+                printf("{\"type\":\"activity_min\",\"end_uptime_s\":%" PRIu32 ",\"activity_mg\":%u,\"steps\":%u,"
+                       "\"still_s\":%u,\"posture\":%u,\"rises\":%u,\"lying_s\":%u,\"std_min_mg\":%u,"
+                       "\"coverage_s\":%u}\n",
+                       msg.minute_end_s, msg.minute.activity_mg, msg.minute.steps, msg.minute.still_s,
+                       msg.minute.posture & 0x0fu, msg.minute.posture >> 4, msg.minute.lying_s, msg.minute.std_min_mg,
+                       msg.minute.coverage_s);
                 break;
             }
         }
@@ -232,4 +247,17 @@ void telemetry_send_edge_ai(float probability, bool fall, uint32_t impact_ts_ms,
         .ai_elapsed_us = elapsed_us,
     };
     xQueueSend(s_queue, &msg, pdMS_TO_TICKS(20));
+}
+
+void telemetry_send_activity_minute(const as_minute_t *minute, uint32_t end_uptime_s)
+{
+    if (!s_queue) {
+        return;
+    }
+    telemetry_msg_t msg = {
+        .type = TELEMETRY_MSG_ACTIVITY,
+        .minute = *minute,
+        .minute_end_s = end_uptime_s,
+    };
+    xQueueSend(s_queue, &msg, 0); /* once a minute; drop if the queue is full */
 }

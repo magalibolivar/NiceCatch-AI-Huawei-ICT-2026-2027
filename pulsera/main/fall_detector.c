@@ -107,17 +107,17 @@ static void update_baseline(const float acc_vec[3], uint32_t ts_ms)
 
 void fall_detector_config_default(fall_detector_config_t *cfg)
 {
-    cfg->freefall_svm_threshold_g = CONFIG_GUARDLIFE_FALL_FREEFALL_SVM_THRESHOLD_MG / 1000.0f;
-    cfg->freefall_min_samples = CONFIG_GUARDLIFE_FALL_FREEFALL_MIN_SAMPLES;
-    cfg->freefall_watch_window_ms = CONFIG_GUARDLIFE_FALL_FREEFALL_WATCH_WINDOW_MS;
-    cfg->impact_svm_threshold_g = CONFIG_GUARDLIFE_FALL_IMPACT_SVM_THRESHOLD_MG / 1000.0f;
-    cfg->confirm_window_ms = CONFIG_GUARDLIFE_FALL_CONFIRM_WINDOW_MS;
-    cfg->still_svm_band_g = CONFIG_GUARDLIFE_FALL_STILL_SVM_BAND_MG / 1000.0f;
-    cfg->still_min_fraction = CONFIG_GUARDLIFE_FALL_STILL_MIN_FRACTION_PCT / 100.0f;
-    cfg->tilt_change_threshold_deg = CONFIG_GUARDLIFE_FALL_TILT_CHANGE_THRESHOLD_DEG;
-    cfg->min_impact_gyro_dps = CONFIG_GUARDLIFE_FALL_MIN_IMPACT_GYRO_DPS;
-    cfg->baseline_ema_time_constant_ms = CONFIG_GUARDLIFE_FALL_BASELINE_EMA_MS;
-    cfg->warmup_ms = CONFIG_GUARDLIFE_FALL_WARMUP_MS;
+    cfg->freefall_svm_threshold_g = CONFIG_NICECATCH_FALL_FREEFALL_SVM_THRESHOLD_MG / 1000.0f;
+    cfg->freefall_min_samples = CONFIG_NICECATCH_FALL_FREEFALL_MIN_SAMPLES;
+    cfg->freefall_watch_window_ms = CONFIG_NICECATCH_FALL_FREEFALL_WATCH_WINDOW_MS;
+    cfg->impact_svm_threshold_g = CONFIG_NICECATCH_FALL_IMPACT_SVM_THRESHOLD_MG / 1000.0f;
+    cfg->confirm_window_ms = CONFIG_NICECATCH_FALL_CONFIRM_WINDOW_MS;
+    cfg->still_svm_band_g = CONFIG_NICECATCH_FALL_STILL_SVM_BAND_MG / 1000.0f;
+    cfg->still_min_fraction = CONFIG_NICECATCH_FALL_STILL_MIN_FRACTION_PCT / 100.0f;
+    cfg->tilt_change_threshold_deg = CONFIG_NICECATCH_FALL_TILT_CHANGE_THRESHOLD_DEG;
+    cfg->min_impact_gyro_dps = CONFIG_NICECATCH_FALL_MIN_IMPACT_GYRO_DPS;
+    cfg->baseline_ema_time_constant_ms = CONFIG_NICECATCH_FALL_BASELINE_EMA_MS;
+    cfg->warmup_ms = CONFIG_NICECATCH_FALL_WARMUP_MS;
 }
 
 esp_err_t fall_detector_init(const fall_detector_config_t *cfg)

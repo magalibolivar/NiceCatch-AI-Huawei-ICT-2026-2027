@@ -15,6 +15,7 @@
 
 #include "esp_err.h"
 
+#include "activity_summary.h"
 #include "fall_detector.h"
 #include "mpu6050.h"
 
@@ -56,6 +57,11 @@ void telemetry_send_status(bool active);
  *        ESP-NOW side only gets the ai_fall event when it's a fall).
  */
 void telemetry_send_edge_ai(float probability, bool fall, uint32_t impact_ts_ms, uint32_t elapsed_us);
+
+/**
+ * @brief Queue a "type":"activity_min" line: one per-minute activity summary (activity_summary.h).
+ */
+void telemetry_send_activity_minute(const as_minute_t *minute, uint32_t end_uptime_s);
 
 #ifdef __cplusplus
 }

@@ -1,4 +1,4 @@
-# Dataset de GuardLife AI
+# Dataset de NiceCatch
 
 Dos fuentes:
 
@@ -33,7 +33,7 @@ más gente nueva que más repeticiones de las mismas personas.
 ### Convertir
 
 ```
-python propio_to_guardlife.py tomas/ --out convertido/propio_100hz.npz --report   # desde dataset/
+python propio_to_nicecatch.py tomas/ --out convertido/propio_100hz.npz --report   # desde dataset/
 ```
 
 Acepta carpetas, CSV sueltos y ZIP (se pueden pasar varios). Ordena cada toma por el `seq`
@@ -45,7 +45,12 @@ baja, etiqueta desconocida o collar trabado.
 Después, evaluar (`modelo/evaluate_propio.py`) y, si se quiere, reentrenar sumándolas
 (`nube/entrenamiento/train_model.py --propio`). Ver `modelo/README.md`.
 
-## FallAllD → formato GuardLife
+El conversor guarda también la **sesión** de cada toma (persona + día, a partir de la hora del
+nombre del archivo: no renombrar los CSV). Para comparar la IA actual con la ajustada con
+nuestras trampas: protocolo en `PROTOCOLO_GRABACION.md`, consentimiento en `CONSENTIMIENTO.md`
+y `modelo/comparar_versiones.py`.
+
+## FallAllD → formato NiceCatch
 
 FallAllD: 15 participantes, sensores en cuello, muñeca y cintura,
 acelerómetro y giroscopio a 238 Hz. Saleh, Abbas y Le Bouquin Jeannès,
@@ -68,7 +73,7 @@ script de los autores.
 
 ```
 pip install numpy pandas scipy
-python fallalld_to_guardlife.py --src raw --inspect   # o --src raw/<nombre del zip>
+python fallalld_to_nicecatch.py --src raw --inspect   # o --src raw/<nombre del zip>
 ```
 
 Muestra en qué eje cae la gravedad en reposo para cada posición. Hay que
@@ -84,7 +89,7 @@ después falla con el nuestro. No te saltees este paso.
 ### 3. Convertir
 
 ```
-python fallalld_to_guardlife.py --src raw --out convertido --axis-map=<lo que elegiste>
+python fallalld_to_nicecatch.py --src raw --out convertido --axis-map=<lo que elegiste>
 ```
 
 Genera:

@@ -4,7 +4,7 @@ Máquina de estados del collar vs. modelo de IA, sobre FallAllD (sensor del cuel
 Compara, ensayo por ensayo:
   A. Máquina de estados sola (el firmware actual).
   B. Híbrido "verificador": la máquina confirma y el modelo puede descartar.
-     Es lo que propone el doc de GuardLife AI.
+     Es lo que propone el doc de NiceCatch.
   C. Híbrido "disparador": la máquina detecta caída libre + impacto y el modelo
      decide en lugar de la etapa de confirmación (quietud, inclinación, giro).
 

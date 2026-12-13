@@ -1,0 +1,30 @@
+{
+  "_comentario": "Regla de reenvío de IoTDA (CreateRoutingRule + CreateRuleAction + UpdateRoutingRule active=true). Fuente: mensajes de dispositivo. Destino principal: la función de FunctionGraph (misma región: IoTDA no invoca funciones de otra región). El archivo en OBS es opcional (--archivar-obs): guarda las ventanas crudas para reentrenar con tomas propias.",
+  "regla": {
+    "rule_name": "nicecatch-mensajes-a-functiongraph",
+    "description": "Cada mensaje del Master (ventanas, eventos, estado, enlace) va a FunctionGraph.",
+    "subject": {"resource": "device.message", "event": "report"},
+    "app_type": "GLOBAL",
+    "select": null,
+    "where": null
+  },
+  "acciones": [
+    {
+      "clave": "functiongraph",
+      "opcional": false,
+      "channel": "FUNCTIONGRAPH_FORWARDING",
+      "channel_detail": {
+        "functiongraph_forwarding": {"func_urn": "${FUNC_URN}", "func_name": "nicecatch"}
+      }
+    },
+    {
+      "clave": "obs",
+      "opcional": true,
+      "channel": "OBS_FORWARDING",
+      "channel_detail": {
+        "obs_forwarding": {"region_name": "${REGION}", "project_id": "${PROJECT_ID}", "bucket_name": "${OBS_BUCKET}",
+                           "file_path": "iotda/archivo"}
+      }
+    }
+  ]
+}

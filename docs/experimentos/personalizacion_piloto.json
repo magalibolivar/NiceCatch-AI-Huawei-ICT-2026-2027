@@ -1,0 +1,6797 @@
+{
+ "design": {
+  "report_p": 0.8,
+  "noise_unsure": 0.1,
+  "noise_flip": 0.05,
+  "hard_neg_rep": 5,
+  "ft": {
+   "epochs": 10,
+   "lr": 0.0003,
+   "replay": 600
+  },
+  "grid": [
+   0.3,
+   0.35,
+   0.4,
+   0.45,
+   0.5,
+   0.55,
+   0.6,
+   0.65,
+   0.7,
+   0.75,
+   0.8,
+   0.85,
+   0.9
+  ],
+  "seeds": 3,
+  "noise": true
+ },
+ "rows": [
+  {
+   "person": "fallalld:1",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 91,
+   "nB": 88,
+   "fb": {
+    "labeled": 35,
+    "labeled_fall": 34,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 38,
+    "adl": 50,
+    "missed_trials": [
+     118,
+     131,
+     149,
+     151,
+     164,
+     170,
+     175
+    ]
+   },
+   "M1": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 38,
+    "adl": 50,
+    "missed_trials": [
+     118,
+     131,
+     149,
+     151,
+     164,
+     170,
+     175
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 38,
+    "adl": 50,
+    "missed_trials": [
+     118,
+     131,
+     149,
+     151,
+     164,
+     170,
+     175
+    ]
+   },
+   "M3": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 38,
+    "adl": 50,
+    "missed_trials": [
+     118,
+     131,
+     149,
+     151,
+     164,
+     170,
+     175
+    ]
+   },
+   "M4": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 38,
+    "adl": 50,
+    "missed_trials": [
+     118,
+     131,
+     149,
+     151,
+     164,
+     170,
+     175
+    ]
+   }
+  },
+  {
+   "person": "fallalld:1",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 89,
+   "nB": 90,
+   "fb": {
+    "labeled": 28,
+    "labeled_fall": 28,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 5,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 41,
+    "adl": 49,
+    "missed_trials": [
+     175
+    ]
+   },
+   "M1": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 41,
+    "adl": 49,
+    "missed_trials": [
+     175
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 41,
+    "adl": 49,
+    "missed_trials": [
+     175
+    ]
+   },
+   "M3": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 41,
+    "adl": 49,
+    "missed_trials": [
+     175
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 41,
+    "adl": 49,
+    "missed_trials": [
+     175
+    ]
+   }
+  },
+  {
+   "person": "fallalld:1",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 88,
+   "nB": 91,
+   "fb": {
+    "labeled": 30,
+    "labeled_fall": 26,
+    "hard_neg": 4,
+    "missed_used": 0,
+    "windowless": 5,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 39,
+    "fp": 0,
+    "falls": 41,
+    "adl": 50,
+    "missed_trials": [
+     131,
+     170
+    ]
+   },
+   "M1": {
+    "tp": 39,
+    "fp": 0,
+    "falls": 41,
+    "adl": 50,
+    "missed_trials": [
+     131,
+     170
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 39,
+    "fp": 0,
+    "falls": 41,
+    "adl": 50,
+    "missed_trials": [
+     131,
+     170
+    ]
+   },
+   "M3": {
+    "tp": 39,
+    "fp": 0,
+    "falls": 41,
+    "adl": 50,
+    "missed_trials": [
+     131,
+     170
+    ]
+   },
+   "M4": {
+    "tp": 39,
+    "fp": 0,
+    "falls": 41,
+    "adl": 50,
+    "missed_trials": [
+     131,
+     170
+    ]
+   }
+  },
+  {
+   "person": "fallalld:1",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 75,
+   "nB": 104,
+   "fb": {
+    "labeled": 27,
+    "labeled_fall": 26,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 5,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 44,
+    "adl": 60,
+    "missed_trials": [
+     118,
+     149,
+     164,
+     170
+    ]
+   },
+   "M1": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 44,
+    "adl": 60,
+    "missed_trials": [
+     118,
+     149,
+     164,
+     170
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 44,
+    "adl": 60,
+    "missed_trials": [
+     118,
+     149,
+     164,
+     170
+    ]
+   },
+   "M3": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 44,
+    "adl": 60,
+    "missed_trials": [
+     118,
+     149,
+     164,
+     170
+    ]
+   },
+   "M4": {
+    "tp": 40,
+    "fp": 0,
+    "falls": 44,
+    "adl": 60,
+    "missed_trials": [
+     118,
+     149,
+     164,
+     170
+    ]
+   }
+  },
+  {
+   "person": "fallalld:1",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 82,
+   "nB": 97,
+   "fb": {
+    "labeled": 36,
+    "labeled_fall": 36,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 3,
+    "reported": 3
+   },
+   "M0": {
+    "tp": 32,
+    "fp": 0,
+    "falls": 38,
+    "adl": 59,
+    "missed_trials": [
+     122,
+     131,
+     149,
+     151,
+     173,
+     175
+    ]
+   },
+   "M1": {
+    "tp": 32,
+    "fp": 0,
+    "falls": 38,
+    "adl": 59,
+    "missed_trials": [
+     122,
+     131,
+     149,
+     151,
+     173,
+     175
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 32,
+    "fp": 0,
+    "falls": 38,
+    "adl": 59,
+    "missed_trials": [
+     122,
+     131,
+     149,
+     151,
+     173,
+     175
+    ]
+   },
+   "M3": {
+    "tp": 32,
+    "fp": 0,
+    "falls": 38,
+    "adl": 59,
+    "missed_trials": [
+     122,
+     131,
+     149,
+     151,
+     173,
+     175
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 32,
+    "fp": 0,
+    "falls": 38,
+    "adl": 59,
+    "missed_trials": [
+     122,
+     131,
+     149,
+     151,
+     173,
+     175
+    ]
+   }
+  },
+  {
+   "person": "fallalld:1",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 71,
+   "nB": 108,
+   "fb": {
+    "labeled": 31,
+    "labeled_fall": 27,
+    "hard_neg": 4,
+    "missed_used": 0,
+    "windowless": 3,
+    "reported": 3
+   },
+   "M0": {
+    "tp": 38,
+    "fp": 0,
+    "falls": 43,
+    "adl": 65,
+    "missed_trials": [
+     122,
+     131,
+     164,
+     170,
+     175
+    ]
+   },
+   "M1": {
+    "tp": 38,
+    "fp": 0,
+    "falls": 43,
+    "adl": 65,
+    "missed_trials": [
+     122,
+     131,
+     164,
+     170,
+     175
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 38,
+    "fp": 0,
+    "falls": 43,
+    "adl": 65,
+    "missed_trials": [
+     122,
+     131,
+     164,
+     170,
+     175
+    ]
+   },
+   "M3": {
+    "tp": 38,
+    "fp": 0,
+    "falls": 43,
+    "adl": 65,
+    "missed_trials": [
+     122,
+     131,
+     164,
+     170,
+     175
+    ]
+   },
+   "M4": {
+    "tp": 38,
+    "fp": 0,
+    "falls": 43,
+    "adl": 65,
+    "missed_trials": [
+     122,
+     131,
+     164,
+     170,
+     175
+    ]
+   }
+  },
+  {
+   "person": "fallalld:10",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 47,
+   "nB": 47,
+   "fb": {
+    "labeled": 1,
+    "labeled_fall": 0,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": [],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:10",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 46,
+   "nB": 48,
+   "fb": {
+    "labeled": 2,
+    "labeled_fall": 0,
+    "hard_neg": 2,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": [],
+    "thr": 0.65
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:10",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 46,
+   "nB": 48,
+   "fb": {
+    "labeled": 0,
+    "labeled_fall": 0,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 2,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 2,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": [],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 2,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 2,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": [],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 2,
+    "falls": 0,
+    "adl": 48,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:10",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 47,
+   "nB": 47,
+   "fb": {
+    "labeled": 2,
+    "labeled_fall": 0,
+    "hard_neg": 2,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": [],
+    "thr": 0.65
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 47,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:10",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 45,
+   "nB": 49,
+   "fb": {
+    "labeled": 2,
+    "labeled_fall": 0,
+    "hard_neg": 2,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": [],
+    "thr": 0.65
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:10",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 30,
+   "nB": 64,
+   "fb": {
+    "labeled": 1,
+    "labeled_fall": 0,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 64,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 64,
+    "missed_trials": [],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 64,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 64,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 64,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:11",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 82,
+   "nB": 82,
+   "fb": {
+    "labeled": 19,
+    "labeled_fall": 19,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 25,
+    "adl": 57,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1583,
+     1599
+    ]
+   },
+   "M1": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 25,
+    "adl": 57,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1583,
+     1599
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 25,
+    "adl": 57,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1583,
+     1599
+    ]
+   },
+   "M3": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 25,
+    "adl": 57,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1583,
+     1599
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 25,
+    "adl": 57,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1583,
+     1599
+    ]
+   }
+  },
+  {
+   "person": "fallalld:11",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 78,
+   "nB": 86,
+   "fb": {
+    "labeled": 18,
+    "labeled_fall": 18,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 1,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 21,
+    "fp": 0,
+    "falls": 26,
+    "adl": 60,
+    "missed_trials": [
+     1580,
+     1581,
+     1583,
+     1598,
+     1599
+    ]
+   },
+   "M1": {
+    "tp": 21,
+    "fp": 0,
+    "falls": 26,
+    "adl": 60,
+    "missed_trials": [
+     1580,
+     1581,
+     1583,
+     1598,
+     1599
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 21,
+    "fp": 0,
+    "falls": 26,
+    "adl": 60,
+    "missed_trials": [
+     1580,
+     1581,
+     1583,
+     1598,
+     1599
+    ]
+   },
+   "M3": {
+    "tp": 21,
+    "fp": 0,
+    "falls": 26,
+    "adl": 60,
+    "missed_trials": [
+     1580,
+     1581,
+     1583,
+     1598,
+     1599
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 21,
+    "fp": 0,
+    "falls": 26,
+    "adl": 60,
+    "missed_trials": [
+     1580,
+     1581,
+     1583,
+     1598,
+     1599
+    ]
+   }
+  },
+  {
+   "person": "fallalld:11",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 80,
+   "nB": 84,
+   "fb": {
+    "labeled": 17,
+    "labeled_fall": 16,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 5,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 25,
+    "adl": 59,
+    "missed_trials": [
+     1582,
+     1598
+    ]
+   },
+   "M1": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 25,
+    "adl": 59,
+    "missed_trials": [
+     1582,
+     1598
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 25,
+    "adl": 59,
+    "missed_trials": [
+     1582,
+     1598
+    ]
+   },
+   "M3": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 25,
+    "adl": 59,
+    "missed_trials": [
+     1582,
+     1598
+    ]
+   },
+   "M4": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 25,
+    "adl": 59,
+    "missed_trials": [
+     1582,
+     1598
+    ]
+   }
+  },
+  {
+   "person": "fallalld:11",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 73,
+   "nB": 91,
+   "fb": {
+    "labeled": 17,
+    "labeled_fall": 17,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 3,
+    "reported": 3
+   },
+   "M0": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 25,
+    "adl": 66,
+    "missed_trials": [
+     1582,
+     1583,
+     1598
+    ]
+   },
+   "M1": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 25,
+    "adl": 66,
+    "missed_trials": [
+     1582,
+     1583,
+     1598
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 25,
+    "adl": 66,
+    "missed_trials": [
+     1582,
+     1583,
+     1598
+    ]
+   },
+   "M3": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 25,
+    "adl": 66,
+    "missed_trials": [
+     1582,
+     1583,
+     1598
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 25,
+    "adl": 66,
+    "missed_trials": [
+     1582,
+     1583,
+     1598
+    ]
+   }
+  },
+  {
+   "person": "fallalld:11",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 75,
+   "nB": 89,
+   "fb": {
+    "labeled": 17,
+    "labeled_fall": 17,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 26,
+    "adl": 63,
+    "missed_trials": [
+     1578,
+     1581,
+     1582,
+     1583
+    ]
+   },
+   "M1": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 26,
+    "adl": 63,
+    "missed_trials": [
+     1578,
+     1581,
+     1582,
+     1583
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 26,
+    "adl": 63,
+    "missed_trials": [
+     1578,
+     1581,
+     1582,
+     1583
+    ]
+   },
+   "M3": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 26,
+    "adl": 63,
+    "missed_trials": [
+     1578,
+     1581,
+     1582,
+     1583
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 22,
+    "fp": 0,
+    "falls": 26,
+    "adl": 63,
+    "missed_trials": [
+     1578,
+     1581,
+     1582,
+     1583
+    ]
+   }
+  },
+  {
+   "person": "fallalld:11",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 68,
+   "nB": 96,
+   "fb": {
+    "labeled": 20,
+    "labeled_fall": 19,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 3,
+    "reported": 3
+   },
+   "M0": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 24,
+    "adl": 72,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1599
+    ]
+   },
+   "M1": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 24,
+    "adl": 72,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1599
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 24,
+    "adl": 72,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1599
+    ]
+   },
+   "M3": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 24,
+    "adl": 72,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1599
+    ]
+   },
+   "M4": {
+    "tp": 20,
+    "fp": 0,
+    "falls": 24,
+    "adl": 72,
+    "missed_trials": [
+     1578,
+     1580,
+     1581,
+     1599
+    ]
+   }
+  },
+  {
+   "person": "fallalld:12",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 91,
+   "nB": 91,
+   "fb": {
+    "labeled": 27,
+    "labeled_fall": 25,
+    "hard_neg": 2,
+    "missed_used": 1,
+    "windowless": 4,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     1734,
+     1753,
+     1767,
+     1771
+    ]
+   },
+   "M1": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     1734,
+     1753,
+     1767,
+     1771
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 30,
+    "fp": 2,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     1734,
+     1753,
+     1767,
+     1771
+    ]
+   },
+   "M3": {
+    "tp": 30,
+    "fp": 2,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     1734,
+     1753,
+     1767,
+     1771
+    ]
+   },
+   "M4": {
+    "tp": 30,
+    "fp": 2,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     1734,
+     1753,
+     1767,
+     1771
+    ]
+   }
+  },
+  {
+   "person": "fallalld:12",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 90,
+   "nB": 92,
+   "fb": {
+    "labeled": 28,
+    "labeled_fall": 27,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 1,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     1728,
+     1734,
+     1767,
+     1771,
+     1787
+    ]
+   },
+   "M1": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     1728,
+     1734,
+     1767,
+     1771,
+     1787
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 27,
+    "fp": 2,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     1728,
+     1734,
+     1767,
+     1771,
+     1787
+    ]
+   },
+   "M3": {
+    "tp": 27,
+    "fp": 2,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     1728,
+     1734,
+     1767,
+     1771,
+     1787
+    ]
+   },
+   "M4": {
+    "tp": 27,
+    "fp": 2,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     1728,
+     1734,
+     1767,
+     1771,
+     1787
+    ]
+   }
+  },
+  {
+   "person": "fallalld:12",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 90,
+   "nB": 92,
+   "fb": {
+    "labeled": 27,
+    "labeled_fall": 22,
+    "hard_neg": 5,
+    "missed_used": 0,
+    "windowless": 5,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     1732,
+     1753,
+     1787
+    ]
+   },
+   "M1": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     1732,
+     1753,
+     1787
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     1732,
+     1753,
+     1787
+    ]
+   },
+   "M3": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     1732,
+     1753,
+     1787
+    ]
+   },
+   "M4": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     1732,
+     1753,
+     1787
+    ]
+   }
+  },
+  {
+   "person": "fallalld:12",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 81,
+   "nB": 101,
+   "fb": {
+    "labeled": 25,
+    "labeled_fall": 23,
+    "hard_neg": 2,
+    "missed_used": 0,
+    "windowless": 4,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     1734,
+     1753,
+     1771,
+     1787
+    ]
+   },
+   "M1": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     1734,
+     1753,
+     1771,
+     1787
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     1734,
+     1753,
+     1771,
+     1787
+    ]
+   },
+   "M3": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     1734,
+     1753,
+     1771,
+     1787
+    ]
+   },
+   "M4": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     1734,
+     1753,
+     1771,
+     1787
+    ]
+   }
+  },
+  {
+   "person": "fallalld:12",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 88,
+   "nB": 94,
+   "fb": {
+    "labeled": 28,
+    "labeled_fall": 26,
+    "hard_neg": 2,
+    "missed_used": 1,
+    "windowless": 4,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 31,
+    "adl": 63,
+    "missed_trials": [
+     1728,
+     1732,
+     1753
+    ]
+   },
+   "M1": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 31,
+    "adl": 63,
+    "missed_trials": [
+     1728,
+     1732,
+     1753
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 31,
+    "adl": 63,
+    "missed_trials": [
+     1728,
+     1732,
+     1753
+    ]
+   },
+   "M3": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 31,
+    "adl": 63,
+    "missed_trials": [
+     1728,
+     1732,
+     1753
+    ]
+   },
+   "M4": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 31,
+    "adl": 63,
+    "missed_trials": [
+     1728,
+     1732,
+     1753
+    ]
+   }
+  },
+  {
+   "person": "fallalld:12",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 78,
+   "nB": 104,
+   "fb": {
+    "labeled": 28,
+    "labeled_fall": 24,
+    "hard_neg": 4,
+    "missed_used": 1,
+    "windowless": 3,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1732,
+     1753,
+     1766,
+     1767
+    ]
+   },
+   "M1": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1732,
+     1753,
+     1766,
+     1767
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1732,
+     1753,
+     1766,
+     1767
+    ]
+   },
+   "M3": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1732,
+     1753,
+     1766,
+     1767
+    ]
+   },
+   "M4": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1732,
+     1753,
+     1766,
+     1767
+    ]
+   }
+  },
+  {
+   "person": "fallalld:13",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 88,
+   "nB": 90,
+   "fb": {
+    "labeled": 27,
+    "labeled_fall": 26,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 3,
+    "reported": 3
+   },
+   "M0": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     1942,
+     1943,
+     1946,
+     1951,
+     1961,
+     1965
+    ]
+   },
+   "M1": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     1942,
+     1943,
+     1946,
+     1951,
+     1961,
+     1965
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     1942,
+     1943,
+     1946,
+     1951,
+     1961,
+     1965
+    ]
+   },
+   "M3": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     1942,
+     1943,
+     1946,
+     1951,
+     1961,
+     1965
+    ]
+   },
+   "M4": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     1942,
+     1943,
+     1946,
+     1951,
+     1961,
+     1965
+    ]
+   }
+  },
+  {
+   "person": "fallalld:13",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 89,
+   "nB": 89,
+   "fb": {
+    "labeled": 26,
+    "labeled_fall": 25,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 4,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 29,
+    "fp": 1,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     1934,
+     1944,
+     1951
+    ]
+   },
+   "M1": {
+    "tp": 29,
+    "fp": 1,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     1934,
+     1944,
+     1951
+    ],
+    "thr": 0.85
+   },
+   "M2": {
+    "tp": 29,
+    "fp": 1,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     1934,
+     1944,
+     1951
+    ]
+   },
+   "M3": {
+    "tp": 29,
+    "fp": 1,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     1934,
+     1944,
+     1951
+    ]
+   },
+   "M4": {
+    "tp": 29,
+    "fp": 1,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     1934,
+     1944,
+     1951
+    ]
+   }
+  },
+  {
+   "person": "fallalld:13",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 87,
+   "nB": 91,
+   "fb": {
+    "labeled": 26,
+    "labeled_fall": 22,
+    "hard_neg": 4,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 36,
+    "adl": 55,
+    "missed_trials": [
+     1934,
+     1942,
+     1944,
+     1951,
+     1964,
+     1965
+    ]
+   },
+   "M1": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 36,
+    "adl": 55,
+    "missed_trials": [
+     1934,
+     1942,
+     1944,
+     1951,
+     1964,
+     1965
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 36,
+    "adl": 55,
+    "missed_trials": [
+     1934,
+     1942,
+     1944,
+     1951,
+     1964,
+     1965
+    ]
+   },
+   "M3": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 36,
+    "adl": 55,
+    "missed_trials": [
+     1934,
+     1942,
+     1944,
+     1951,
+     1964,
+     1965
+    ]
+   },
+   "M4": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 36,
+    "adl": 55,
+    "missed_trials": [
+     1934,
+     1942,
+     1944,
+     1951,
+     1964,
+     1965
+    ]
+   }
+  },
+  {
+   "person": "fallalld:13",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 73,
+   "nB": 105,
+   "fb": {
+    "labeled": 26,
+    "labeled_fall": 23,
+    "hard_neg": 3,
+    "missed_used": 0,
+    "windowless": 4,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 72,
+    "missed_trials": [
+     1946,
+     1961,
+     1965
+    ]
+   },
+   "M1": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 72,
+    "missed_trials": [
+     1946,
+     1961,
+     1965
+    ],
+    "thr": 0.85
+   },
+   "M2": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 72,
+    "missed_trials": [
+     1946,
+     1961,
+     1965
+    ]
+   },
+   "M3": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 72,
+    "missed_trials": [
+     1946,
+     1961,
+     1965
+    ]
+   },
+   "M4": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 72,
+    "missed_trials": [
+     1946,
+     1961,
+     1965
+    ]
+   }
+  },
+  {
+   "person": "fallalld:13",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 80,
+   "nB": 98,
+   "fb": {
+    "labeled": 28,
+    "labeled_fall": 27,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 4,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 33,
+    "adl": 65,
+    "missed_trials": [
+     1942,
+     1943,
+     1944,
+     1946,
+     1964
+    ]
+   },
+   "M1": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 33,
+    "adl": 65,
+    "missed_trials": [
+     1942,
+     1943,
+     1944,
+     1946,
+     1964
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 33,
+    "adl": 65,
+    "missed_trials": [
+     1942,
+     1943,
+     1944,
+     1946,
+     1964
+    ]
+   },
+   "M3": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 33,
+    "adl": 65,
+    "missed_trials": [
+     1942,
+     1943,
+     1944,
+     1946,
+     1964
+    ]
+   },
+   "M4": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 33,
+    "adl": 65,
+    "missed_trials": [
+     1942,
+     1943,
+     1944,
+     1946,
+     1964
+    ]
+   }
+  },
+  {
+   "person": "fallalld:13",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 65,
+   "nB": 113,
+   "fb": {
+    "labeled": 26,
+    "labeled_fall": 22,
+    "hard_neg": 4,
+    "missed_used": 0,
+    "windowless": 4,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 80,
+    "missed_trials": [
+     1930,
+     1964,
+     1965
+    ]
+   },
+   "M1": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 80,
+    "missed_trials": [
+     1930,
+     1964,
+     1965
+    ],
+    "thr": 0.85
+   },
+   "M2": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 80,
+    "missed_trials": [
+     1930,
+     1964,
+     1965
+    ]
+   },
+   "M3": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 80,
+    "missed_trials": [
+     1930,
+     1964,
+     1965
+    ]
+   },
+   "M4": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 33,
+    "adl": 80,
+    "missed_trials": [
+     1930,
+     1964,
+     1965
+    ]
+   }
+  },
+  {
+   "person": "fallalld:14",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 93,
+   "nB": 89,
+   "fb": {
+    "labeled": 23,
+    "labeled_fall": 22,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 7,
+    "reported": 7
+   },
+   "M0": {
+    "tp": 26,
+    "fp": 2,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     2085,
+     2118,
+     2123,
+     2132,
+     2137,
+     2146
+    ]
+   },
+   "M1": {
+    "tp": 26,
+    "fp": 2,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     2085,
+     2118,
+     2123,
+     2132,
+     2137,
+     2146
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 26,
+    "fp": 2,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     2085,
+     2118,
+     2123,
+     2132,
+     2137,
+     2146
+    ]
+   },
+   "M3": {
+    "tp": 26,
+    "fp": 2,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     2085,
+     2118,
+     2123,
+     2132,
+     2137,
+     2146
+    ]
+   },
+   "M4": {
+    "tp": 26,
+    "fp": 2,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     2085,
+     2118,
+     2123,
+     2132,
+     2137,
+     2146
+    ]
+   }
+  },
+  {
+   "person": "fallalld:14",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 89,
+   "nB": 93,
+   "fb": {
+    "labeled": 24,
+    "labeled_fall": 23,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 5,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     2083,
+     2086,
+     2118,
+     2134,
+     2137,
+     2146
+    ]
+   },
+   "M1": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     2083,
+     2086,
+     2118,
+     2134,
+     2137,
+     2146
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     2083,
+     2086,
+     2118,
+     2134,
+     2137,
+     2146
+    ]
+   },
+   "M3": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     2083,
+     2086,
+     2118,
+     2134,
+     2137,
+     2146
+    ]
+   },
+   "M4": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     2083,
+     2086,
+     2118,
+     2134,
+     2137,
+     2146
+    ]
+   }
+  },
+  {
+   "person": "fallalld:14",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 90,
+   "nB": 92,
+   "fb": {
+    "labeled": 24,
+    "labeled_fall": 20,
+    "hard_neg": 4,
+    "missed_used": 0,
+    "windowless": 4,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     2086,
+     2118,
+     2123,
+     2134,
+     2137,
+     2147
+    ]
+   },
+   "M1": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     2086,
+     2118,
+     2123,
+     2134,
+     2137,
+     2147
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     2086,
+     2118,
+     2123,
+     2134,
+     2137,
+     2147
+    ]
+   },
+   "M3": {
+    "tp": 26,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     2086,
+     2118,
+     2123,
+     2127,
+     2134,
+     2137,
+     2147
+    ]
+   },
+   "M4": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 33,
+    "adl": 59,
+    "missed_trials": [
+     2086,
+     2118,
+     2123,
+     2134,
+     2137,
+     2147
+    ]
+   }
+  },
+  {
+   "person": "fallalld:14",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 81,
+   "nB": 101,
+   "fb": {
+    "labeled": 27,
+    "labeled_fall": 24,
+    "hard_neg": 3,
+    "missed_used": 1,
+    "windowless": 1,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     2083,
+     2085,
+     2086,
+     2097,
+     2111,
+     2118,
+     2132,
+     2134,
+     2136,
+     2137
+    ]
+   },
+   "M1": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     2083,
+     2085,
+     2086,
+     2097,
+     2111,
+     2118,
+     2132,
+     2134,
+     2136,
+     2137
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     2083,
+     2085,
+     2086,
+     2097,
+     2111,
+     2118,
+     2132,
+     2134,
+     2136,
+     2137
+    ]
+   },
+   "M3": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     2083,
+     2085,
+     2086,
+     2097,
+     2111,
+     2118,
+     2132,
+     2134,
+     2136,
+     2137
+    ]
+   },
+   "M4": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 35,
+    "adl": 66,
+    "missed_trials": [
+     2083,
+     2085,
+     2086,
+     2097,
+     2111,
+     2118,
+     2132,
+     2134,
+     2136,
+     2137
+    ]
+   }
+  },
+  {
+   "person": "fallalld:14",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 84,
+   "nB": 98,
+   "fb": {
+    "labeled": 21,
+    "labeled_fall": 21,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 3,
+    "reported": 3
+   },
+   "M0": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     2083,
+     2107,
+     2111,
+     2118,
+     2123,
+     2136,
+     2137
+    ]
+   },
+   "M1": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     2083,
+     2107,
+     2111,
+     2118,
+     2123,
+     2136,
+     2137
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 28,
+    "fp": 3,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     2083,
+     2107,
+     2111,
+     2118,
+     2123,
+     2136,
+     2137
+    ]
+   },
+   "M3": {
+    "tp": 28,
+    "fp": 2,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     2083,
+     2107,
+     2111,
+     2118,
+     2123,
+     2136,
+     2137
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 28,
+    "fp": 3,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     2083,
+     2107,
+     2111,
+     2118,
+     2123,
+     2136,
+     2137
+    ]
+   }
+  },
+  {
+   "person": "fallalld:14",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 79,
+   "nB": 103,
+   "fb": {
+    "labeled": 23,
+    "labeled_fall": 19,
+    "hard_neg": 4,
+    "missed_used": 0,
+    "windowless": 6,
+    "reported": 6
+   },
+   "M0": {
+    "tp": 27,
+    "fp": 2,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     2083,
+     2107,
+     2118,
+     2123
+    ]
+   },
+   "M1": {
+    "tp": 27,
+    "fp": 2,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     2083,
+     2107,
+     2118,
+     2123
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 27,
+    "fp": 2,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     2083,
+     2107,
+     2118,
+     2123
+    ]
+   },
+   "M3": {
+    "tp": 27,
+    "fp": 2,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     2083,
+     2107,
+     2118,
+     2123
+    ]
+   },
+   "M4": {
+    "tp": 27,
+    "fp": 2,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     2083,
+     2107,
+     2118,
+     2123
+    ]
+   }
+  },
+  {
+   "person": "fallalld:15",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 74,
+   "nB": 70,
+   "fb": {
+    "labeled": 29,
+    "labeled_fall": 27,
+    "hard_neg": 2,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 30,
+    "adl": 40,
+    "missed_trials": [
+     2234,
+     2285,
+     2290
+    ]
+   },
+   "M1": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 30,
+    "adl": 40,
+    "missed_trials": [
+     2234,
+     2285,
+     2290
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 30,
+    "adl": 40,
+    "missed_trials": [
+     2234,
+     2285,
+     2290
+    ]
+   },
+   "M3": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 30,
+    "adl": 40,
+    "missed_trials": [
+     2234,
+     2285,
+     2290
+    ]
+   },
+   "M4": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 30,
+    "adl": 40,
+    "missed_trials": [
+     2234,
+     2285,
+     2290
+    ]
+   }
+  },
+  {
+   "person": "fallalld:15",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 71,
+   "nB": 73,
+   "fb": {
+    "labeled": 25,
+    "labeled_fall": 24,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 1,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 33,
+    "adl": 40,
+    "missed_trials": [
+     2257,
+     2290
+    ]
+   },
+   "M1": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 33,
+    "adl": 40,
+    "missed_trials": [
+     2257,
+     2290
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 33,
+    "adl": 40,
+    "missed_trials": [
+     2257,
+     2290
+    ]
+   },
+   "M3": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 33,
+    "adl": 40,
+    "missed_trials": [
+     2257,
+     2290
+    ]
+   },
+   "M4": {
+    "tp": 31,
+    "fp": 1,
+    "falls": 33,
+    "adl": 40,
+    "missed_trials": [
+     2257,
+     2290
+    ]
+   }
+  },
+  {
+   "person": "fallalld:15",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 74,
+   "nB": 70,
+   "fb": {
+    "labeled": 31,
+    "labeled_fall": 26,
+    "hard_neg": 5,
+    "missed_used": 0,
+    "windowless": 1,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 25,
+    "fp": 1,
+    "falls": 29,
+    "adl": 41,
+    "missed_trials": [
+     2234,
+     2257,
+     2285,
+     2290
+    ]
+   },
+   "M1": {
+    "tp": 25,
+    "fp": 1,
+    "falls": 29,
+    "adl": 41,
+    "missed_trials": [
+     2234,
+     2257,
+     2285,
+     2290
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 25,
+    "fp": 1,
+    "falls": 29,
+    "adl": 41,
+    "missed_trials": [
+     2234,
+     2257,
+     2285,
+     2290
+    ]
+   },
+   "M3": {
+    "tp": 25,
+    "fp": 1,
+    "falls": 29,
+    "adl": 41,
+    "missed_trials": [
+     2234,
+     2257,
+     2285,
+     2290
+    ]
+   },
+   "M4": {
+    "tp": 25,
+    "fp": 1,
+    "falls": 29,
+    "adl": 41,
+    "missed_trials": [
+     2234,
+     2257,
+     2285,
+     2290
+    ]
+   }
+  },
+  {
+   "person": "fallalld:15",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 63,
+   "nB": 81,
+   "fb": {
+    "labeled": 28,
+    "labeled_fall": 25,
+    "hard_neg": 3,
+    "missed_used": 0,
+    "windowless": 4,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 31,
+    "adl": 50,
+    "missed_trials": [
+     2257,
+     2285
+    ]
+   },
+   "M1": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 31,
+    "adl": 50,
+    "missed_trials": [
+     2257,
+     2285
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 31,
+    "adl": 50,
+    "missed_trials": [
+     2257,
+     2285
+    ]
+   },
+   "M3": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 31,
+    "adl": 50,
+    "missed_trials": [
+     2257,
+     2285
+    ]
+   },
+   "M4": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 31,
+    "adl": 50,
+    "missed_trials": [
+     2257,
+     2285
+    ]
+   }
+  },
+  {
+   "person": "fallalld:15",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 63,
+   "nB": 81,
+   "fb": {
+    "labeled": 27,
+    "labeled_fall": 25,
+    "hard_neg": 2,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 48,
+    "missed_trials": [
+     2238,
+     2285,
+     2290
+    ]
+   },
+   "M1": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 48,
+    "missed_trials": [
+     2238,
+     2285,
+     2290
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 48,
+    "missed_trials": [
+     2238,
+     2285,
+     2290
+    ]
+   },
+   "M3": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 48,
+    "missed_trials": [
+     2238,
+     2285,
+     2290
+    ]
+   },
+   "M4": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 33,
+    "adl": 48,
+    "missed_trials": [
+     2238,
+     2285,
+     2290
+    ]
+   }
+  },
+  {
+   "person": "fallalld:15",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 59,
+   "nB": 85,
+   "fb": {
+    "labeled": 33,
+    "labeled_fall": 27,
+    "hard_neg": 6,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 29,
+    "adl": 56,
+    "missed_trials": [
+     2238,
+     2256,
+     2257,
+     2285
+    ]
+   },
+   "M1": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 29,
+    "adl": 56,
+    "missed_trials": [
+     2238,
+     2256,
+     2257,
+     2285
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 29,
+    "adl": 56,
+    "missed_trials": [
+     2238,
+     2256,
+     2257,
+     2285
+    ]
+   },
+   "M3": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 29,
+    "adl": 56,
+    "missed_trials": [
+     2238,
+     2256,
+     2257,
+     2285
+    ]
+   },
+   "M4": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 29,
+    "adl": 56,
+    "missed_trials": [
+     2238,
+     2256,
+     2257,
+     2285
+    ]
+   }
+  },
+  {
+   "person": "fallalld:2",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 93,
+   "nB": 96,
+   "fb": {
+    "labeled": 22,
+    "labeled_fall": 21,
+    "hard_neg": 1,
+    "missed_used": 1,
+    "windowless": 3,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 23,
+    "fp": 2,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     317,
+     351,
+     353,
+     354,
+     361,
+     363
+    ]
+   },
+   "M1": {
+    "tp": 23,
+    "fp": 2,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     317,
+     351,
+     353,
+     354,
+     361,
+     363
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 23,
+    "fp": 2,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     317,
+     351,
+     353,
+     354,
+     361,
+     363
+    ]
+   },
+   "M3": {
+    "tp": 23,
+    "fp": 2,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     317,
+     351,
+     353,
+     354,
+     361,
+     363
+    ]
+   },
+   "M4": {
+    "tp": 23,
+    "fp": 2,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     317,
+     351,
+     353,
+     354,
+     361,
+     363
+    ]
+   }
+  },
+  {
+   "person": "fallalld:2",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 94,
+   "nB": 95,
+   "fb": {
+    "labeled": 22,
+    "labeled_fall": 20,
+    "hard_neg": 2,
+    "missed_used": 0,
+    "windowless": 3,
+    "reported": 3
+   },
+   "M0": {
+    "tp": 23,
+    "fp": 1,
+    "falls": 29,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     315,
+     317,
+     347,
+     354,
+     363
+    ]
+   },
+   "M1": {
+    "tp": 23,
+    "fp": 1,
+    "falls": 29,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     315,
+     317,
+     347,
+     354,
+     363
+    ],
+    "thr": 0.35
+   },
+   "M2": {
+    "tp": 23,
+    "fp": 1,
+    "falls": 29,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     315,
+     317,
+     347,
+     354,
+     363
+    ]
+   },
+   "M3": {
+    "tp": 23,
+    "fp": 1,
+    "falls": 29,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     315,
+     317,
+     347,
+     354,
+     363
+    ]
+   },
+   "M4": {
+    "tp": 23,
+    "fp": 1,
+    "falls": 29,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     315,
+     317,
+     347,
+     354,
+     363
+    ]
+   }
+  },
+  {
+   "person": "fallalld:2",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 96,
+   "nB": 93,
+   "fb": {
+    "labeled": 24,
+    "labeled_fall": 19,
+    "hard_neg": 5,
+    "missed_used": 0,
+    "windowless": 5,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 22,
+    "fp": 1,
+    "falls": 27,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     347,
+     351,
+     353,
+     361
+    ]
+   },
+   "M1": {
+    "tp": 22,
+    "fp": 1,
+    "falls": 27,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     347,
+     351,
+     353,
+     361
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 22,
+    "fp": 1,
+    "falls": 27,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     347,
+     351,
+     353,
+     361
+    ]
+   },
+   "M3": {
+    "tp": 22,
+    "fp": 1,
+    "falls": 27,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     347,
+     351,
+     353,
+     361
+    ]
+   },
+   "M4": {
+    "tp": 22,
+    "fp": 1,
+    "falls": 27,
+    "adl": 66,
+    "missed_trials": [
+     315,
+     347,
+     351,
+     353,
+     361
+    ]
+   }
+  },
+  {
+   "person": "fallalld:2",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 90,
+   "nB": 99,
+   "fb": {
+    "labeled": 22,
+    "labeled_fall": 19,
+    "hard_neg": 3,
+    "missed_used": 1,
+    "windowless": 1,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 33,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     314,
+     315,
+     317,
+     353,
+     354,
+     361,
+     363
+    ]
+   },
+   "M1": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 33,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     314,
+     315,
+     317,
+     353,
+     354,
+     361,
+     363
+    ],
+    "thr": 0.35
+   },
+   "M2": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 33,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     314,
+     315,
+     317,
+     353,
+     354,
+     361,
+     363
+    ]
+   },
+   "M3": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 33,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     314,
+     315,
+     317,
+     353,
+     354,
+     361,
+     363
+    ]
+   },
+   "M4": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 33,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     314,
+     315,
+     317,
+     353,
+     354,
+     361,
+     363
+    ]
+   }
+  },
+  {
+   "person": "fallalld:2",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 93,
+   "nB": 96,
+   "fb": {
+    "labeled": 17,
+    "labeled_fall": 17,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 5,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 26,
+    "fp": 3,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     347,
+     353,
+     354
+    ]
+   },
+   "M1": {
+    "tp": 26,
+    "fp": 3,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     347,
+     353,
+     354
+    ],
+    "thr": 0.35
+   },
+   "M2": {
+    "tp": 26,
+    "fp": 3,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     347,
+     353,
+     354
+    ]
+   },
+   "M3": {
+    "tp": 26,
+    "fp": 3,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     347,
+     353,
+     354
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 26,
+    "fp": 3,
+    "falls": 30,
+    "adl": 66,
+    "missed_trials": [
+     313,
+     347,
+     353,
+     354
+    ]
+   }
+  },
+  {
+   "person": "fallalld:2",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 81,
+   "nB": 108,
+   "fb": {
+    "labeled": 24,
+    "labeled_fall": 18,
+    "hard_neg": 6,
+    "missed_used": 0,
+    "windowless": 6,
+    "reported": 6
+   },
+   "M0": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 28,
+    "adl": 80,
+    "missed_trials": [
+     313,
+     317,
+     347,
+     353,
+     367
+    ]
+   },
+   "M1": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 28,
+    "adl": 80,
+    "missed_trials": [
+     313,
+     317,
+     347,
+     353,
+     367
+    ],
+    "thr": 0.35
+   },
+   "M2": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 28,
+    "adl": 80,
+    "missed_trials": [
+     313,
+     317,
+     347,
+     353,
+     367
+    ]
+   },
+   "M3": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 28,
+    "adl": 80,
+    "missed_trials": [
+     313,
+     317,
+     347,
+     353,
+     367
+    ]
+   },
+   "M4": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 28,
+    "adl": 80,
+    "missed_trials": [
+     313,
+     317,
+     347,
+     353,
+     367
+    ]
+   }
+  },
+  {
+   "person": "fallalld:3",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 85,
+   "nB": 90,
+   "fb": {
+    "labeled": 23,
+    "labeled_fall": 22,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     512,
+     513,
+     542
+    ]
+   },
+   "M1": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     512,
+     513,
+     542
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     512,
+     513,
+     542
+    ]
+   },
+   "M3": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     512,
+     513,
+     542
+    ]
+   },
+   "M4": {
+    "tp": 31,
+    "fp": 0,
+    "falls": 34,
+    "adl": 56,
+    "missed_trials": [
+     512,
+     513,
+     542
+    ]
+   }
+  },
+  {
+   "person": "fallalld:3",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 86,
+   "nB": 89,
+   "fb": {
+    "labeled": 24,
+    "labeled_fall": 23,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 1,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     510,
+     513,
+     541
+    ]
+   },
+   "M1": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     510,
+     513,
+     541
+    ],
+    "thr": 0.45
+   },
+   "M2": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     510,
+     513,
+     541
+    ]
+   },
+   "M3": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     510,
+     513,
+     541
+    ]
+   },
+   "M4": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 32,
+    "adl": 57,
+    "missed_trials": [
+     510,
+     513,
+     541
+    ]
+   }
+  },
+  {
+   "person": "fallalld:3",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 86,
+   "nB": 89,
+   "fb": {
+    "labeled": 27,
+    "labeled_fall": 22,
+    "hard_neg": 5,
+    "missed_used": 0,
+    "windowless": 1,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 31,
+    "adl": 58,
+    "missed_trials": [
+     512,
+     513,
+     524,
+     542
+    ]
+   },
+   "M1": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 31,
+    "adl": 58,
+    "missed_trials": [
+     512,
+     513,
+     524,
+     542
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 31,
+    "adl": 58,
+    "missed_trials": [
+     512,
+     513,
+     524,
+     542
+    ]
+   },
+   "M3": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 31,
+    "adl": 58,
+    "missed_trials": [
+     512,
+     513,
+     524,
+     542
+    ]
+   },
+   "M4": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 31,
+    "adl": 58,
+    "missed_trials": [
+     512,
+     513,
+     524,
+     542
+    ]
+   }
+  },
+  {
+   "person": "fallalld:3",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 75,
+   "nB": 100,
+   "fb": {
+    "labeled": 26,
+    "labeled_fall": 25,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 1,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 33,
+    "adl": 67,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     541,
+     542
+    ]
+   },
+   "M1": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 33,
+    "adl": 67,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     541,
+     542
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 33,
+    "adl": 67,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     541,
+     542
+    ]
+   },
+   "M3": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 33,
+    "adl": 67,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     541,
+     542
+    ]
+   },
+   "M4": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 33,
+    "adl": 67,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     541,
+     542
+    ]
+   }
+  },
+  {
+   "person": "fallalld:3",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 85,
+   "nB": 90,
+   "fb": {
+    "labeled": 26,
+    "labeled_fall": 26,
+    "hard_neg": 0,
+    "missed_used": 1,
+    "windowless": 2,
+    "reported": 3
+   },
+   "M0": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 29,
+    "adl": 61,
+    "missed_trials": [
+     512,
+     513
+    ]
+   },
+   "M1": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 29,
+    "adl": 61,
+    "missed_trials": [
+     512,
+     513
+    ],
+    "thr": 0.45
+   },
+   "M2": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 29,
+    "adl": 61,
+    "missed_trials": [
+     512,
+     513
+    ]
+   },
+   "M3": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 29,
+    "adl": 61,
+    "missed_trials": [
+     512,
+     513
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 27,
+    "fp": 0,
+    "falls": 29,
+    "adl": 61,
+    "missed_trials": [
+     512,
+     513
+    ]
+   }
+  },
+  {
+   "person": "fallalld:3",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 70,
+   "nB": 105,
+   "fb": {
+    "labeled": 28,
+    "labeled_fall": 24,
+    "hard_neg": 4,
+    "missed_used": 1,
+    "windowless": 1,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 30,
+    "adl": 75,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     524
+    ]
+   },
+   "M1": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 30,
+    "adl": 75,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     524
+    ],
+    "thr": 0.45
+   },
+   "M2": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 30,
+    "adl": 75,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     524
+    ]
+   },
+   "M3": {
+    "tp": 25,
+    "fp": 0,
+    "falls": 30,
+    "adl": 75,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     521,
+     524
+    ]
+   },
+   "M4": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 30,
+    "adl": 75,
+    "missed_trials": [
+     510,
+     512,
+     513,
+     524
+    ]
+   }
+  },
+  {
+   "person": "fallalld:4",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 57,
+   "nB": 56,
+   "fb": {
+    "labeled": 1,
+    "labeled_fall": 0,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 56,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 56,
+    "missed_trials": [],
+    "thr": 0.65
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 56,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 56,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 56,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:4",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 55,
+   "nB": 58,
+   "fb": {
+    "labeled": 1,
+    "labeled_fall": 0,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 58,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 58,
+    "missed_trials": [],
+    "thr": 0.65
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 58,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 58,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 58,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:4",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 54,
+   "nB": 59,
+   "fb": {
+    "labeled": 1,
+    "labeled_fall": 0,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 59,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 59,
+    "missed_trials": [],
+    "thr": 0.65
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 59,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 59,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 59,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:4",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 59,
+   "nB": 54,
+   "fb": {
+    "labeled": 1,
+    "labeled_fall": 0,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 54,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 54,
+    "missed_trials": [],
+    "thr": 0.65
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 54,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 54,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 54,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:4",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 64,
+   "nB": 49,
+   "fb": {
+    "labeled": 0,
+    "labeled_fall": 0,
+    "hard_neg": 0,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": [],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": [],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 1,
+    "falls": 0,
+    "adl": 49,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:4",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 40,
+   "nB": 73,
+   "fb": {
+    "labeled": 1,
+    "labeled_fall": 0,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 73,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 73,
+    "missed_trials": [],
+    "thr": 0.65
+   },
+   "M2": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 73,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 73,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 0,
+    "fp": 0,
+    "falls": 0,
+    "adl": 73,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:5",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 88,
+   "nB": 88,
+   "fb": {
+    "labeled": 21,
+    "labeled_fall": 17,
+    "hard_neg": 4,
+    "missed_used": 5,
+    "windowless": 2,
+    "reported": 7
+   },
+   "M0": {
+    "tp": 17,
+    "fp": 3,
+    "falls": 31,
+    "adl": 57,
+    "missed_trials": [
+     774,
+     775,
+     781,
+     783,
+     792,
+     796,
+     805,
+     807,
+     809,
+     812,
+     815,
+     816,
+     826,
+     828
+    ]
+   },
+   "M1": {
+    "tp": 20,
+    "fp": 5,
+    "falls": 31,
+    "adl": 57,
+    "missed_trials": [
+     774,
+     775,
+     781,
+     783,
+     796,
+     805,
+     807,
+     809,
+     812,
+     826,
+     828
+    ],
+    "thr": 0.3
+   },
+   "M2": {
+    "tp": 18,
+    "fp": 3,
+    "falls": 31,
+    "adl": 57,
+    "missed_trials": [
+     774,
+     775,
+     781,
+     783,
+     792,
+     796,
+     805,
+     807,
+     809,
+     812,
+     816,
+     826,
+     828
+    ]
+   },
+   "M3": {
+    "tp": 5,
+    "fp": 3,
+    "falls": 31,
+    "adl": 57,
+    "missed_trials": [
+     774,
+     775,
+     777,
+     780,
+     781,
+     783,
+     789,
+     792,
+     795,
+     796,
+     798,
+     800,
+     804,
+     805,
+     807,
+     809,
+     812,
+     815,
+     816,
+     818,
+     819,
+     822,
+     825,
+     826,
+     828,
+     831
+    ]
+   },
+   "M4": {
+    "tp": 19,
+    "fp": 5,
+    "falls": 31,
+    "adl": 57,
+    "missed_trials": [
+     774,
+     775,
+     781,
+     783,
+     792,
+     796,
+     807,
+     809,
+     812,
+     816,
+     826,
+     828
+    ]
+   }
+  },
+  {
+   "person": "fallalld:5",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 84,
+   "nB": 92,
+   "fb": {
+    "labeled": 22,
+    "labeled_fall": 18,
+    "hard_neg": 4,
+    "missed_used": 6,
+    "windowless": 0,
+    "reported": 6
+   },
+   "M0": {
+    "tp": 17,
+    "fp": 3,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     776,
+     778,
+     779,
+     781,
+     783,
+     788,
+     792,
+     797,
+     805,
+     807,
+     811,
+     813,
+     814,
+     816,
+     826
+    ]
+   },
+   "M1": {
+    "tp": 18,
+    "fp": 3,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     776,
+     778,
+     781,
+     783,
+     788,
+     792,
+     797,
+     805,
+     807,
+     811,
+     813,
+     814,
+     816,
+     826
+    ],
+    "thr": 0.45
+   },
+   "M2": {
+    "tp": 17,
+    "fp": 3,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     776,
+     778,
+     781,
+     783,
+     788,
+     792,
+     797,
+     798,
+     805,
+     807,
+     811,
+     813,
+     814,
+     816,
+     826
+    ]
+   },
+   "M3": {
+    "tp": 6,
+    "fp": 1,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     776,
+     778,
+     779,
+     781,
+     783,
+     788,
+     791,
+     792,
+     795,
+     797,
+     798,
+     799,
+     802,
+     803,
+     805,
+     807,
+     810,
+     811,
+     813,
+     814,
+     816,
+     819,
+     818,
+     822,
+     824,
+     826
+    ]
+   },
+   "M4": {
+    "tp": 22,
+    "fp": 5,
+    "falls": 32,
+    "adl": 60,
+    "missed_trials": [
+     776,
+     778,
+     781,
+     783,
+     788,
+     797,
+     807,
+     811,
+     814,
+     826
+    ]
+   }
+  },
+  {
+   "person": "fallalld:5",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 87,
+   "nB": 89,
+   "fb": {
+    "labeled": 19,
+    "labeled_fall": 12,
+    "hard_neg": 7,
+    "missed_used": 8,
+    "windowless": 2,
+    "reported": 10
+   },
+   "M0": {
+    "tp": 21,
+    "fp": 3,
+    "falls": 30,
+    "adl": 59,
+    "missed_trials": [
+     774,
+     776,
+     779,
+     783,
+     788,
+     796,
+     812,
+     813,
+     814
+    ]
+   },
+   "M1": {
+    "tp": 24,
+    "fp": 4,
+    "falls": 30,
+    "adl": 59,
+    "missed_trials": [
+     774,
+     783,
+     788,
+     796,
+     812,
+     814
+    ],
+    "thr": 0.3
+   },
+   "M2": {
+    "tp": 19,
+    "fp": 3,
+    "falls": 30,
+    "adl": 59,
+    "missed_trials": [
+     774,
+     776,
+     777,
+     783,
+     788,
+     793,
+     796,
+     801,
+     812,
+     813,
+     814
+    ]
+   },
+   "M3": {
+    "tp": 5,
+    "fp": 2,
+    "falls": 30,
+    "adl": 59,
+    "missed_trials": [
+     774,
+     776,
+     777,
+     779,
+     782,
+     783,
+     788,
+     789,
+     793,
+     796,
+     799,
+     800,
+     801,
+     802,
+     804,
+     806,
+     808,
+     812,
+     813,
+     814,
+     819,
+     820,
+     824,
+     825,
+     831
+    ]
+   },
+   "M4": {
+    "tp": 23,
+    "fp": 3,
+    "falls": 30,
+    "adl": 59,
+    "missed_trials": [
+     774,
+     783,
+     788,
+     796,
+     812,
+     813,
+     814
+    ]
+   }
+  },
+  {
+   "person": "fallalld:5",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 78,
+   "nB": 98,
+   "fb": {
+    "labeled": 22,
+    "labeled_fall": 16,
+    "hard_neg": 6,
+    "missed_used": 3,
+    "windowless": 2,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 18,
+    "fp": 1,
+    "falls": 32,
+    "adl": 66,
+    "missed_trials": [
+     774,
+     775,
+     776,
+     779,
+     788,
+     796,
+     797,
+     805,
+     807,
+     811,
+     812,
+     813,
+     816,
+     826
+    ]
+   },
+   "M1": {
+    "tp": 19,
+    "fp": 1,
+    "falls": 32,
+    "adl": 66,
+    "missed_trials": [
+     774,
+     775,
+     776,
+     788,
+     796,
+     797,
+     805,
+     807,
+     811,
+     812,
+     813,
+     816,
+     826
+    ],
+    "thr": 0.45
+   },
+   "M2": {
+    "tp": 13,
+    "fp": 1,
+    "falls": 32,
+    "adl": 66,
+    "missed_trials": [
+     774,
+     775,
+     776,
+     779,
+     780,
+     788,
+     796,
+     797,
+     798,
+     801,
+     805,
+     807,
+     811,
+     812,
+     813,
+     816,
+     820,
+     822,
+     826
+    ]
+   },
+   "M3": {
+    "tp": 7,
+    "fp": 0,
+    "falls": 32,
+    "adl": 66,
+    "missed_trials": [
+     774,
+     775,
+     776,
+     779,
+     780,
+     788,
+     796,
+     797,
+     798,
+     799,
+     801,
+     803,
+     804,
+     805,
+     806,
+     807,
+     808,
+     811,
+     812,
+     813,
+     816,
+     820,
+     822,
+     824,
+     826
+    ]
+   },
+   "M4": {
+    "tp": 18,
+    "fp": 1,
+    "falls": 32,
+    "adl": 66,
+    "missed_trials": [
+     774,
+     775,
+     779,
+     788,
+     796,
+     797,
+     798,
+     805,
+     807,
+     811,
+     812,
+     813,
+     816,
+     826
+    ]
+   }
+  },
+  {
+   "person": "fallalld:5",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 83,
+   "nB": 93,
+   "fb": {
+    "labeled": 16,
+    "labeled_fall": 15,
+    "hard_neg": 1,
+    "missed_used": 9,
+    "windowless": 1,
+    "reported": 10
+   },
+   "M0": {
+    "tp": 19,
+    "fp": 6,
+    "falls": 30,
+    "adl": 63,
+    "missed_trials": [
+     774,
+     778,
+     781,
+     783,
+     790,
+     805,
+     807,
+     809,
+     811,
+     812,
+     813
+    ]
+   },
+   "M1": {
+    "tp": 21,
+    "fp": 6,
+    "falls": 30,
+    "adl": 63,
+    "missed_trials": [
+     774,
+     778,
+     781,
+     783,
+     805,
+     807,
+     809,
+     811,
+     812
+    ],
+    "thr": 0.3
+   },
+   "M2": {
+    "tp": 20,
+    "fp": 6,
+    "falls": 30,
+    "adl": 63,
+    "missed_trials": [
+     774,
+     778,
+     781,
+     783,
+     790,
+     807,
+     809,
+     811,
+     812,
+     813
+    ]
+   },
+   "M3": {
+    "tp": 9,
+    "fp": 5,
+    "falls": 30,
+    "adl": 63,
+    "missed_trials": [
+     774,
+     777,
+     778,
+     781,
+     782,
+     783,
+     790,
+     794,
+     795,
+     798,
+     803,
+     804,
+     805,
+     807,
+     808,
+     809,
+     811,
+     812,
+     813,
+     818,
+     819
+    ]
+   },
+   "M4": {
+    "tp": 23,
+    "fp": 6,
+    "falls": 30,
+    "adl": 63,
+    "missed_trials": [
+     774,
+     778,
+     781,
+     783,
+     807,
+     811,
+     812
+    ]
+   }
+  },
+  {
+   "person": "fallalld:5",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 73,
+   "nB": 103,
+   "fb": {
+    "labeled": 19,
+    "labeled_fall": 15,
+    "hard_neg": 4,
+    "missed_used": 4,
+    "windowless": 3,
+    "reported": 7
+   },
+   "M0": {
+    "tp": 17,
+    "fp": 7,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     774,
+     779,
+     781,
+     783,
+     790,
+     792,
+     796,
+     797,
+     805,
+     807,
+     811,
+     812,
+     816,
+     828
+    ]
+   },
+   "M1": {
+    "tp": 21,
+    "fp": 8,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     774,
+     781,
+     783,
+     796,
+     797,
+     805,
+     807,
+     811,
+     812,
+     828
+    ],
+    "thr": 0.3
+   },
+   "M2": {
+    "tp": 16,
+    "fp": 6,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     774,
+     779,
+     780,
+     781,
+     783,
+     790,
+     792,
+     796,
+     797,
+     805,
+     807,
+     811,
+     812,
+     816,
+     828
+    ]
+   },
+   "M3": {
+    "tp": 4,
+    "fp": 2,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     774,
+     779,
+     780,
+     781,
+     782,
+     783,
+     784,
+     789,
+     790,
+     791,
+     792,
+     793,
+     794,
+     795,
+     796,
+     797,
+     798,
+     801,
+     805,
+     806,
+     807,
+     808,
+     811,
+     812,
+     816,
+     822,
+     828
+    ]
+   },
+   "M4": {
+    "tp": 20,
+    "fp": 7,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     774,
+     781,
+     783,
+     790,
+     792,
+     796,
+     797,
+     807,
+     811,
+     812,
+     828
+    ]
+   }
+  },
+  {
+   "person": "fallalld:7",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 92,
+   "nB": 91,
+   "fb": {
+    "labeled": 23,
+    "labeled_fall": 22,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 7,
+    "reported": 7
+   },
+   "M0": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     994,
+     1002,
+     1014
+    ]
+   },
+   "M1": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     994,
+     1002,
+     1014
+    ],
+    "thr": 0.4
+   },
+   "M2": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     994,
+     1002,
+     1014
+    ]
+   },
+   "M3": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     994,
+     1002,
+     1014
+    ]
+   },
+   "M4": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 34,
+    "adl": 57,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     994,
+     1002,
+     1014
+    ]
+   }
+  },
+  {
+   "person": "fallalld:7",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 90,
+   "nB": 93,
+   "fb": {
+    "labeled": 25,
+    "labeled_fall": 25,
+    "hard_neg": 0,
+    "missed_used": 2,
+    "windowless": 1,
+    "reported": 3
+   },
+   "M0": {
+    "tp": 24,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     952,
+     954,
+     974,
+     975,
+     993,
+     999,
+     1002,
+     1012,
+     1013
+    ]
+   },
+   "M1": {
+    "tp": 24,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     952,
+     954,
+     974,
+     975,
+     993,
+     999,
+     1002,
+     1012,
+     1013
+    ],
+    "thr": 0.4
+   },
+   "M2": {
+    "tp": 24,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     952,
+     954,
+     974,
+     975,
+     993,
+     999,
+     1002,
+     1012,
+     1013
+    ]
+   },
+   "M3": {
+    "tp": 24,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     952,
+     954,
+     974,
+     975,
+     993,
+     999,
+     1002,
+     1012,
+     1013
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 24,
+    "fp": 1,
+    "falls": 33,
+    "adl": 60,
+    "missed_trials": [
+     952,
+     954,
+     974,
+     975,
+     993,
+     999,
+     1002,
+     1012,
+     1013
+    ]
+   }
+  },
+  {
+   "person": "fallalld:7",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 89,
+   "nB": 94,
+   "fb": {
+    "labeled": 23,
+    "labeled_fall": 20,
+    "hard_neg": 3,
+    "missed_used": 0,
+    "windowless": 6,
+    "reported": 6
+   },
+   "M0": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 35,
+    "adl": 59,
+    "missed_trials": [
+     950,
+     952,
+     975,
+     988,
+     994,
+     999,
+     1012,
+     1013
+    ]
+   },
+   "M1": {
+    "tp": 27,
+    "fp": 1,
+    "falls": 35,
+    "adl": 59,
+    "missed_trials": [
+     950,
+     952,
+     975,
+     988,
+     994,
+     999,
+     1012,
+     1013
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 35,
+    "adl": 59,
+    "missed_trials": [
+     950,
+     952,
+     975,
+     994,
+     999,
+     1012,
+     1013
+    ]
+   },
+   "M3": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 35,
+    "adl": 59,
+    "missed_trials": [
+     950,
+     952,
+     975,
+     994,
+     999,
+     1012,
+     1013
+    ]
+   },
+   "M4": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 35,
+    "adl": 59,
+    "missed_trials": [
+     950,
+     952,
+     975,
+     994,
+     999,
+     1012,
+     1013
+    ]
+   }
+  },
+  {
+   "person": "fallalld:7",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 81,
+   "nB": 102,
+   "fb": {
+    "labeled": 22,
+    "labeled_fall": 21,
+    "hard_neg": 0,
+    "missed_used": 1,
+    "windowless": 4,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 36,
+    "adl": 66,
+    "missed_trials": [
+     950,
+     952,
+     956,
+     975,
+     976,
+     999,
+     1002
+    ]
+   },
+   "M1": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 36,
+    "adl": 66,
+    "missed_trials": [
+     950,
+     952,
+     956,
+     975,
+     976,
+     999,
+     1002
+    ],
+    "thr": 0.4
+   },
+   "M2": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 36,
+    "adl": 66,
+    "missed_trials": [
+     950,
+     952,
+     956,
+     975,
+     976,
+     999,
+     1002
+    ]
+   },
+   "M3": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 36,
+    "adl": 66,
+    "missed_trials": [
+     950,
+     952,
+     956,
+     975,
+     976,
+     999,
+     1002
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 36,
+    "adl": 66,
+    "missed_trials": [
+     950,
+     952,
+     956,
+     975,
+     976,
+     999,
+     1002
+    ]
+   }
+  },
+  {
+   "person": "fallalld:7",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 85,
+   "nB": 98,
+   "fb": {
+    "labeled": 23,
+    "labeled_fall": 22,
+    "hard_neg": 0,
+    "missed_used": 1,
+    "windowless": 7,
+    "reported": 8
+   },
+   "M0": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     950,
+     954,
+     975,
+     976,
+     988,
+     1002,
+     1012
+    ]
+   },
+   "M1": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     950,
+     954,
+     975,
+     976,
+     988,
+     1002,
+     1012
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     950,
+     954,
+     975,
+     976,
+     1002,
+     1012
+    ]
+   },
+   "M3": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     950,
+     954,
+     975,
+     976,
+     988,
+     1002,
+     1012
+    ],
+    "sin_cambios": true
+   },
+   "M4": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 35,
+    "adl": 63,
+    "missed_trials": [
+     950,
+     954,
+     975,
+     976,
+     1002,
+     1012
+    ]
+   }
+  },
+  {
+   "person": "fallalld:7",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 80,
+   "nB": 103,
+   "fb": {
+    "labeled": 25,
+    "labeled_fall": 22,
+    "hard_neg": 3,
+    "missed_used": 1,
+    "windowless": 7,
+    "reported": 8
+   },
+   "M0": {
+    "tp": 25,
+    "fp": 1,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     976,
+     988
+    ]
+   },
+   "M1": {
+    "tp": 25,
+    "fp": 1,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     976,
+     988
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 26,
+    "fp": 1,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     976
+    ]
+   },
+   "M3": {
+    "tp": 26,
+    "fp": 1,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     976
+    ]
+   },
+   "M4": {
+    "tp": 26,
+    "fp": 1,
+    "falls": 31,
+    "adl": 72,
+    "missed_trials": [
+     950,
+     956,
+     974,
+     975,
+     976
+    ]
+   }
+  },
+  {
+   "person": "fallalld:8",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 88,
+   "nB": 88,
+   "fb": {
+    "labeled": 25,
+    "labeled_fall": 24,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 34,
+    "adl": 54,
+    "missed_trials": [
+     1133,
+     1140,
+     1158,
+     1163,
+     1181,
+     1186
+    ]
+   },
+   "M1": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 34,
+    "adl": 54,
+    "missed_trials": [
+     1133,
+     1140,
+     1158,
+     1163,
+     1181,
+     1186
+    ],
+    "thr": 0.55
+   },
+   "M2": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 34,
+    "adl": 54,
+    "missed_trials": [
+     1133,
+     1140,
+     1158,
+     1163,
+     1181,
+     1186
+    ]
+   },
+   "M3": {
+    "tp": 28,
+    "fp": 0,
+    "falls": 34,
+    "adl": 54,
+    "missed_trials": [
+     1133,
+     1140,
+     1158,
+     1163,
+     1181,
+     1186
+    ]
+   },
+   "M4": {
+    "tp": 28,
+    "fp": 1,
+    "falls": 34,
+    "adl": 54,
+    "missed_trials": [
+     1133,
+     1140,
+     1158,
+     1163,
+     1181,
+     1186
+    ]
+   }
+  },
+  {
+   "person": "fallalld:8",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 90,
+   "nB": 86,
+   "fb": {
+    "labeled": 26,
+    "labeled_fall": 25,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 5,
+    "reported": 5
+   },
+   "M0": {
+    "tp": 26,
+    "fp": 1,
+    "falls": 30,
+    "adl": 56,
+    "missed_trials": [
+     1133,
+     1158,
+     1181,
+     1189
+    ]
+   },
+   "M1": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 30,
+    "adl": 56,
+    "missed_trials": [
+     1133,
+     1158,
+     1181,
+     1189
+    ],
+    "thr": 0.55
+   },
+   "M2": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 30,
+    "adl": 56,
+    "missed_trials": [
+     1133,
+     1158,
+     1181,
+     1189
+    ]
+   },
+   "M3": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 30,
+    "adl": 56,
+    "missed_trials": [
+     1133,
+     1158,
+     1181,
+     1189
+    ]
+   },
+   "M4": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 30,
+    "adl": 56,
+    "missed_trials": [
+     1133,
+     1158,
+     1181,
+     1189
+    ]
+   }
+  },
+  {
+   "person": "fallalld:8",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 86,
+   "nB": 90,
+   "fb": {
+    "labeled": 30,
+    "labeled_fall": 25,
+    "hard_neg": 5,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 23,
+    "fp": 1,
+    "falls": 31,
+    "adl": 59,
+    "missed_trials": [
+     1133,
+     1158,
+     1160,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ]
+   },
+   "M1": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 31,
+    "adl": 59,
+    "missed_trials": [
+     1133,
+     1158,
+     1160,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ],
+    "thr": 0.55
+   },
+   "M2": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 31,
+    "adl": 59,
+    "missed_trials": [
+     1133,
+     1158,
+     1160,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ]
+   },
+   "M3": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 31,
+    "adl": 59,
+    "missed_trials": [
+     1133,
+     1158,
+     1160,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ]
+   },
+   "M4": {
+    "tp": 23,
+    "fp": 0,
+    "falls": 31,
+    "adl": 59,
+    "missed_trials": [
+     1133,
+     1158,
+     1160,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ]
+   }
+  },
+  {
+   "person": "fallalld:8",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 80,
+   "nB": 96,
+   "fb": {
+    "labeled": 27,
+    "labeled_fall": 24,
+    "hard_neg": 3,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 32,
+    "adl": 64,
+    "missed_trials": [
+     1140,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ]
+   },
+   "M1": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 32,
+    "adl": 64,
+    "missed_trials": [
+     1140,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ],
+    "thr": 0.55
+   },
+   "M2": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 32,
+    "adl": 64,
+    "missed_trials": [
+     1140,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ]
+   },
+   "M3": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 32,
+    "adl": 64,
+    "missed_trials": [
+     1140,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ]
+   },
+   "M4": {
+    "tp": 26,
+    "fp": 0,
+    "falls": 32,
+    "adl": 64,
+    "missed_trials": [
+     1140,
+     1163,
+     1165,
+     1181,
+     1186,
+     1189
+    ]
+   }
+  },
+  {
+   "person": "fallalld:8",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 82,
+   "nB": 94,
+   "fb": {
+    "labeled": 24,
+    "labeled_fall": 22,
+    "hard_neg": 2,
+    "missed_used": 0,
+    "windowless": 2,
+    "reported": 2
+   },
+   "M0": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 33,
+    "adl": 61,
+    "missed_trials": [
+     1133,
+     1163,
+     1165,
+     1181
+    ]
+   },
+   "M1": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 33,
+    "adl": 61,
+    "missed_trials": [
+     1133,
+     1163,
+     1165,
+     1181
+    ],
+    "thr": 0.55
+   },
+   "M2": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 33,
+    "adl": 61,
+    "missed_trials": [
+     1133,
+     1163,
+     1165,
+     1181
+    ]
+   },
+   "M3": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 33,
+    "adl": 61,
+    "missed_trials": [
+     1133,
+     1163,
+     1165,
+     1181
+    ]
+   },
+   "M4": {
+    "tp": 29,
+    "fp": 0,
+    "falls": 33,
+    "adl": 61,
+    "missed_trials": [
+     1133,
+     1163,
+     1165,
+     1181
+    ]
+   }
+  },
+  {
+   "person": "fallalld:8",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 72,
+   "nB": 104,
+   "fb": {
+    "labeled": 22,
+    "labeled_fall": 19,
+    "hard_neg": 3,
+    "missed_used": 0,
+    "windowless": 6,
+    "reported": 6
+   },
+   "M0": {
+    "tp": 30,
+    "fp": 2,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1163,
+     1181
+    ]
+   },
+   "M1": {
+    "tp": 30,
+    "fp": 2,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1163,
+     1181
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1163,
+     1181
+    ]
+   },
+   "M3": {
+    "tp": 30,
+    "fp": 1,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1163,
+     1181
+    ]
+   },
+   "M4": {
+    "tp": 30,
+    "fp": 0,
+    "falls": 32,
+    "adl": 72,
+    "missed_trials": [
+     1163,
+     1181
+    ]
+   }
+  },
+  {
+   "person": "fallalld:9",
+   "mode": "repeticiones",
+   "seed": 0,
+   "nA": 83,
+   "nB": 74,
+   "fb": {
+    "labeled": 23,
+    "labeled_fall": 22,
+    "hard_neg": 1,
+    "missed_used": 0,
+    "windowless": 0,
+    "reported": 0
+   },
+   "M0": {
+    "tp": 17,
+    "fp": 4,
+    "falls": 20,
+    "adl": 54,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ]
+   },
+   "M1": {
+    "tp": 17,
+    "fp": 4,
+    "falls": 20,
+    "adl": 54,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 17,
+    "fp": 4,
+    "falls": 20,
+    "adl": 54,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ]
+   },
+   "M3": {
+    "tp": 17,
+    "fp": 4,
+    "falls": 20,
+    "adl": 54,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ]
+   },
+   "M4": {
+    "tp": 17,
+    "fp": 4,
+    "falls": 20,
+    "adl": 54,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ]
+   }
+  },
+  {
+   "person": "fallalld:9",
+   "mode": "repeticiones",
+   "seed": 1,
+   "nA": 78,
+   "nB": 79,
+   "fb": {
+    "labeled": 21,
+    "labeled_fall": 17,
+    "hard_neg": 4,
+    "missed_used": 1,
+    "windowless": 0,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 21,
+    "fp": 1,
+    "falls": 24,
+    "adl": 55,
+    "missed_trials": [
+     1321,
+     1342,
+     1346
+    ]
+   },
+   "M1": {
+    "tp": 21,
+    "fp": 1,
+    "falls": 24,
+    "adl": 55,
+    "missed_trials": [
+     1321,
+     1342,
+     1346
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 21,
+    "fp": 1,
+    "falls": 24,
+    "adl": 55,
+    "missed_trials": [
+     1321,
+     1342,
+     1346
+    ]
+   },
+   "M3": {
+    "tp": 21,
+    "fp": 0,
+    "falls": 24,
+    "adl": 55,
+    "missed_trials": [
+     1321,
+     1342,
+     1346
+    ]
+   },
+   "M4": {
+    "tp": 21,
+    "fp": 1,
+    "falls": 24,
+    "adl": 55,
+    "missed_trials": [
+     1321,
+     1342,
+     1346
+    ]
+   }
+  },
+  {
+   "person": "fallalld:9",
+   "mode": "repeticiones",
+   "seed": 2,
+   "nA": 76,
+   "nB": 81,
+   "fb": {
+    "labeled": 23,
+    "labeled_fall": 18,
+    "hard_neg": 5,
+    "missed_used": 0,
+    "windowless": 1,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 19,
+    "fp": 2,
+    "falls": 22,
+    "adl": 59,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ]
+   },
+   "M1": {
+    "tp": 19,
+    "fp": 2,
+    "falls": 22,
+    "adl": 59,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 19,
+    "fp": 2,
+    "falls": 22,
+    "adl": 59,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ]
+   },
+   "M3": {
+    "tp": 19,
+    "fp": 1,
+    "falls": 22,
+    "adl": 59,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ]
+   },
+   "M4": {
+    "tp": 19,
+    "fp": 2,
+    "falls": 22,
+    "adl": 59,
+    "missed_trials": [
+     1321,
+     1342,
+     1347
+    ]
+   }
+  },
+  {
+   "person": "fallalld:9",
+   "mode": "actividades_nuevas",
+   "seed": 0,
+   "nA": 66,
+   "nB": 91,
+   "fb": {
+    "labeled": 17,
+    "labeled_fall": 14,
+    "hard_neg": 3,
+    "missed_used": 0,
+    "windowless": 1,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 25,
+    "fp": 2,
+    "falls": 27,
+    "adl": 64,
+    "missed_trials": [
+     1346,
+     1347
+    ]
+   },
+   "M1": {
+    "tp": 25,
+    "fp": 2,
+    "falls": 27,
+    "adl": 64,
+    "missed_trials": [
+     1346,
+     1347
+    ],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 25,
+    "fp": 2,
+    "falls": 27,
+    "adl": 64,
+    "missed_trials": [
+     1346,
+     1347
+    ]
+   },
+   "M3": {
+    "tp": 25,
+    "fp": 2,
+    "falls": 27,
+    "adl": 64,
+    "missed_trials": [
+     1346,
+     1347
+    ]
+   },
+   "M4": {
+    "tp": 25,
+    "fp": 2,
+    "falls": 27,
+    "adl": 64,
+    "missed_trials": [
+     1346,
+     1347
+    ]
+   }
+  },
+  {
+   "person": "fallalld:9",
+   "mode": "actividades_nuevas",
+   "seed": 1,
+   "nA": 70,
+   "nB": 87,
+   "fb": {
+    "labeled": 14,
+    "labeled_fall": 13,
+    "hard_neg": 1,
+    "missed_used": 1,
+    "windowless": 3,
+    "reported": 4
+   },
+   "M0": {
+    "tp": 26,
+    "fp": 4,
+    "falls": 26,
+    "adl": 61,
+    "missed_trials": []
+   },
+   "M1": {
+    "tp": 26,
+    "fp": 4,
+    "falls": 26,
+    "adl": 61,
+    "missed_trials": [],
+    "thr": 0.5
+   },
+   "M2": {
+    "tp": 26,
+    "fp": 4,
+    "falls": 26,
+    "adl": 61,
+    "missed_trials": []
+   },
+   "M3": {
+    "tp": 26,
+    "fp": 4,
+    "falls": 26,
+    "adl": 61,
+    "missed_trials": []
+   },
+   "M4": {
+    "tp": 26,
+    "fp": 4,
+    "falls": 26,
+    "adl": 61,
+    "missed_trials": []
+   }
+  },
+  {
+   "person": "fallalld:9",
+   "mode": "actividades_nuevas",
+   "seed": 2,
+   "nA": 63,
+   "nB": 94,
+   "fb": {
+    "labeled": 20,
+    "labeled_fall": 18,
+    "hard_neg": 2,
+    "missed_used": 1,
+    "windowless": 0,
+    "reported": 1
+   },
+   "M0": {
+    "tp": 21,
+    "fp": 4,
+    "falls": 23,
+    "adl": 71,
+    "missed_trials": [
+     1321,
+     1342
+    ]
+   },
+   "M1": {
+    "tp": 19,
+    "fp": 4,
+    "falls": 23,
+    "adl": 71,
+    "missed_trials": [
+     1321,
+     1322,
+     1323,
+     1342
+    ],
+    "thr": 0.8
+   },
+   "M2": {
+    "tp": 21,
+    "fp": 4,
+    "falls": 23,
+    "adl": 71,
+    "missed_trials": [
+     1321,
+     1342
+    ]
+   },
+   "M3": {
+    "tp": 21,
+    "fp": 4,
+    "falls": 23,
+    "adl": 71,
+    "missed_trials": [
+     1321,
+     1342
+    ]
+   },
+   "M4": {
+    "tp": 21,
+    "fp": 4,
+    "falls": 23,
+    "adl": 71,
+    "missed_trials": [
+     1321,
+     1342
+    ]
+   }
+  }
+ ],
+ "summary": {
+  "actividades_nuevas": {
+   "M0": {
+    "tp": 961,
+    "falls": 1142,
+    "recall": 0.8415,
+    "fp": 40,
+    "adl": 2704,
+    "delta_tp": 0,
+    "delta_tp_ci95": [
+     0.0,
+     0.0
+    ],
+    "delta_fp": 0,
+    "delta_fp_ci95": [
+     0.0,
+     0.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 0,
+    "peor_perdida_de_sensibilidad_por_persona": 0.0
+   },
+   "M1": {
+    "tp": 966,
+    "falls": 1142,
+    "recall": 0.8459,
+    "fp": 41,
+    "adl": 2704,
+    "delta_tp": 5,
+    "delta_tp_ci95": [
+     -6.0,
+     21.0
+    ],
+    "delta_fp": 1,
+    "delta_fp_ci95": [
+     0.0,
+     3.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 2,
+    "peor_perdida_de_sensibilidad_por_persona": 0.026
+   },
+   "M2": {
+    "tp": 958,
+    "falls": 1142,
+    "recall": 0.8389,
+    "fp": 38,
+    "adl": 2704,
+    "delta_tp": -3,
+    "delta_tp_ci95": [
+     -15.0,
+     6.0
+    ],
+    "delta_fp": -2,
+    "delta_fp_ci95": [
+     -7.0,
+     2.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 6,
+    "peor_perdida_de_sensibilidad_por_persona": 0.054
+   },
+   "M3": {
+    "tp": 927,
+    "falls": 1142,
+    "recall": 0.8117,
+    "fp": 32,
+    "adl": 2704,
+    "delta_tp": -34,
+    "delta_tp_ci95": [
+     -103.0,
+     2.0
+    ],
+    "delta_fp": -8,
+    "delta_fp_ci95": [
+     -24.0,
+     1.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 35,
+    "peor_perdida_de_sensibilidad_por_persona": 0.366
+   },
+   "M4": {
+    "tp": 970,
+    "falls": 1142,
+    "recall": 0.8494,
+    "fp": 40,
+    "adl": 2704,
+    "delta_tp": 9,
+    "delta_tp_ci95": [
+     0.0,
+     25.0
+    ],
+    "delta_fp": 0,
+    "delta_fp_ci95": [
+     -5.0,
+     4.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 1,
+    "peor_perdida_de_sensibilidad_por_persona": 0.0
+   }
+  },
+  "repeticiones": {
+   "M0": {
+    "tp": 933,
+    "falls": 1126,
+    "recall": 0.8286,
+    "fp": 43,
+    "adl": 2340,
+    "delta_tp": 0,
+    "delta_tp_ci95": [
+     0.0,
+     0.0
+    ],
+    "delta_fp": 0,
+    "delta_fp_ci95": [
+     0.0,
+     0.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 0,
+    "peor_perdida_de_sensibilidad_por_persona": 0.0
+   },
+   "M1": {
+    "tp": 940,
+    "falls": 1126,
+    "recall": 0.8348,
+    "fp": 43,
+    "adl": 2340,
+    "delta_tp": 7,
+    "delta_tp_ci95": [
+     0.0,
+     21.0
+    ],
+    "delta_fp": 0,
+    "delta_fp_ci95": [
+     -9.0,
+     9.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 0,
+    "peor_perdida_de_sensibilidad_por_persona": 0.0
+   },
+   "M2": {
+    "tp": 933,
+    "falls": 1126,
+    "recall": 0.8286,
+    "fp": 43,
+    "adl": 2340,
+    "delta_tp": 0,
+    "delta_tp_ci95": [
+     -3.0,
+     3.0
+    ],
+    "delta_fp": 0,
+    "delta_fp_ci95": [
+     -6.0,
+     6.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 4,
+    "peor_perdida_de_sensibilidad_por_persona": 0.011
+   },
+   "M3": {
+    "tp": 894,
+    "falls": 1126,
+    "recall": 0.794,
+    "fp": 36,
+    "adl": 2340,
+    "delta_tp": -39,
+    "delta_tp_ci95": [
+     -119.0,
+     2.0
+    ],
+    "delta_fp": -7,
+    "delta_fp_ci95": [
+     -17.0,
+     2.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 40,
+    "peor_perdida_de_sensibilidad_por_persona": 0.419
+   },
+   "M4": {
+    "tp": 943,
+    "falls": 1126,
+    "recall": 0.8375,
+    "fp": 47,
+    "adl": 2340,
+    "delta_tp": 10,
+    "delta_tp_ci95": [
+     0.0,
+     29.0
+    ],
+    "delta_fp": 4,
+    "delta_fp_ci95": [
+     -4.0,
+     14.0
+    ],
+    "caidas_que_m0_detectaba_y_pierde": 0,
+    "peor_perdida_de_sensibilidad_por_persona": 0.0
+   }
+  }
+ },
+ "runtime_s": 706.0
+}

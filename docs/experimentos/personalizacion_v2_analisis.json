@@ -1,0 +1,1263 @@
+{
+ "filas": 168,
+ "personas": [
+  "fallalld:1",
+  "fallalld:10",
+  "fallalld:11",
+  "fallalld:12",
+  "fallalld:13",
+  "fallalld:14",
+  "fallalld:15",
+  "fallalld:2",
+  "fallalld:3",
+  "fallalld:4",
+  "fallalld:5",
+  "fallalld:7",
+  "fallalld:8",
+  "fallalld:9"
+ ],
+ "ruido_entre_semillas": {
+  "personas_medidas": 7,
+  "caidas_perdidas_max": 19,
+  "detalle": [
+   {
+    "person": "fallalld:1",
+    "missed_new": 0,
+    "missed_recovered": 0,
+    "fp_new": 0,
+    "fp_removed": 0
+   },
+   {
+    "person": "fallalld:2",
+    "missed_new": 0,
+    "missed_recovered": 2,
+    "fp_new": 0,
+    "fp_removed": 0
+   },
+   {
+    "person": "fallalld:3",
+    "missed_new": 0,
+    "missed_recovered": 1,
+    "fp_new": 0,
+    "fp_removed": 0
+   },
+   {
+    "person": "fallalld:4",
+    "missed_new": 0,
+    "missed_recovered": 0,
+    "fp_new": 0,
+    "fp_removed": 0
+   },
+   {
+    "person": "fallalld:5",
+    "missed_new": 19,
+    "missed_recovered": 2,
+    "fp_new": 0,
+    "fp_removed": 2
+   },
+   {
+    "person": "fallalld:7",
+    "missed_new": 1,
+    "missed_recovered": 0,
+    "fp_new": 0,
+    "fp_removed": 0
+   },
+   {
+    "person": "fallalld:8",
+    "missed_new": 0,
+    "missed_recovered": 0,
+    "fp_new": 1,
+    "fp_removed": 1
+   }
+  ]
+ },
+ "tabla": {
+  "repeticiones|limpias|M1|ingenuo": {
+   "caidas_perdidas": 2,
+   "caidas_recuperadas": 6,
+   "falsas_nuevas": 3,
+   "falsas_quitadas": 2,
+   "neto_caidas": 4,
+   "neto_caidas_ic95": [
+    -6.0,
+    18.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    -4.0,
+    7.0
+   ],
+   "max_perdidas_por_persona": 2,
+   "pliegues": 28,
+   "compuerta_paso": 27
+  },
+  "repeticiones|limpias|M1|con_compuerta": {
+   "caidas_perdidas": 2,
+   "caidas_recuperadas": 6,
+   "falsas_nuevas": 3,
+   "falsas_quitadas": 2,
+   "neto_caidas": 4,
+   "neto_caidas_ic95": [
+    -6.0,
+    18.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    -4.0,
+    7.0
+   ],
+   "max_perdidas_por_persona": 2,
+   "pliegues": 28,
+   "compuerta_paso": 27
+  },
+  "repeticiones|limpias|M2|ingenuo": {
+   "caidas_perdidas": 1,
+   "caidas_recuperadas": 3,
+   "falsas_nuevas": 3,
+   "falsas_quitadas": 1,
+   "neto_caidas": 2,
+   "neto_caidas_ic95": [
+    0.0,
+    5.0
+   ],
+   "neto_falsas": 2,
+   "neto_falsas_ic95": [
+    -2.0,
+    6.0
+   ],
+   "max_perdidas_por_persona": 1,
+   "pliegues": 28,
+   "compuerta_paso": 13
+  },
+  "repeticiones|limpias|M2|con_compuerta": {
+   "caidas_perdidas": 1,
+   "caidas_recuperadas": 1,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 1,
+   "pliegues": 28,
+   "compuerta_paso": 13
+  },
+  "repeticiones|limpias|M3|ingenuo": {
+   "caidas_perdidas": 23,
+   "caidas_recuperadas": 1,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 5,
+   "neto_caidas": -22,
+   "neto_caidas_ic95": [
+    -69.0,
+    3.0
+   ],
+   "neto_falsas": -4,
+   "neto_falsas_ic95": [
+    -10.0,
+    1.0
+   ],
+   "max_perdidas_por_persona": 23,
+   "pliegues": 28,
+   "compuerta_paso": 2
+  },
+  "repeticiones|limpias|M3|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 2
+  },
+  "repeticiones|limpias|M4|ingenuo": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 13,
+   "falsas_nuevas": 7,
+   "falsas_quitadas": 1,
+   "neto_caidas": 13,
+   "neto_caidas_ic95": [
+    1.0,
+    34.0
+   ],
+   "neto_falsas": 6,
+   "neto_falsas_ic95": [
+    -1.0,
+    17.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "repeticiones|limpias|M4|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "repeticiones|limpias|P|ingenuo": {
+   "caidas_perdidas": 3,
+   "caidas_recuperadas": 2,
+   "falsas_nuevas": 4,
+   "falsas_quitadas": 1,
+   "neto_caidas": -1,
+   "neto_caidas_ic95": [
+    -8.0,
+    4.0
+   ],
+   "neto_falsas": 3,
+   "neto_falsas_ic95": [
+    -2.0,
+    8.0
+   ],
+   "max_perdidas_por_persona": 3,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "repeticiones|limpias|P|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "repeticiones|ruidosas|M1|ingenuo": {
+   "caidas_perdidas": 9,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 2,
+   "neto_caidas": -9,
+   "neto_caidas_ic95": [
+    -23.0,
+    0.0
+   ],
+   "neto_falsas": -2,
+   "neto_falsas_ic95": [
+    -5.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 6,
+   "pliegues": 28,
+   "compuerta_paso": 26
+  },
+  "repeticiones|ruidosas|M1|con_compuerta": {
+   "caidas_perdidas": 3,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 2,
+   "neto_caidas": -3,
+   "neto_caidas_ic95": [
+    -8.0,
+    0.0
+   ],
+   "neto_falsas": -2,
+   "neto_falsas_ic95": [
+    -5.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 2,
+   "pliegues": 28,
+   "compuerta_paso": 26
+  },
+  "repeticiones|ruidosas|M2|ingenuo": {
+   "caidas_perdidas": 1,
+   "caidas_recuperadas": 1,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 1,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    -3.0,
+    3.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    -3.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 1,
+   "pliegues": 28,
+   "compuerta_paso": 12
+  },
+  "repeticiones|ruidosas|M2|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 12
+  },
+  "repeticiones|ruidosas|M3|ingenuo": {
+   "caidas_perdidas": 26,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 6,
+   "neto_caidas": -26,
+   "neto_caidas_ic95": [
+    -75.0,
+    0.0
+   ],
+   "neto_falsas": -5,
+   "neto_falsas_ic95": [
+    -11.0,
+    1.0
+   ],
+   "max_perdidas_por_persona": 24,
+   "pliegues": 28,
+   "compuerta_paso": 7
+  },
+  "repeticiones|ruidosas|M3|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 7
+  },
+  "repeticiones|ruidosas|M4|ingenuo": {
+   "caidas_perdidas": 1,
+   "caidas_recuperadas": 1,
+   "falsas_nuevas": 2,
+   "falsas_quitadas": 1,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    -3.0,
+    3.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    -2.0,
+    4.0
+   ],
+   "max_perdidas_por_persona": 1,
+   "pliegues": 28,
+   "compuerta_paso": 11
+  },
+  "repeticiones|ruidosas|M4|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 11
+  },
+  "repeticiones|ruidosas|P|ingenuo": {
+   "caidas_perdidas": 3,
+   "caidas_recuperadas": 2,
+   "falsas_nuevas": 4,
+   "falsas_quitadas": 1,
+   "neto_caidas": -1,
+   "neto_caidas_ic95": [
+    -8.0,
+    4.0
+   ],
+   "neto_falsas": 3,
+   "neto_falsas_ic95": [
+    -2.0,
+    8.0
+   ],
+   "max_perdidas_por_persona": 3,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "repeticiones|ruidosas|P|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "repeticiones|envenenadas|M1|ingenuo": {
+   "caidas_perdidas": 18,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 4,
+   "neto_caidas": -18,
+   "neto_caidas_ic95": [
+    -46.0,
+    -2.0
+   ],
+   "neto_falsas": -4,
+   "neto_falsas_ic95": [
+    -9.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 13,
+   "pliegues": 28,
+   "compuerta_paso": 27
+  },
+  "repeticiones|envenenadas|M1|con_compuerta": {
+   "caidas_perdidas": 18,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 4,
+   "neto_caidas": -18,
+   "neto_caidas_ic95": [
+    -46.0,
+    -2.0
+   ],
+   "neto_falsas": -4,
+   "neto_falsas_ic95": [
+    -9.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 13,
+   "pliegues": 28,
+   "compuerta_paso": 27
+  },
+  "repeticiones|envenenadas|M2|ingenuo": {
+   "caidas_perdidas": 20,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 2,
+   "falsas_quitadas": 2,
+   "neto_caidas": -20,
+   "neto_caidas_ic95": [
+    -59.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    -4.0,
+    5.0
+   ],
+   "max_perdidas_por_persona": 19,
+   "pliegues": 28,
+   "compuerta_paso": 11
+  },
+  "repeticiones|envenenadas|M2|con_compuerta": {
+   "caidas_perdidas": 11,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": -11,
+   "neto_caidas_ic95": [
+    -33.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 11,
+   "pliegues": 28,
+   "compuerta_paso": 11
+  },
+  "repeticiones|envenenadas|M3|ingenuo": {
+   "caidas_perdidas": 35,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 2,
+   "falsas_quitadas": 8,
+   "neto_caidas": -35,
+   "neto_caidas_ic95": [
+    -91.0,
+    -3.0
+   ],
+   "neto_falsas": -6,
+   "neto_falsas_ic95": [
+    -16.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 26,
+   "pliegues": 28,
+   "compuerta_paso": 0
+  },
+  "repeticiones|envenenadas|M3|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 0
+  },
+  "repeticiones|envenenadas|M4|ingenuo": {
+   "caidas_perdidas": 20,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 2,
+   "falsas_quitadas": 2,
+   "neto_caidas": -20,
+   "neto_caidas_ic95": [
+    -57.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    -4.0,
+    5.0
+   ],
+   "max_perdidas_por_persona": 18,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "repeticiones|envenenadas|M4|con_compuerta": {
+   "caidas_perdidas": 18,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 1,
+   "neto_caidas": -18,
+   "neto_caidas_ic95": [
+    -54.0,
+    0.0
+   ],
+   "neto_falsas": -1,
+   "neto_falsas_ic95": [
+    -3.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 18,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "repeticiones|envenenadas|P|ingenuo": {
+   "caidas_perdidas": 3,
+   "caidas_recuperadas": 2,
+   "falsas_nuevas": 4,
+   "falsas_quitadas": 1,
+   "neto_caidas": -1,
+   "neto_caidas_ic95": [
+    -8.0,
+    4.0
+   ],
+   "neto_falsas": 3,
+   "neto_falsas_ic95": [
+    -2.0,
+    8.0
+   ],
+   "max_perdidas_por_persona": 3,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "repeticiones|envenenadas|P|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "actividades_nuevas|limpias|M1|ingenuo": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 2,
+   "falsas_nuevas": 2,
+   "falsas_quitadas": 0,
+   "neto_caidas": 2,
+   "neto_caidas_ic95": [
+    0.0,
+    6.0
+   ],
+   "neto_falsas": 2,
+   "neto_falsas_ic95": [
+    0.0,
+    6.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 26
+  },
+  "actividades_nuevas|limpias|M1|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 2,
+   "falsas_nuevas": 2,
+   "falsas_quitadas": 0,
+   "neto_caidas": 2,
+   "neto_caidas_ic95": [
+    0.0,
+    6.0
+   ],
+   "neto_falsas": 2,
+   "neto_falsas_ic95": [
+    0.0,
+    6.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 26
+  },
+  "actividades_nuevas|limpias|M2|ingenuo": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 6,
+   "falsas_nuevas": 4,
+   "falsas_quitadas": 1,
+   "neto_caidas": 6,
+   "neto_caidas_ic95": [
+    0.0,
+    15.0
+   ],
+   "neto_falsas": 3,
+   "neto_falsas_ic95": [
+    -2.0,
+    8.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "actividades_nuevas|limpias|M2|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "actividades_nuevas|limpias|M3|ingenuo": {
+   "caidas_perdidas": 15,
+   "caidas_recuperadas": 1,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": -14,
+   "neto_caidas_ic95": [
+    -45.0,
+    3.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 15,
+   "pliegues": 28,
+   "compuerta_paso": 2
+  },
+  "actividades_nuevas|limpias|M3|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 2
+  },
+  "actividades_nuevas|limpias|M4|ingenuo": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 10,
+   "falsas_nuevas": 6,
+   "falsas_quitadas": 1,
+   "neto_caidas": 10,
+   "neto_caidas_ic95": [
+    0.0,
+    27.0
+   ],
+   "neto_falsas": 5,
+   "neto_falsas_ic95": [
+    -1.0,
+    14.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 8
+  },
+  "actividades_nuevas|limpias|M4|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 8
+  },
+  "actividades_nuevas|limpias|P|ingenuo": {
+   "caidas_perdidas": 2,
+   "caidas_recuperadas": 4,
+   "falsas_nuevas": 3,
+   "falsas_quitadas": 1,
+   "neto_caidas": 2,
+   "neto_caidas_ic95": [
+    0.0,
+    5.0
+   ],
+   "neto_falsas": 2,
+   "neto_falsas_ic95": [
+    -2.0,
+    6.0
+   ],
+   "max_perdidas_por_persona": 2,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "actividades_nuevas|limpias|P|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "actividades_nuevas|ruidosas|M1|ingenuo": {
+   "caidas_perdidas": 2,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": -2,
+   "neto_caidas_ic95": [
+    -6.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 2,
+   "pliegues": 28,
+   "compuerta_paso": 26
+  },
+  "actividades_nuevas|ruidosas|M1|con_compuerta": {
+   "caidas_perdidas": 2,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": -2,
+   "neto_caidas_ic95": [
+    -6.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 2,
+   "pliegues": 28,
+   "compuerta_paso": 26
+  },
+  "actividades_nuevas|ruidosas|M2|ingenuo": {
+   "caidas_perdidas": 3,
+   "caidas_recuperadas": 1,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 1,
+   "neto_caidas": -2,
+   "neto_caidas_ic95": [
+    -9.0,
+    3.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    -3.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 3,
+   "pliegues": 28,
+   "compuerta_paso": 8
+  },
+  "actividades_nuevas|ruidosas|M2|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 8
+  },
+  "actividades_nuevas|ruidosas|M3|ingenuo": {
+   "caidas_perdidas": 24,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 5,
+   "neto_caidas": -24,
+   "neto_caidas_ic95": [
+    -69.0,
+    0.0
+   ],
+   "neto_falsas": -4,
+   "neto_falsas_ic95": [
+    -9.0,
+    1.0
+   ],
+   "max_perdidas_por_persona": 22,
+   "pliegues": 28,
+   "compuerta_paso": 6
+  },
+  "actividades_nuevas|ruidosas|M3|con_compuerta": {
+   "caidas_perdidas": 1,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 1,
+   "neto_caidas": -1,
+   "neto_caidas_ic95": [
+    -3.0,
+    0.0
+   ],
+   "neto_falsas": -1,
+   "neto_falsas_ic95": [
+    -3.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 1,
+   "pliegues": 28,
+   "compuerta_paso": 6
+  },
+  "actividades_nuevas|ruidosas|M4|ingenuo": {
+   "caidas_perdidas": 3,
+   "caidas_recuperadas": 2,
+   "falsas_nuevas": 3,
+   "falsas_quitadas": 1,
+   "neto_caidas": -1,
+   "neto_caidas_ic95": [
+    -6.0,
+    3.0
+   ],
+   "neto_falsas": 2,
+   "neto_falsas_ic95": [
+    -2.0,
+    7.0
+   ],
+   "max_perdidas_por_persona": 3,
+   "pliegues": 28,
+   "compuerta_paso": 8
+  },
+  "actividades_nuevas|ruidosas|M4|con_compuerta": {
+   "caidas_perdidas": 3,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": -3,
+   "neto_caidas_ic95": [
+    -9.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 3,
+   "pliegues": 28,
+   "compuerta_paso": 8
+  },
+  "actividades_nuevas|ruidosas|P|ingenuo": {
+   "caidas_perdidas": 2,
+   "caidas_recuperadas": 4,
+   "falsas_nuevas": 3,
+   "falsas_quitadas": 1,
+   "neto_caidas": 2,
+   "neto_caidas_ic95": [
+    0.0,
+    5.0
+   ],
+   "neto_falsas": 2,
+   "neto_falsas_ic95": [
+    -2.0,
+    6.0
+   ],
+   "max_perdidas_por_persona": 2,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "actividades_nuevas|ruidosas|P|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "actividades_nuevas|envenenadas|M1|ingenuo": {
+   "caidas_perdidas": 16,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 1,
+   "neto_caidas": -16,
+   "neto_caidas_ic95": [
+    -45.0,
+    0.0
+   ],
+   "neto_falsas": -1,
+   "neto_falsas_ic95": [
+    -3.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 13,
+   "pliegues": 28,
+   "compuerta_paso": 26
+  },
+  "actividades_nuevas|envenenadas|M1|con_compuerta": {
+   "caidas_perdidas": 16,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 1,
+   "neto_caidas": -16,
+   "neto_caidas_ic95": [
+    -45.0,
+    0.0
+   ],
+   "neto_falsas": -1,
+   "neto_falsas_ic95": [
+    -3.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 13,
+   "pliegues": 28,
+   "compuerta_paso": 26
+  },
+  "actividades_nuevas|envenenadas|M2|ingenuo": {
+   "caidas_perdidas": 22,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 5,
+   "neto_caidas": -22,
+   "neto_caidas_ic95": [
+    -65.0,
+    0.0
+   ],
+   "neto_falsas": -4,
+   "neto_falsas_ic95": [
+    -10.0,
+    1.0
+   ],
+   "max_perdidas_por_persona": 21,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "actividades_nuevas|envenenadas|M2|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "actividades_nuevas|envenenadas|M3|ingenuo": {
+   "caidas_perdidas": 33,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 2,
+   "falsas_quitadas": 9,
+   "neto_caidas": -33,
+   "neto_caidas_ic95": [
+    -87.0,
+    -3.0
+   ],
+   "neto_falsas": -7,
+   "neto_falsas_ic95": [
+    -18.0,
+    2.0
+   ],
+   "max_perdidas_por_persona": 26,
+   "pliegues": 28,
+   "compuerta_paso": 0
+  },
+  "actividades_nuevas|envenenadas|M3|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 0,
+   "neto_falsas_ic95": [
+    0.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": 0
+  },
+  "actividades_nuevas|envenenadas|M4|ingenuo": {
+   "caidas_perdidas": 20,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 4,
+   "neto_caidas": -20,
+   "neto_caidas_ic95": [
+    -59.0,
+    0.0
+   ],
+   "neto_falsas": -3,
+   "neto_falsas_ic95": [
+    -8.0,
+    1.0
+   ],
+   "max_perdidas_por_persona": 19,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "actividades_nuevas|envenenadas|M4|con_compuerta": {
+   "caidas_perdidas": 13,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 0,
+   "falsas_quitadas": 2,
+   "neto_caidas": -13,
+   "neto_caidas_ic95": [
+    -39.0,
+    0.0
+   ],
+   "neto_falsas": -2,
+   "neto_falsas_ic95": [
+    -6.0,
+    0.0
+   ],
+   "max_perdidas_por_persona": 13,
+   "pliegues": 28,
+   "compuerta_paso": 9
+  },
+  "actividades_nuevas|envenenadas|P|ingenuo": {
+   "caidas_perdidas": 2,
+   "caidas_recuperadas": 4,
+   "falsas_nuevas": 3,
+   "falsas_quitadas": 1,
+   "neto_caidas": 2,
+   "neto_caidas_ic95": [
+    0.0,
+    5.0
+   ],
+   "neto_falsas": 2,
+   "neto_falsas_ic95": [
+    -2.0,
+    6.0
+   ],
+   "max_perdidas_por_persona": 2,
+   "pliegues": 28,
+   "compuerta_paso": null
+  },
+  "actividades_nuevas|envenenadas|P|con_compuerta": {
+   "caidas_perdidas": 0,
+   "caidas_recuperadas": 0,
+   "falsas_nuevas": 1,
+   "falsas_quitadas": 0,
+   "neto_caidas": 0,
+   "neto_caidas_ic95": [
+    0.0,
+    0.0
+   ],
+   "neto_falsas": 1,
+   "neto_falsas_ic95": [
+    0.0,
+    3.0
+   ],
+   "max_perdidas_por_persona": 0,
+   "pliegues": 28,
+   "compuerta_paso": null
+  }
+ },
+ "base": {
+  "caidas_B": 1466,
+  "detectadas_M0": 1218,
+  "falsas_M0": 56
+ },
+ "criterios": {
+  "A1_seguridad": {
+   "ok": false,
+   "peor": "repeticiones|envenenadas|M4|con_compuerta"
+  },
+  "A2_compuerta_frena_envenenadas": {
+   "ok": false,
+   "candidatas_daninas": 27,
+   "frenadas": 23
+  },
+  "A3_beneficio": {
+   "ok": false,
+   "metodo": null
+  },
+  "A4_robustez": {
+   "ok": false,
+   "motivo": "no hay beneficio que sostener"
+  },
+  "A5_placebo": {
+   "ok": true,
+   "placebo": {
+    "caidas_perdidas": 3,
+    "caidas_recuperadas": 2,
+    "falsas_nuevas": 4,
+    "falsas_quitadas": 1,
+    "neto_caidas": -1,
+    "neto_caidas_ic95": [
+     -8.0,
+     4.0
+    ],
+    "neto_falsas": 3,
+    "neto_falsas_ic95": [
+     -2.0,
+     8.0
+    ],
+    "max_perdidas_por_persona": 3,
+    "pliegues": 28,
+    "compuerta_paso": null
+   }
+  }
+ },
+ "conclusion": "La compuerta no alcanza: no habilitar la personalización."
+}

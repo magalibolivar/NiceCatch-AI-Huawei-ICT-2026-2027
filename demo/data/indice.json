@@ -1,0 +1,42 @@
+{
+ "schema": "nicecatch-demo-indice-v1",
+ "generado": "2026-12-10T17:40:51+00:00",
+ "umbral": 0.5,
+ "notas": [
+  "FallAllD: probabilidades held-out de demo/data/loso_probs_fallalld.npz",
+  "Caso e: red entrenada sin la persona evaluada (cnn_pliegues_fallalld.npz); 90 caídas sin ventana de la máquina tienen ventana del segundo disparador"
+ ],
+ "ajustado": null,
+ "ejemplos": [
+  {
+   "id": "fallalld_a",
+   "caso": "a",
+   "titulo": "Caída que las reglas no reconocen y la IA sí",
+   "archivo": "ejemplo_fallalld_a.json"
+  },
+  {
+   "id": "fallalld_b",
+   "caso": "b",
+   "titulo": "Movimiento cotidiano que engaña a la IA actual",
+   "archivo": "ejemplo_fallalld_b.json"
+  },
+  {
+   "id": "fallalld_c",
+   "caso": "c",
+   "titulo": "Caída clara: las reglas y la IA coinciden",
+   "archivo": "ejemplo_fallalld_c.json"
+  },
+  {
+   "id": "fallalld_d",
+   "caso": "d",
+   "titulo": "Movimiento brusco cotidiano: nadie avisa",
+   "archivo": "ejemplo_fallalld_d.json"
+  },
+  {
+   "id": "fallalld_e",
+   "caso": "e",
+   "titulo": "Caída que el collar no ve: el segundo disparador la rescata",
+   "archivo": "ejemplo_fallalld_e.json"
+  }
+ ]
+}

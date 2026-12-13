@@ -1,8 +1,11 @@
 /*
+ * SPDX-License-Identifier: CC0-1.0
+ *
  * See window_reassembly.h.
  */
 #include "window_reassembly.h"
 
+#include <stdarg.h>
 #include <stdbool.h>
 #include <string.h>
 
@@ -19,6 +22,30 @@ static uint32_t s_received_mask; /* bit i = fragment i arrived (22 fragments fit
 static uint8_t s_expected;
 static int16_t s_data[GL_WINDOW_TOTAL_SAMPLES][6];
 
+static window_reassembly_sink_t s_sink;
+static void *s_sink_ctx;
+
+static void emitf(const char *fmt, ...)
+{
+    char buf[256];
+    va_list ap;
+    va_start(ap, fmt);
+    int n = vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
+    if (n > 0) {
+        s_sink(s_sink_ctx, buf, (size_t)n < sizeof(buf) ? (size_t)n : sizeof(buf) - 1);
+    }
+}
+
+static void file_sink(void *ctx, const char *data, size_t len)
+{
+    FILE *out = (FILE *)ctx;
+    fwrite(data, 1, len, out);
+    if (len > 0 && data[len - 1] == '\n') {
+        fflush(out);
+    }
+}
+
 static const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 static int popcount32(uint32_t v)
@@ -31,41 +58,56 @@ static int popcount32(uint32_t v)
     return n;
 }
 
-static void print_incomplete(FILE *out)
+static void print_incomplete(void)
 {
-    fprintf(out, "{\"type\":\"window_incomplete\",\"id\":%u,\"received\":%d,\"expected\":%u}\n",
+    emitf("{\"type\":\"window_incomplete\",\"id\":%u,\"received\":%d,\"expected\":%u}\n",
             (unsigned)s_id, popcount32(s_received_mask), (unsigned)s_expected);
 }
 
-/* Streams the window as base64 without building the whole string in RAM. */
-static void print_window(FILE *out)
+/* Streams the window as base64 without building the whole string in RAM
+ * (the sink gets it in chunks; the last one ends with '\n'). */
+static void print_window(void)
 {
-    fprintf(out,
-            "{\"type\":\"window\",\"id\":%u,\"impact_ts_ms\":%lu,\"outcome\":\"%s\",\"hz\":%u,"
+    emitf("{\"type\":\"window\",\"id\":%u,\"impact_ts_ms\":%lu,\"outcome\":\"%s\",\"hz\":%u,"
             "\"pre\":%u,\"n\":%u,\"accel_lsb_per_g\":%u,\"gyro_lsb_per_dps\":%u.%u,\"data\":\"",
             (unsigned)s_id, (unsigned long)s_impact_ts_ms,
-            s_outcome == GL_WINDOW_OUTCOME_FALL_CONFIRMED ? "fall_confirmed" : "false_alarm_not_still",
+            s_outcome == GL_WINDOW_OUTCOME_FALL_CONFIRMED ? "fall_confirmed"
+            : s_outcome == GL_WINDOW_OUTCOME_AI_TRIGGER ? "ai_trigger"
+                                                         : "false_alarm_not_still",
             (unsigned)WINDOW_SAMPLE_RATE_HZ, (unsigned)s_pre, (unsigned)s_total, (unsigned)s_accel_lsb,
             (unsigned)(s_gyro_lsb_x10 / 10), (unsigned)(s_gyro_lsb_x10 % 10));
 
     size_t nbytes = (size_t)s_total * 6u * 2u;
     uint8_t triple[3];
     int filled = 0;
-    char quad[5] = { 0 };
+    char chunk[128];
+    size_t used = 0;
+    char *quad;
     for (size_t i = 0; i < nbytes; i++) {
         size_t value_index = i / 2;
         uint16_t v = (uint16_t)s_data[value_index / 6][value_index % 6];
         triple[filled++] = (i % 2 == 0) ? (uint8_t)(v & 0xFF) : (uint8_t)(v >> 8); /* little-endian */
         if (filled == 3) {
+            if (used + 4 > sizeof(chunk)) {
+                s_sink(s_sink_ctx, chunk, used);
+                used = 0;
+            }
+            quad = chunk + used;
+            used += 4;
             quad[0] = B64[triple[0] >> 2];
             quad[1] = B64[((triple[0] & 0x03) << 4) | (triple[1] >> 4)];
             quad[2] = B64[((triple[1] & 0x0F) << 2) | (triple[2] >> 6)];
             quad[3] = B64[triple[2] & 0x3F];
-            fputs(quad, out);
             filled = 0;
         }
     }
     if (filled > 0) {
+        if (used + 4 > sizeof(chunk)) {
+            s_sink(s_sink_ctx, chunk, used);
+            used = 0;
+        }
+        quad = chunk + used;
+        used += 4;
         if (filled == 1) {
             triple[1] = 0;
         }
@@ -73,10 +115,11 @@ static void print_window(FILE *out)
         quad[1] = B64[((triple[0] & 0x03) << 4) | (triple[1] >> 4)];
         quad[2] = (filled == 2) ? B64[(triple[1] & 0x0F) << 2] : '=';
         quad[3] = '=';
-        fputs(quad, out);
     }
-    fputs("\"}\n", out);
-    fflush(out);
+    if (used > 0) {
+        s_sink(s_sink_ctx, chunk, used);
+    }
+    s_sink(s_sink_ctx, "\"}\n", 3);
 }
 
 void window_reassembly_init(void)
@@ -85,8 +128,10 @@ void window_reassembly_init(void)
     s_received_mask = 0;
 }
 
-void window_reassembly_add(const gl_window_frag_t *f, uint32_t now_ms, FILE *out)
+void window_reassembly_add_to(const gl_window_frag_t *f, uint32_t now_ms, window_reassembly_sink_t sink, void *ctx)
 {
+    s_sink = sink;
+    s_sink_ctx = ctx;
     if (f->total_samples == 0 || f->total_samples > GL_WINDOW_TOTAL_SAMPLES ||
         f->sample_count == 0 || f->sample_count > GL_WINDOW_SAMPLES_PER_FRAG ||
         f->first_sample % GL_WINDOW_SAMPLES_PER_FRAG != 0 ||
@@ -96,7 +141,7 @@ void window_reassembly_add(const gl_window_frag_t *f, uint32_t now_ms, FILE *out
 
     if (!s_active || f->window_id != s_id) {
         if (s_active) {
-            print_incomplete(out); /* a new window started before the previous one completed */
+            print_incomplete(); /* a new window started before the previous one completed */
         }
         s_active = true;
         s_id = f->window_id;
@@ -119,15 +164,27 @@ void window_reassembly_add(const gl_window_frag_t *f, uint32_t now_ms, FILE *out
     s_received_mask |= (1u << index);
 
     if (popcount32(s_received_mask) == s_expected) {
-        print_window(out);
+        print_window();
+        s_active = false;
+    }
+}
+
+void window_reassembly_add(const gl_window_frag_t *frag, uint32_t now_ms, FILE *out)
+{
+    window_reassembly_add_to(frag, now_ms, file_sink, out);
+}
+
+void window_reassembly_tick_to(uint32_t now_ms, window_reassembly_sink_t sink, void *ctx)
+{
+    if (s_active && (uint32_t)(now_ms - s_started_ms) > WINDOW_REASSEMBLY_TIMEOUT_MS) {
+        s_sink = sink;
+        s_sink_ctx = ctx;
+        print_incomplete();
         s_active = false;
     }
 }
 
 void window_reassembly_tick(uint32_t now_ms, FILE *out)
 {
-    if (s_active && (uint32_t)(now_ms - s_started_ms) > WINDOW_REASSEMBLY_TIMEOUT_MS) {
-        print_incomplete(out);
-        s_active = false;
-    }
+    window_reassembly_tick_to(now_ms, file_sink, out);
 }

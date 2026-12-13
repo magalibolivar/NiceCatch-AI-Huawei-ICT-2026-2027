@@ -2,7 +2,7 @@
 
 Webapp chica sin build step para ver en vivo, en el navegador, los datos de
 acelerómetro/giroscopio/temperatura y el estado de detección de caídas que
-imprime por serial el firmware GuardLife (ESP32-C3 + MPU-6050). Se conecta
+imprime por serial el firmware NiceCatch (ESP32-C3 + MPU-6050). Se conecta
 directo al puerto COM con la Web Serial API — sin backend.
 
 Ver `WEBAPP_COMPANION.md` para la spec completa y el detalle del contrato de
@@ -59,7 +59,7 @@ datos, la estimación de orientación y el reset por DTR/RTS.
   `ts_ms`; la webapp descarta las repeticiones. Se apaga con "Reset alerta
   (remoto)" desde el Master, igual que una caída.
 - Desde la fase de detección de caídas, `fall_confirmed` exige además rotación
-  pico por encima de un umbral (`GUARDLIFE_FALL_MIN_IMPACT_GYRO_DPS`, default
+  pico por encima de un umbral (`NICECATCH_FALL_MIN_IMPACT_GYRO_DPS`, default
   150°/s) — un golpe fuerte sin rotación cae en `false_alarm_not_still` en vez
   de confirmar. No hace falta ningún cambio en la webapp, es lógica del
   firmware.
@@ -103,7 +103,7 @@ Cuando el panel aparece (franja azul debajo del header):
 La escritura al puerto usa el mismo `port` que ya se abre para leer (Web
 Serial es full-duplex); no hace falta ningún paso extra al conectar.
 
-## Grabación de sesiones (dataset de GuardLife AI)
+## Grabación de sesiones (dataset de NiceCatch)
 
 El panel **🎙️ Grabación de sesiones** graba tomas etiquetadas para entrenar y
 evaluar el modelo de verificación de caídas. Código en `recorder.js`.
@@ -152,6 +152,6 @@ automática.
 | --- | --- | --- |
 | Caídas (sobre colchón) | adelante, atrás, lateral | 20 cada una |
 | Actividades cotidianas | caminar, correr, sentarse brusco, acostarse, agacharse, saltar, escaleras | 20 cada una |
-| Trampas | soltar, levantar y dejar caer, golpear contra una mesa, sacarse el collar | 10 cada una |
+| Trampas | soltar, levantar y dejar caer, golpear contra una mesa, sacarse el collar, collar apoyado de golpe, chocar un mueble, tirarse al sillón | 10 cada una |
 
 Las etiquetas se editan en `LABEL_GROUPS`, al principio de `recorder.js`.

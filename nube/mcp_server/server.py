@@ -1,5 +1,5 @@
 """
-Servidor MCP de GuardLife: las herramientas del agente (guardlife_ai/tools.py)
+Servidor MCP de NiceCatch: las herramientas del agente (nicecatch/tools.py)
 para cualquier cliente MCP (Nexent / ModelEngine, la plataforma de agentes de
 Huawei Cloud, Claude Desktop, etc.).
 
@@ -7,10 +7,12 @@ Huawei Cloud, Claude Desktop, etc.).
   python nube/mcp_server/server.py --http --port 8765    # streamable HTTP en /mcp
 
 Lee lo mismo que escribe el puente:
-  GUARDLIFE_HISTORY    historial JSONL          (por defecto guardlife_historial.jsonl)
-  GUARDLIFE_STATE      incidentes               (por defecto guardlife_incidentes.json)
-  GUARDLIFE_COMMANDS   cola de comandos al collar, que vacía el puente (guardlife_comandos.json)
-  GUARDLIFE_CONTACTS / TELEGRAM_CHAT_ID, TELEGRAM_BOT_TOKEN   para avisar cuando alguien atiende
+  NICECATCH_HISTORY    historial JSONL          (por defecto nicecatch_historial.jsonl)
+  NICECATCH_STATE      incidentes               (por defecto nicecatch_incidentes.json)
+  NICECATCH_COMMANDS   cola de comandos al collar, que vacía el puente (nicecatch_comandos.json)
+  NICECATCH_REMINDERS  recordatorios de turnos y medicación (nicecatch_recordatorios.json)
+  NICECATCH_UBICACION  para el clima: "lat,lon" o ciudad (por defecto Buenos Aires)
+  NICECATCH_CONTACTS / TELEGRAM_CHAT_ID, TELEGRAM_BOT_TOKEN   para avisar cuando alguien atiende
   OBS_BUCKET, OBS_SERVER, OBS_AK, OBS_SK                       en la nube, historial e incidentes en OBS
 
 Necesita el SDK de MCP: pip install "mcp>=1.9" (anda con 1.x y 2.x).
@@ -24,44 +26,58 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from guardlife_ai.escalation import Escalator, JsonFileStore, ObsStore, parse_contacts  # noqa: E402
-from guardlife_ai.history import JsonlHistory, ObsHistory  # noqa: E402
-from guardlife_ai.notify import telegram_sender  # noqa: E402
-from guardlife_ai.tools import CommandQueue, GuardLifeTools  # noqa: E402
+from nicecatch.escalation import Escalator, JsonFileStore, ObsStore, parse_contacts  # noqa: E402
+from nicecatch.history import JsonlHistory, ObsHistory  # noqa: E402
+from nicecatch.notify import telegram_sender  # noqa: E402
+from nicecatch.reminders import Reminders  # noqa: E402
+from nicecatch.metricas import MinutosPorDia  # noqa: E402
+from nicecatch.tools import CommandQueue, NiceCatchTools, _tz  # noqa: E402
+from nicecatch.weather import Weather  # noqa: E402
 
 INSTRUCTIONS = (
-    "Herramientas de GuardLife, un collar que detecta caídas. Sirven para responder preguntas de los "
+    "Herramientas de NiceCatch, un collar que detecta caídas. Sirven para responder preguntas de los "
     "cuidadores con datos reales (eventos, alertas, tiempos de respuesta) y para ejecutar lo que el "
     "cuidador pida explícitamente. Ninguna decide si se manda una alerta: eso es automático. "
     "pausar_nodo deja al collar sin detección de caídas: pedí confirmación antes de llamarla con confirmar=true."
 )
 
 
-def build_tools_from_env() -> GuardLifeTools:
+def build_tools_from_env() -> NiceCatchTools:
     env = os.environ.get
     bucket = env("OBS_BUCKET")
     if bucket:
         creds = (env("OBS_SERVER"), env("OBS_AK"), env("OBS_SK"), env("OBS_TOKEN"))
-        history = ObsHistory(bucket, env("OBS_HISTORY_PREFIX", "guardlife/history"), *creds)
-        state = ObsStore(bucket, env("OBS_KEY", "guardlife/incidents.json"), *creds)
+        history = ObsHistory(bucket, env("OBS_HISTORY_PREFIX", "nicecatch/history"), *creds)
+        state = ObsStore(bucket, env("OBS_KEY", "nicecatch/incidents.json"), *creds)
+        rem_store = ObsStore(bucket, env("OBS_REMINDERS_KEY", "nicecatch/reminders.json"), *creds)
         commands = None  # desde la nube todavía no hay camino hacia el Master
+        prefix = env("OBS_METRICAS_PREFIX", "nicecatch/metricas")
+        metricas_store = lambda key: ObsStore(bucket, f"{prefix}/{key}", *creds)  # noqa: E731
     else:
-        history = JsonlHistory(env("GUARDLIFE_HISTORY", "guardlife_historial.jsonl"))
-        state = JsonFileStore(env("GUARDLIFE_STATE", "guardlife_incidentes.json"))
-        commands = CommandQueue(JsonFileStore(env("GUARDLIFE_COMMANDS", "guardlife_comandos.json")))
-    contacts = parse_contacts(env("GUARDLIFE_CONTACTS") or env("TELEGRAM_CHAT_ID"))
+        history = JsonlHistory(env("NICECATCH_HISTORY", "nicecatch_historial.jsonl"))
+        state = JsonFileStore(env("NICECATCH_STATE", "nicecatch_incidentes.json"))
+        commands = CommandQueue(JsonFileStore(env("NICECATCH_COMMANDS", "nicecatch_comandos.json")))
+        rem_store = JsonFileStore(env("NICECATCH_REMINDERS", "nicecatch_recordatorios.json"))
+        carpeta = Path(env("NICECATCH_METRICAS", "nicecatch_metricas"))
+
+        def metricas_store(key):
+            (carpeta / key).parent.mkdir(parents=True, exist_ok=True)
+            return JsonFileStore(str(carpeta / key))
+    contacts = parse_contacts(env("NICECATCH_CONTACTS") or env("TELEGRAM_CHAT_ID"))
     escalator = Escalator(contacts, telegram_sender(env("TELEGRAM_BOT_TOKEN")), state,
                           float(env("ESCALATE_AFTER_S", "120"))) if contacts else None
-    return GuardLifeTools(history, escalator, commands.push if commands else None)
+    metricas = MinutosPorDia(metricas_store, _tz(), env("NICECATCH_COLLAR", ""))
+    return NiceCatchTools(history, escalator, commands.push if commands else None,
+                          reminders=Reminders(rem_store, _tz()), weather=Weather(), metricas=metricas)
 
 
-def build_server(tools: GuardLifeTools):
+def build_server(tools: NiceCatchTools):
     try:
         from mcp.server.mcpserver import MCPServer as Server  # mcp 2.x
     except ImportError:
         from mcp.server.fastmcp import FastMCP as Server  # mcp 1.x
 
-    srv = Server("guardlife", instructions=INSTRUCTIONS)
+    srv = Server("nicecatch", instructions=INSTRUCTIONS)
 
     @srv.tool()
     def listar_nodos() -> dict:
@@ -109,6 +125,12 @@ def build_server(tools: GuardLifeTools):
         return tools.cerrar_alerta(id, quien)
 
     @srv.tool()
+    def reportar_caida_no_detectada(hora: str, quien: str, detalle: str = "") -> dict:
+        """Registra una caída que NiceCatch NO avisó (falso negativo), contada por un contacto.
+        hora: HH:MM de hoy o AAAA-MM-DD HH:MM, aproximada. No abre una alerta ni cambia el modelo."""
+        return tools.reportar_caida_no_detectada(hora, quien, detalle)
+
+    @srv.tool()
     def pausar_nodo(confirmar: bool = False) -> dict:
         """Pausa la detección de caídas (el SOS sigue andando). Sin confirmar=true solo devuelve la advertencia:
         mostrásela al cuidador y llamala con confirmar=true únicamente si confirma."""
@@ -118,6 +140,35 @@ def build_server(tools: GuardLifeTools):
     def activar_nodo() -> dict:
         """Activa la detección de caídas del collar."""
         return tools.activar_nodo()
+
+    @srv.tool()
+    def crear_recordatorio(texto: str, fecha_hora: str, tipo: str = "", repetir: str = "no",
+                           quien: str = "") -> dict:
+        """Carga un recordatorio (turno médico, medicación u otro) que el bot manda a los contactos.
+        fecha_hora: 'AAAA-MM-DD HH:MM' hora local. tipo: turno | medicacion | otro. repetir: no | diario | semanal.
+        Solo si el cuidador lo pide."""
+        return tools.crear_recordatorio(texto, fecha_hora, tipo, repetir, quien or None)
+
+    @srv.tool()
+    def listar_recordatorios(dias: float = 30) -> dict:
+        """Recordatorios cargados para los próximos días."""
+        return tools.listar_recordatorios(dias)
+
+    @srv.tool()
+    def borrar_recordatorio(id: str) -> dict:
+        """Borra un recordatorio por id. Solo si el cuidador lo pide."""
+        return tools.borrar_recordatorio(id)
+
+    @srv.tool()
+    def clima(dias: int = 1) -> dict:
+        """Clima donde vive la persona: ahora y pronóstico de 1 a 7 días (Open-Meteo)."""
+        return tools.clima(dias)
+
+    @srv.tool()
+    def actividad(fecha: str = "hoy") -> dict:
+        """Movimiento y descanso medidos por el collar en un día (hoy, ayer o AAAA-MM-DD): pasos, noche,
+        levantadas y qué cambió respecto de sus últimos 14 días. No es una medición médica."""
+        return tools.actividad(fecha)
 
     return srv
 

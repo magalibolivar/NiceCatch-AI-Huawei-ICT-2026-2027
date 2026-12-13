@@ -1,0 +1,13 @@
+{
+  "_comentario": "Cuerpo de AddDevice de IoTDA. El secreto sale de la variable de entorno IOTDA_DEVICE_SECRET (nunca se escribe acá). Con device_id fijo, el puente usa ese mismo id: python nube/puente/serial_bridge.py --iotda --device-id <device_id> ...",
+  "device_id": "${IOTDA_DEVICE_ID:nicecatch-master-001}",
+  "node_id": "nicecatch-master-001",
+  "device_name": "nicecatch-master-001",
+  "product_id": "${PRODUCT_ID}",
+  "description": "Master de la casa piloto (collar 1).",
+  "auth_info": {
+    "auth_type": "SECRET",
+    "secret": "${IOTDA_DEVICE_SECRET}",
+    "secure_access": true
+  }
+}

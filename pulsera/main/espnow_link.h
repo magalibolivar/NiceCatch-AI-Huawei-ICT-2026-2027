@@ -1,11 +1,13 @@
 /*
  * SPDX-License-Identifier: CC0-1.0
  *
- * ESP-NOW slave transport: sends telemetry to whichever master is
- * discovered (see ESPNOW_PROTOCOL.md for the broadcast-discovery
- * sequence), and hands back commands received from it. Mirrors
- * telemetry.c's queue+task decoupling so radio I/O never stalls the 100Hz
- * sensor loop. Pin/channel-free -- WiFi/ESP-NOW use no GPIOs, so this
+ * ESP-NOW slave transport: searches the master across WiFi channels (v3:
+ * ANNOUNCE on each channel until a verified GL_MSG_ACK, then stays while
+ * the master's heartbeat keeps coming -- see ESPNOW_PROTOCOL.md section 3),
+ * sends telemetry to it and hands back the commands it sends. With
+ * PMK/LMK provisioned (Kconfig or NVS) unicast traffic is encrypted.
+ * Mirrors telemetry.c's queue+task decoupling so radio I/O never stalls
+ * the 100Hz sensor loop. Pin-free -- WiFi/ESP-NOW use no GPIOs, so this
  * isn't in PINOUT.md.
  */
 #pragma once
@@ -24,10 +26,15 @@ extern "C" {
 
 /**
  * @brief Bring up WiFi (station mode, not associated to any AP) + ESP-NOW,
- *        and start the background send/announce task. Safe to call once,
+ *        and start the background send/search task. Safe to call once,
  *        at startup, alongside the other *_init() calls.
  */
 esp_err_t espnow_link_init(void);
+
+/**
+ * @brief true while a master is known (verified ACK, heartbeat not timed out).
+ */
+bool espnow_link_is_paired(void);
 
 /**
  * @brief Queue a sample for the currently-known master (silently dropped
@@ -38,6 +45,9 @@ void espnow_link_send_sample(uint32_t seq, const mpu6050_data_t *data, fall_stat
 
 /**
  * @brief Queue a fall_detector event for the currently-known master.
+ *        Critical events (fall_confirmed, sos, ai_fall) are not dropped
+ *        when there's no master or it doesn't ack them: up to 4 wait and go
+ *        out as soon as the pendant pairs again.
  */
 void espnow_link_send_event(const fall_event_t *event);
 
@@ -46,6 +56,12 @@ void espnow_link_send_event(const fall_event_t *event);
  *        master.
  */
 void espnow_link_send_status(bool active);
+
+/**
+ * @brief Queue a batch of per-minute activity summaries (GL_MSG_ACTIVITY, activity_summary.h).
+ *        Not critical: dropped if there's no master yet, like samples.
+ */
+void espnow_link_send_activity(const gl_activity_t *batch);
 
 /**
  * @brief Queue one fragment of a signal window (protocol v2, see

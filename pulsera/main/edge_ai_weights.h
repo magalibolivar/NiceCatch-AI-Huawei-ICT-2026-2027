@@ -1,5 +1,5 @@
 /*
- * GENERADO por nube/entrenamiento/export_cnn_c.py a partir de nube/guardlife_ai/cnn.json.
+ * GENERADO por nube/entrenamiento/export_cnn_c.py a partir de nube/nicecatch/cnn.json.
  * No editar a mano: reentrenar la red y volver a exportar.
  * Entrenada: 2026-11-26T20:18:21+00:00 con MindSpore 2.11.0
  * Datos: FallAllD cuello, 2292 ensayos, 14 personas; 1732 ventanas

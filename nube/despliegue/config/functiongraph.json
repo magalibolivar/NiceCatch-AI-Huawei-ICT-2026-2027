@@ -1,0 +1,325 @@
+{
+  "_comentario": "Función de FunctionGraph de NiceCatch (nube/functiongraph/index.py). desplegar.py la crea o la actualiza con estos valores. Las variables de entorno se listan con su descripción; los valores salen del entorno de quien despliega (los secretos van cifrados, como encrypted_user_data) y nunca se escriben en este archivo.",
+  "funcion": {
+    "func_name": "nicecatch",
+    "package": "default",
+    "runtime": "Python3.10",
+    "handler": "index.handler",
+    "memory_size": 256,
+    "timeout": 60,
+    "code_type": "obs",
+    "code_url": "https://${OBS_BUCKET}.obs.${REGION}.myhuaweicloud.com/despliegue/functiongraph.zip",
+    "xrole": "${FG_AGENCY:nicecatch-functiongraph}",
+    "description": "NiceCatch: decide sobre las ventanas del collar, alerta y escala por Telegram, agente para cuidadores.",
+    "max_instancias": 1,
+    "_max_instancias": "1 = las invocaciones no corren a la vez. El estado (incidents.json) y el historial viven en OBS sin bloqueo: con dos instancias, el SOS que llega 3 veces seguidas podría abrir dos incidentes."
+  },
+  "dependencias": {
+    "publicas": [
+      "numpy (viene con el runtime: 1.24.2 en Python3.10)"
+    ],
+    "privadas": [
+      {
+        "nombre": "nicecatch-esdk-obs",
+        "zip": "dist/dependencias/esdk-obs-python310.zip",
+        "contenido": "esdk-obs-python + crcmod + pycryptodome (para ObsStore y ObsHistory)",
+        "como_armarla": "python nube/despliegue/build_dependencias.py"
+      }
+    ]
+  },
+  "variables": [
+    {
+      "nombre": "TELEGRAM_BOT_TOKEN",
+      "secreto": true,
+      "obligatoria": true,
+      "descripcion": "Token del bot de Telegram (@BotFather)."
+    },
+    {
+      "nombre": "NICECATCH_CONTACTS",
+      "secreto": false,
+      "obligatoria": true,
+      "descripcion": "Contactos en orden de escalamiento, JSON: [{\"name\":\"Hija\",\"chat_id\":\"111\"},{\"name\":\"Vecino\",\"chat_id\":\"222\"}]. Sin esto no hay alertas."
+    },
+    {
+      "nombre": "TELEGRAM_CHAT_ID",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Alternativa a NICECATCH_CONTACTS con un solo contacto."
+    },
+    {
+      "nombre": "ESCALATE_AFTER_S",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "120",
+      "descripcion": "Segundos sin «Lo atiendo» antes de avisar al siguiente contacto."
+    },
+    {
+      "nombre": "TELEGRAM_WEBHOOK_SECRET",
+      "secreto": true,
+      "obligatoria": false,
+      "descripcion": "secret_token del setWebhook; si está, el webhook sin ese encabezado responde 403. Obligatoria si se usa el disparador APIG."
+    },
+    {
+      "nombre": "TELEGRAM_POLLING",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "\"1\" si no hay APIG: el temporizador de cada minuto lee los botones y mensajes con getUpdates. No usar junto con el webhook."
+    },
+    {
+      "nombre": "OBS_BUCKET",
+      "secreto": false,
+      "obligatoria": true,
+      "valor": "${OBS_BUCKET}",
+      "descripcion": "Bucket donde se guardan los incidentes y el historial (sin esto usa /tmp, que se pierde entre instancias)."
+    },
+    {
+      "nombre": "OBS_SERVER",
+      "secreto": false,
+      "obligatoria": true,
+      "valor": "https://obs.${REGION}.myhuaweicloud.com",
+      "descripcion": "Endpoint de OBS de la región."
+    },
+    {
+      "nombre": "OBS_KEY",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "nicecatch/incidents.json",
+      "descripcion": "Objeto con el estado de los incidentes."
+    },
+    {
+      "nombre": "OBS_HISTORY_PREFIX",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "nicecatch/history",
+      "descripcion": "Prefijo del historial (un objeto por registro)."
+    },
+    {
+      "nombre": "MAAS_API_KEY",
+      "secreto": true,
+      "obligatoria": false,
+      "descripcion": "API key de ModelArts Studio (MaaS) para el agente. Sin esto solo andan /estado, /alertas y /resumen."
+    },
+    {
+      "nombre": "MAAS_BASE_URL",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "https://api-ap-southeast-1.modelarts-maas.com/openai/v1",
+      "descripcion": "Endpoint compatible con OpenAI de MaaS (CN-Hong Kong)."
+    },
+    {
+      "nombre": "MAAS_MODEL",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "deepseek-v3.2",
+      "descripcion": "Modelo del agente. Si la consola de MaaS ya no lo ofrece, usar el que liste (p. ej. deepseek-v4.1-flash)."
+    },
+    {
+      "nombre": "NICECATCH_PERSONA",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Cómo nombra el agente a quien usa el collar (\"mi mamá, Ana\")."
+    },
+    {
+      "nombre": "NICECATCH_EMERGENCY",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "emergencias (107 o 911)",
+      "descripcion": "Número de emergencias que sugiere el agente."
+    },
+    {
+      "nombre": "NICECATCH_TZ",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "America/Argentina/Buenos_Aires",
+      "descripcion": "Zona horaria de los mensajes."
+    },
+    {
+      "nombre": "NICECATCH_MODEL",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "red",
+      "descripcion": "arboles | red | promedio: qué modelo local usa la función. Por defecto la red (la misma de MindSpore que corre en el collar); los árboles quedan como línea de base."
+    },
+    {
+      "nombre": "NICECATCH_UMBRAL_URGENTE",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "0.95",
+      "descripcion": "Desde qué probabilidad una caída que vio solo la IA se avisa como urgente. Entre el umbral del modelo y este valor es nivel \"check\"."
+    },
+    {
+      "nombre": "NICECATCH_CHECKIN_S",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "0",
+      "descripcion": "Segundos que espera una alerta de nivel \"check\" a que la persona responda al collar («estoy bien»). 0 = desactivado (collar sin buzzer): se avisa ya. Con buzzer: el tiempo del collar más un margen (p. ej. 60)."
+    },
+    {
+      "nombre": "NICECATCH_MODEL_VERSION",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "(Sin valor = v1.) Versión del registro (OBS modelarts/registro/vN) que decide. Solo se activa si su compuerta está aprobada y los sha256 coinciden; si no, sigue la línea base v1 empaquetada. Cambiarla = promoción manual; borrarla = vuelta atrás. Solo se activa si la versión pasó la compuerta, sus sha256 coinciden y tiene aprobacion.json firmada con la clave de NICECATCH_APPROVAL_PUBKEY."
+    },
+    {
+      "nombre": "NICECATCH_SHADOW_VERSION",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Versión candidata que corre en sombra: guarda en cada decisión lo que habría decidido, sin avisar ni decidir."
+    },
+    {
+      "nombre": "MODELARTS_URL",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "URL del servicio en tiempo real de ModelArts (misma región). Sin esto, la función usa el modelo que trae adentro."
+    },
+    {
+      "nombre": "MODELARTS_TOKEN",
+      "secreto": true,
+      "obligatoria": false,
+      "descripcion": "Token IAM para ModelArts. Mejor no usarlo: vence a las 24 h; la función usa el token de su agencia."
+    },
+    {
+      "nombre": "MODELARTS_TIMEOUT_S",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "3",
+      "descripcion": "Espera máxima a ModelArts antes de usar el modelo local."
+    },
+    {
+      "nombre": "OBS_REMINDERS_KEY",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "nicecatch/reminders.json",
+      "descripcion": "Objeto con los recordatorios de turnos y medicación (separado de los incidentes)."
+    },
+    {
+      "nombre": "NICECATCH_UBICACION",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Dónde vive la persona, para el clima: \"lat,lon\" o el nombre de la ciudad. Sin esto, Buenos Aires."
+    },
+    {
+      "nombre": "NICECATCH_RESUMEN_HORA",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Hora local (0-23) del resumen diario por Telegram: recordatorios de hoy y clima. Sin esto no se manda."
+    },
+    {
+      "nombre": "OBS_METRICAS_PREFIX",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "nicecatch/metricas",
+      "descripcion": "Carpeta de OBS con los minutos de actividad del collar, un objeto por collar y por día (<prefijo>/<collar>/<AAAA-MM-DD>.json)."
+    },
+    {
+      "nombre": "NICECATCH_COLLAR",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Collar del que se hace el resumen de movimiento y el aviso de inactividad. Sin esto, el último que mandó actividad."
+    },
+    {
+      "nombre": "NICECATCH_INACTIVIDAD_H",
+      "secreto": false,
+      "obligatoria": false,
+      "defecto": "0",
+      "descripcion": "Horas sin caminar, de 8 a 22 y con el collar puesto y activo, para mandar un aviso a los contactos (no es una alerta de caída). 0 = no se avisa."
+    },
+    {
+      "nombre": "NICECATCH_APPROVAL_PUBKEY",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Clave pública (DER en base64) de quien aprueba versiones. Sin ella (ni nicecatch/aprobacion_pub.der) no se promueve ninguna versión: NICECATCH_MODEL_VERSION se ignora y sigue v1. Es pública: la privada la tiene solo quien aprueba."
+    },
+    {
+      "nombre": "NICECATCH_EXPORT_PREFIX",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Carpeta de OBS donde el evento {\"accion\": \"exportar_etiquetas\"} deja ventanas_etiquetadas.npz e informe.json (por defecto modelarts/etiquetas)."
+    },
+    {
+      "nombre": "NICECATCH_TITULAR",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Quien usa el collar, titular de sus datos en el panel web: JSON {\"nombre\":\"Ana\",\"tg_id\":\"123\"} (su usuario de Telegram). Ve todo y decide los permisos de los demás."
+    },
+    {
+      "nombre": "NICECATCH_PANEL_URL",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Dirección pública del panel (APIG con el dominio de Mati), por ejemplo https://panel.dominio.com/panel. El bot arma con ella el link de /panel."
+    },
+    {
+      "nombre": "OBS_PANEL_KEY",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Permisos, sesiones (solo hash) y registro de accesos del panel (por defecto nicecatch/panel/estado.json)."
+    }
+  ],
+  "no_configurar": {
+    "OBS_AK": "Las credenciales de OBS salen de la agencia de la función (context.getAccessKey); no poner claves fijas.",
+    "OBS_SK": "Ídem OBS_AK.",
+    "NICECATCH_STATE_FILE": "Solo para pruebas sin OBS (/tmp).",
+    "NICECATCH_HISTORY_FILE": "Solo para pruebas sin OBS (/tmp).",
+    "NICECATCH_REMINDERS_FILE": "Solo para pruebas sin OBS (/tmp).",
+    "NICECATCH_MODEL_CACHE": "Carpeta local de las versiones bajadas de OBS (/tmp por defecto).",
+    "NICECATCH_METRICAS_DIR": "Solo para pruebas sin OBS (/tmp).",
+    "NICECATCH_PANEL_FILE": "Solo para probar sin OBS: archivo local del estado del panel."
+  },
+  "agencia": {
+    "nombre": "${FG_AGENCY:nicecatch-functiongraph}",
+    "servicio_delegado": "FunctionGraph",
+    "permisos": [
+      "OBS OperateAccess (lectura/escritura de objetos; mejor una política propia limitada al bucket)",
+      "LTS FullAccess o LTS Administrator (solo si se usa un grupo de logs propio)",
+      "ModelArts CommonOperations (solo si se configura MODELARTS_URL)"
+    ]
+  },
+  "log": {
+    "grupo": "nicecatch",
+    "flujo": "functiongraph-decisiones"
+  },
+  "disparadores": [
+    {
+      "clave": "iotda",
+      "descripcion": "No es un disparador de la función: lo crea la regla de reenvío de IoTDA (config/iotda_reglas.json). El evento que llega es {\"resource\":\"device.message\",\"event\":\"report\",\"notify_data\":{\"header\":{\"device_id\":...},\"body\":{\"topic\":...,\"content\":<línea del Master>}}}.",
+      "lo_crea": "iotda"
+    },
+    {
+      "clave": "temporizador",
+      "trigger_type_code": "TIMER",
+      "trigger_status": "ACTIVE",
+      "event_data": {
+        "name": "nicecatch-escalar",
+        "schedule_type": "Rate",
+        "schedule": "1m",
+        "user_event": "escalar"
+      },
+      "descripcion": "Cada minuto: escala las alertas que nadie atendió (index._timer)."
+    },
+    {
+      "clave": "apig",
+      "opcional": true,
+      "trigger_type_code": "DEDICATEDGATEWAY",
+      "trigger_status": "ACTIVE",
+      "event_type_code": "APICreated",
+      "event_data": {
+        "name": "nicecatch_telegram",
+        "instance_id": "${APIG_INSTANCE_ID}",
+        "group_id": "${APIG_GROUP_ID}",
+        "env_id": "${APIG_ENV_ID}",
+        "env_name": "RELEASE",
+        "auth": "NONE",
+        "protocol": "HTTPS",
+        "path": "/nicecatch/telegram",
+        "match_mode": "NORMAL",
+        "req_method": "POST",
+        "backend_type": "FUNCTION",
+        "type": 1,
+        "func_info": {
+          "timeout": 60000
+        }
+      },
+      "descripcion": "Webhook de Telegram (botones y agente). Requiere un gateway dedicado de APIG, que se cobra por hora aunque no se use: crearlo solo para la demo o cuando haya créditos."
+    }
+  ]
+}

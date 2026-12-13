@@ -1,0 +1,7 @@
+{
+  "version": "v1.0",
+  "time": "2026-12-02T15:00:00+00:00",
+  "trigger_type": "TIMER",
+  "trigger_name": "nicecatch-escalar",
+  "user_event": "escalar"
+}

@@ -1,6 +1,6 @@
 """
 Verifica que la red DENTRO del collar (pulsera/main/edge_ai.c) dé lo mismo que la red
-de la nube (nube/guardlife_ai/cnn.py, numpy) sobre las mismas ventanas.
+de la nube (nube/nicecatch/cnn.py, numpy) sobre las mismas ventanas.
 
   python tests_host/test_edge_ai.py                       # ventanas guardadas (sin dataset)
   python tests_host/test_edge_ai.py dataset/convertido/fallalld_neck_full_100hz.npz
@@ -23,7 +23,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "nube"))
-from guardlife_ai.cnn import CnnModel  # noqa: E402
+from nicecatch.cnn import CnnModel  # noqa: E402
 
 A_LSB, G_LSB = 4096.0, 65.5
 SMALL = Path(__file__).with_name("edge_ai_vectors.dat")

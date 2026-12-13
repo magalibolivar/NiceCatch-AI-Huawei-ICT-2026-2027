@@ -22,10 +22,17 @@
 extern "C" {
 #endif
 
+/* Which window a job is about: it travels with the job and comes back in the result. */
+typedef enum {
+    EDGE_AI_SRC_MACHINE = 0, /* an impact the state machine rejected (check-in flow, threshold 0.5) */
+    EDGE_AI_SRC_TRIGGER = 1, /* a second-trigger window (alerts only with p >= AI_TRIGGER_PROB_THRESHOLD) */
+} edge_ai_source_t;
+
 typedef struct {
     edge_ai_result_t result;
-    uint32_t impact_ts_ms; /* pendant uptime at the impact sample */
-    uint32_t elapsed_us;   /* time the classification took on the device */
+    uint32_t impact_ts_ms;   /* pendant uptime at the impact sample */
+    uint32_t elapsed_us;     /* time the classification took on the device */
+    edge_ai_source_t source; /* the source given to edge_ai_task_request() */
 } edge_ai_task_result_t;
 
 /** @brief Create the task. Call once at startup. */
@@ -36,7 +43,7 @@ esp_err_t edge_ai_task_init(void);
  * @return false if it couldn't (the task is still busy with the previous one,
  *         or the window was already overwritten). Never blocks.
  */
-bool edge_ai_task_request(void);
+bool edge_ai_task_request(edge_ai_source_t source);
 
 /** @brief Non-blocking: true (and *out filled) once per finished classification. */
 bool edge_ai_task_poll(edge_ai_task_result_t *out);

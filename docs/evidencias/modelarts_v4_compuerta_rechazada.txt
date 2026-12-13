@@ -1,0 +1,15 @@
+ModelArts, trabajo nicecatch-v4 (d404e1ef-e6dc-476d-b024-9558c2a9bfe8), 09/12/2026, 31,5 min, modelarts.vm.cpu.2u.
+Mismo código y datos que la corrida local de prueba (/tmp/v4local), que había APROBADO (FP 27, recall 0,8281).
+
+Exportado a /home/ma-user/modelarts/outputs/train_url_0 (cnn.json 59 KB, cnn.mindir). Diferencia máxima MindSpore vs numpy: 8.55e-08
+Compuerta: NO aprobada
+  [OK] sensibilidad: 0.8390 vs línea base 0.8226 (tolerancia 0.005)
+  [NO] falsas_alarmas: 33 vs línea base 26 (tolerancia +3)
+  [OK] por_persona: ninguna persona pierde más de 10%
+  [OK] caidas_nuevas_perdidas: 0 caídas que la línea base detectaba (máx. 2; por persona máx. 1): ninguna
+  [OK] sin_colapso: desvío de las probabilidades 0.4679 (mín. 0.05)
+  [OK] numpy_igual_mindspore: diferencia máxima 8.549542362956686e-08; decisiones distintas: 0
+
+Lectura: v4 NO se aprueba ni se activa. La misma receta dio FP 27 (local) y 33 (ModelArts): MindSpore en CPU no es
+determinista y el ruido de reentrenamiento (~6 falsas alarmas) es mayor que la tolerancia de la compuerta (+3).
+Reentrenar hasta que pase sería elegir la corrida con suerte; no se hace.

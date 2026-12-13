@@ -1,0 +1,25 @@
+{
+  "resource": "device.message",
+  "event": "report",
+  "event_time": "20261202T150000Z",
+  "notify_data": {
+    "header": {
+      "device_id": "nicecatch-master-001",
+      "product_id": "<product_id>",
+      "node_id": "nicecatch-master-001"
+    },
+    "body": {
+      "topic": "$oc/devices/nicecatch-master-001/sys/messages/up",
+      "content": {
+        "type": "event",
+        "event": "sos",
+        "state": "idle",
+        "ts_ms": 854512,
+        "svm_g": 1.0,
+        "peak_impact_svm_g": 0.0,
+        "peak_gyro_dps": 0.0,
+        "tilt_change_deg": 0.0
+      }
+    }
+  }
+}

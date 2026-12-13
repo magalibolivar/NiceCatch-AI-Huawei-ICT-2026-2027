@@ -1,5 +1,5 @@
 """
-Puente GuardLife: lee las líneas JSON del Master por USB y las manda a la nube.
+Puente NiceCatch: lee las líneas JSON del Master por USB y las manda a la nube.
 
   Collar --ESP-NOW--> Master --USB--> este puente --MQTT/TLS--> IoTDA --> FunctionGraph (+ModelArts)
 
@@ -9,7 +9,7 @@ Dos modos, combinables:
   --local   corre el modelo y la política acá mismo, sin nube. Sirve para la
             demo sin cuenta de Huawei Cloud y como respaldo.
 
-Quién decide (guardlife_ai/policy.py y alerts.py): lo que confirma el collar
+Quién decide (nicecatch/policy.py y alerts.py): lo que confirma el collar
 avisa en el momento, sin esperar a la IA; cuando llega la ventana, la IA le suma
 una nota («coincide» o «la ve dudosa»). Si el collar descartó un impacto y la
 IA ve una caída, la IA abre su propia alerta.
@@ -21,14 +21,14 @@ pendientes y se reintentan (escalation.py) hasta que vuelva la conexión.
 SOS (botón del collar, 3 s): siempre es alerta, no pasa por el modelo. El
 collar lo manda 3 veces con el mismo ts_ms; acá se cuenta una sola.
 
-Escalamiento (guardlife_ai/escalation.py): con GUARDLIFE_CONTACTS cada alerta
+Escalamiento (nicecatch/escalation.py): con NICECATCH_CONTACTS cada alerta
 abre un incidente: aviso al primer contacto con botones "Lo atiendo" /
 "Resuelto"; si nadie responde en --escalate-after s, al siguiente; si nadie,
 "nadie confirmó" a todos. En modo --local el puente lee los botones de Telegram
 (getUpdates) y "Resuelto" le manda {"cmd":"reset_alert"} al Master (apaga la
 alerta del collar). Con --iotda y nube andando, eso lo hace FunctionGraph.
 
-Agente (guardlife_ai/agent.py): con --local y contactos configurados, los
+Agente (nicecatch/agent.py): con --local y contactos configurados, los
 mensajes de texto de los contactos en el chat del bot los contesta el agente
 (LLM de Huawei Cloud, MAAS_API_KEY) con los datos del historial (--history).
 /estado, /alertas y /resumen andan sin LLM. El servidor MCP
@@ -45,7 +45,7 @@ Ejemplos:
 
 Credenciales también por variables de entorno: IOTDA_HOST, IOTDA_DEVICE_ID,
 IOTDA_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID (un solo contacto) o
-GUARDLIFE_CONTACTS='[{"name":"Hija","chat_id":"111"},{"name":"Vecino","chat_id":"222"}]',
+NICECATCH_CONTACTS='[{"name":"Hija","chat_id":"111"},{"name":"Vecino","chat_id":"222"}]',
 ESCALATE_AFTER_S.
 """
 
@@ -65,18 +65,20 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from guardlife_ai import alert_text, analyze_window_message  # noqa: E402
-from guardlife_ai.escalation import (Escalator, JsonFileStore, MemoryStore, kind_for_decision,  # noqa: E402
+from nicecatch import alert_text, analyze_window_message  # noqa: E402
+from nicecatch.escalation import (Escalator, JsonFileStore, MemoryStore, kind_for_decision,  # noqa: E402
                                      parse_contacts, sos_key, window_key)
-from guardlife_ai.agent import Agent  # noqa: E402
-from guardlife_ai.alerts import on_collar_fall, on_window_decision  # noqa: E402
-from guardlife_ai.history import RECORDED_TYPES, JsonlHistory, MemoryHistory, decision_record  # noqa: E402
-from guardlife_ai.notify import (answer_callback, callback_from_update, get_updates,  # noqa: E402
+from nicecatch.agent import Agent  # noqa: E402
+from nicecatch.alerts import on_collar_fall, on_wearer_ok, on_window_decision  # noqa: E402
+from nicecatch.history import RECORDED_TYPES, JsonlHistory, MemoryHistory, decision_record  # noqa: E402
+from nicecatch.notify import (answer_callback, callback_from_update, get_updates,  # noqa: E402
                                  message_from_update, send_telegram, telegram_sender)
-from guardlife_ai.tools import CommandQueue, GuardLifeTools  # noqa: E402
-from guardlife_ai.policy import Decision  # noqa: E402
+from nicecatch.reminders import Reminders, deliver  # noqa: E402
+from nicecatch.tools import CommandQueue, NiceCatchTools, _tz  # noqa: E402
+from nicecatch.weather import Weather  # noqa: E402
+from nicecatch.policy import Decision  # noqa: E402
 
-FORWARDED_TYPES = {"window", "window_incomplete", "event", "status", "link"}
+FORWARDED_TYPES = {"window", "window_incomplete", "event", "status", "link", "activity"}
 
 
 # --- IoTDA --------------------------------------------------------------------
@@ -119,6 +121,7 @@ class IotdaClient:
         if port == 8883:
             self.client.tls_set(ca_certs=ca, cert_reqs=ssl.CERT_REQUIRED)
         self.connected = False
+        self._pending = []
         self.client.on_connect = lambda c, u, f, rc, p=None: self._set(rc == 0, rc)
         self.client.on_disconnect = lambda c, u, *a: self._set(False, "desconectado")
         self.client.connect_async(host, port, keepalive=120)
@@ -132,7 +135,19 @@ class IotdaClient:
         if not self.connected:
             return False
         info = self.client.publish(self.topic, iotda_payload(msg), qos=1)
+        self._pending.append(info)
+        self._pending = [i for i in self._pending if not i.is_published()]
         return info.rc == 0
+
+    def close(self, timeout_s: float = 10.0) -> None:
+        """Espera los publish QoS 1 pendientes (si no, --replay puede salir antes de mandarlos)."""
+        for info in self._pending:
+            try:
+                info.wait_for_publish(timeout=timeout_s)
+            except (RuntimeError, ValueError, TypeError):
+                pass
+        self.client.loop_stop()
+        self.client.disconnect()
 
 
 # --- Fuentes de líneas ----------------------------------------------------------
@@ -214,6 +229,14 @@ def handle(msg: dict, args, iotda: IotdaClient | None, log, escalator: Escalator
 
     rec = history.record(msg, device) if history is not None and kind in RECORDED_TYPES else None
 
+    if kind == "event" and msg.get("event") == "checkin_ok":
+        # la persona respondió «estoy bien» en el collar: se cierra la alerta en espera (si la hay)
+        if not decide_here or escalator is None:
+            return None
+        line = {"event": "checkin_ok", "ts_ms": msg.get("ts_ms"), **on_wearer_ok(escalator, device, msg)}
+        log(line)
+        return line
+
     if kind == "event" and msg.get("event") in ("fall_confirmed", "ai_fall"):
         if not decide_here:
             return None  # lo atiende FunctionGraph
@@ -246,7 +269,7 @@ def handle(msg: dict, args, iotda: IotdaClient | None, log, escalator: Escalator
                 "published_to_iotda": published}
         if escalator is not None:
             line.update(on_window_decision(escalator, device, msg, decision, result["window_id"],
-                                           drec["id"] if drec else None))
+                                           drec["id"] if drec else None, getattr(args, "checkin_s", 0.0)))
         elif (decision.notify and decision.collar_outcome != "fall_confirmed"
               and not _edge_already_alerted(device, msg.get("impact_ts_ms"))):
             text = alert_text(decision, device, result["window_id"])
@@ -275,12 +298,15 @@ def main(argv=None):
     ap.add_argument("--secret", default=os.environ.get("IOTDA_SECRET"))
     ap.add_argument("--topic", help="otro tópico (solo para probar con un broker local: muchos rechazan los que empiezan con $)")
     ap.add_argument("--log", help="guardar cada decisión en este archivo (JSON por línea)")
+    ap.add_argument("--checkin-s", type=float, default=float(os.environ.get("NICECATCH_CHECKIN_S", "0")),
+                    help="espera de las alertas de nivel check mientras el collar pregunta (0 = sin buzzer)")
     ap.add_argument("--escalate-after", type=float, default=float(os.environ.get("ESCALATE_AFTER_S", "120")),
                     help="segundos sin 'Lo atiendo' antes de avisar al siguiente contacto (120)")
     ap.add_argument("--state", help="archivo JSON donde guardar los incidentes (si no, en memoria)")
     ap.add_argument("--history", help="historial JSONL para el agente y el servidor MCP (si no, en memoria)")
     ap.add_argument("--commands", help="cola de comandos al collar que deja el servidor MCP (archivo JSON)")
     ap.add_argument("--no-agent", action="store_true", help="no contestar mensajes de texto en Telegram")
+    ap.add_argument("--reminders", help="archivo JSON de recordatorios de turnos y medicación (si no, en memoria)")
     args = ap.parse_args(argv)
     if not (args.local or args.iotda):
         ap.error("elegí --local, --iotda o los dos")
@@ -321,12 +347,13 @@ def main(argv=None):
     escalator = build_escalator(args)
     queue = CommandQueue(JsonFileStore(args.commands)) if args.commands else None
     agent = None
+    reminders = Reminders(JsonFileStore(args.reminders) if args.reminders else MemoryStore(), _tz())
     if escalator is not None and args.local and not args.no_agent:
-        agent = Agent(GuardLifeTools(history, escalator, send_to_master))
+        agent = Agent(NiceCatchTools(history, escalator, send_to_master, reminders=reminders, weather=Weather()))
     stop = threading.Event()
     if escalator is not None or queue is not None:
-        threading.Thread(target=service_loop, args=(escalator, agent, queue, args, send_to_master, log, stop),
-                         daemon=True).start()
+        threading.Thread(target=service_loop, args=(escalator, agent, queue, args, send_to_master, log, stop,
+                                                    reminders), daemon=True).start()
 
     lines = lines_from_serial(ser) if ser is not None else lines_from_file(args.replay)
     try:
@@ -343,6 +370,8 @@ def main(argv=None):
         pass
     finally:
         stop.set()
+        if iotda is not None:
+            iotda.close()
         if ser is not None:
             ser.close()
         if log_file:
@@ -350,20 +379,25 @@ def main(argv=None):
 
 
 def build_escalator(args) -> Escalator | None:
-    contacts = parse_contacts(os.environ.get("GUARDLIFE_CONTACTS") or os.environ.get("TELEGRAM_CHAT_ID"))
+    contacts = parse_contacts(os.environ.get("NICECATCH_CONTACTS") or os.environ.get("TELEGRAM_CHAT_ID"))
     if not contacts:
         return None
     store = JsonFileStore(args.state) if args.state else MemoryStore()
     return Escalator(contacts, telegram_sender(os.environ.get("TELEGRAM_BOT_TOKEN")), store, args.escalate_after)
 
 
+CLOSING_BUTTONS = ("res",)  # las etiquetas no cierran la alerta
+
+
 def on_button(escalator: Escalator, cb: dict, send_to_master, log) -> dict:
-    """Un botón de Telegram: "Lo atiendo" frena el escalamiento, "Resuelto" además apaga la alerta del collar."""
+    """Un botón de Telegram: "Lo atiendo" frena el escalamiento; "Resuelto" cierra y apaga la alerta
+    del collar. Las etiquetas («Fue caída», «No fue caída», «No sé») solo clasifican."""
     res = escalator.handle_callback(cb["data"], cb["chat_id"], cb.get("from_name"))
-    if res.get("ok") and res["action"] == "res":
+    closes = bool(res.get("ok") and res["action"] in CLOSING_BUTTONS)
+    if closes:
         send_to_master({"cmd": "reset_alert"})
     log({"button": cb["data"], "from": cb.get("from_name"), "ok": res.get("ok"),
-         "reason": res.get("reason"), "reset_sent": bool(res.get("ok") and res["action"] == "res")})
+         "reason": res.get("reason"), "reset_sent": closes})
     return res
 
 
@@ -379,9 +413,22 @@ def on_message(agent: Agent, escalator: Escalator, m: dict, token: str | None, l
     return answer
 
 
-def service_loop(escalator, agent, queue, args, send_to_master, log, stop: threading.Event):
-    """Hilo de fondo: escalamiento, comandos que dejó el servidor MCP y, en modo --local, Telegram
-    (botones y mensajes al agente)."""
+def send_reminders(reminders, escalator, token, log) -> list[dict]:
+    """Recordatorios que tocan y el resumen de la mañana (NICECATCH_RESUMEN_HORA), a todos los contactos."""
+    if reminders is None or escalator is None:
+        return []
+    hour = os.environ.get("NICECATCH_RESUMEN_HORA", "")
+    digest = reminders.daily_digest(int(hour) if hour.strip().isdigit() else None, Weather().short_text)
+    items = reminders.due() + ([digest] if digest else [])
+    out = deliver(items, escalator.contacts, lambda chat, text: send_telegram(token, chat, text))
+    for o in out:
+        log({"reminder": o["id"], "sent_to": o["enviado_a"]})
+    return out
+
+
+def service_loop(escalator, agent, queue, args, send_to_master, log, stop: threading.Event, reminders=None):
+    """Hilo de fondo: escalamiento, recordatorios, comandos que dejó el servidor MCP y, en modo --local,
+    Telegram (botones y mensajes al agente)."""
     token = os.environ.get("TELEGRAM_BOT_TOKEN")
     poll = bool(token and args.local and escalator is not None)  # con --iotda Telegram va a FunctionGraph
     offset = None
@@ -389,6 +436,11 @@ def service_loop(escalator, agent, queue, args, send_to_master, log, stop: threa
         if escalator is not None:
             for action in escalator.tick():
                 log({"escalation": action["action"], "incident": action["id"], "to": action.get("to")})
+        if args.local:  # con --iotda los recordatorios los manda FunctionGraph
+            try:
+                send_reminders(reminders, escalator, token, log)
+            except Exception as exc:
+                log({"reminder_error": str(exc)})
         if queue is not None:
             for cmd in queue.pop_all():
                 log({"command_from_mcp": cmd, "sent": send_to_master(cmd)})
@@ -403,7 +455,7 @@ def service_loop(escalator, agent, queue, args, send_to_master, log, stop: threa
             cb = callback_from_update(upd)
             if cb:
                 res = on_button(escalator, cb, send_to_master, log)
-                answer_callback(token, cb["id"], "Listo" if res.get("ok") else res.get("reason", ""))
+                answer_callback(token, cb["id"], res.get("toast", "Listo") if res.get("ok") else res.get("reason", ""))
                 continue
             m = message_from_update(upd)
             if m and agent is not None:

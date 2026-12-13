@@ -1,13 +1,13 @@
 /*
  * SPDX-License-Identifier: CC0-1.0
  *
- * GuardLife AI on the pendant itself ("edge AI").
+ * NiceCatch on the pendant itself ("edge AI").
  *
  * Runs the same 1D CNN that the cloud serves from ModelArts (trained with
  * MindSpore, 2,729 parameters = 11 KB of flash, weights exported to edge_ai_weights.h by
  * nube/entrenamiento/export_cnn_c.py) on the 4 s signal window around an
  * impact. That window is the same one window_capture.c sends to the master.
- * It's a C port of nube/guardlife_ai/cnn.py: input preparation (alignment,
+ * It's a C port of nube/nicecatch/cnn.py: input preparation (alignment,
  * the 4 orientation-free channels, 100 -> 50 Hz) and forward pass.
  *
  * Why: the state machine misses falls with little stillness or tilt
@@ -37,6 +37,35 @@ extern "C" {
 /* Probability at or above which the pendant treats the impact as a fall. Same
  * cut as the cloud (cnn.json threshold), so both decide alike. */
 #define EDGE_AI_THRESHOLD 0.5f
+
+/* Weights of the network. The pendant boots with the compiled-in v1 (edge_ai_weights.h);
+ * a signed model package (model_update.c) can swap in a newer version at run time. */
+#define EDGE_AI_PKG_FLOATS 2737u  /* 8 normalisation values + 2729 parameters */
+
+typedef struct {
+    const float *norm_mean, *norm_std;              /* 4 + 4 */
+    const float *conv1_w, *conv1_b;                 /* 8x4x7, 8 */
+    const float *conv2_w, *conv2_b;                 /* 16x8x5, 16 */
+    const float *conv3_w, *conv3_b;                 /* 16x16x5, 16 */
+    const float *fc1_w, *fc1_b;                     /* 16x32, 16 */
+    const float *fc2_w, *fc2_b;                     /* 1x16, 1 */
+} edge_ai_weights_t;
+
+/** @brief The weights compiled into the firmware (version 1, the baseline). */
+const edge_ai_weights_t *edge_ai_builtin_weights(void);
+
+/**
+ * @brief Use other weights from now on (NULL = back to the built-in v1).
+ * The pointers must stay valid while in use. Call it between classifications
+ * (edge_ai_task.c serialises both).
+ */
+void edge_ai_set_weights(const edge_ai_weights_t *w, uint32_t version);
+
+/** @brief Version of the weights in use (1 = built-in). */
+uint32_t edge_ai_weights_version(void);
+
+/** @brief Point a weights struct at a flat buffer in package order (see model_update.h). */
+void edge_ai_weights_from_flat(const float *flat, edge_ai_weights_t *w);
 
 typedef struct {
     float logit;

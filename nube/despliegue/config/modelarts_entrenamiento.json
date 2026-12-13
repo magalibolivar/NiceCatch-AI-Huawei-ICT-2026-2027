@@ -1,0 +1,34 @@
+{
+  "_comentario": "Trabajo de entrenamiento de ModelArts (API v2: POST /v2/{project_id}/training-jobs) para nube/entrenamiento/train_cnn_mindspore.py. Imagen predefinida de MindSpore en CPU, código y datos en OBS (mismo bucket/región que ModelArts). engine_version y flavor_id en \"auto\": desplegar.py elige la primera imagen MindSpore de CPU y el flavor de CPU más chico que ofrezca la región (los lista con ShowTrainingJobEngines y ShowTrainingJobFlavors). ModelArts le pasa al script --data_url=<carpeta local con los .npz> y --train_url=<carpeta de salida>; el script usa parse_known_args, así que tolera los parámetros propios de ModelArts.",
+  "cuerpo": {
+    "kind": "job",
+    "metadata": {
+      "name": "nicecatch-cnn-mindspore-${TS}",
+      "description": "Red 1D de NiceCatch (MindSpore). Valida dejando una persona afuera y exporta cnn.json + cnn.mindir."
+    },
+    "algorithm": {
+      "code_dir": "/${MODELARTS_BUCKET}/entrenamiento/codigo/",
+      "boot_file": "/${MODELARTS_BUCKET}/entrenamiento/codigo/entrenamiento/train_cnn_mindspore.py",
+      "engine": {"engine_name": "MindSpore", "engine_version": "auto"},
+      "parameters": [
+        {"name": "epochs", "value": "30", "description": "Épocas de entrenamiento (por defecto del script: 30)."}
+      ],
+      "inputs": [
+        {"name": "data_url", "remote": {"obs": {"obs_url": "/${MODELARTS_BUCKET}/entrenamiento/datos/"}}}
+      ],
+      "outputs": [
+        {"name": "train_url", "remote": {"obs": {"obs_url": "/${MODELARTS_BUCKET}/entrenamiento/salida/${TS}/"}}}
+      ]
+    },
+    "spec": {
+      "resource": {"flavor_id": "auto", "node_count": 1}
+    }
+  },
+  "salidas_esperadas": ["cnn.json", "cnn.mindir", "report_cnn.json", "loso_probs.npz"],
+  "despues": "Bajar cnn.json a nube/nicecatch/ y cnn.mindir a nube/modelarts/, volver a correr make_packages.py y desplegar.py --solo obs,functiongraph.",
+  "notas": [
+    "No pasar --no-loso como hiperparámetro: ModelArts lo mandaría como --no-loso=true y argparse (store_true) lo rechaza.",
+    "Datos: subir fallalld_neck_full_100hz.npz (y propio_100hz.npz si hay) a entrenamiento/datos/. Límite de entrada: 10 GB.",
+    "Si la imagen no trae scikit-learn, el script saltea la comparación con los árboles y entrena igual."
+  ]
+}

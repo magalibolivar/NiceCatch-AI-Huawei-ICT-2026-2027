@@ -39,6 +39,9 @@ typedef enum {
     FALL_EVENT_AI_FALL, /* not produced by the state machine either: the on-pendant model
                            (edge_ai.c) saw a fall in an impact the state machine rejected
                            (false_alarm_not_still). Latches like fall_confirmed. */
+    FALL_EVENT_CHECKIN_OK, /* not from the state machine: the wearer answered the check-in
+                              (checkin.h) with a short press. Same ts_ms as the rejected
+                              impact; nothing is latched. */
 } fall_event_type_t;
 
 typedef struct {
@@ -66,7 +69,7 @@ typedef struct {
 } fall_detector_config_t;
 
 /**
- * @brief Fill *cfg with the defaults sourced from the "GuardLife fall
+ * @brief Fill *cfg with the defaults sourced from the "NiceCatch fall
  *        detector" Kconfig menu (see main/Kconfig.projbuild).
  */
 void fall_detector_config_default(fall_detector_config_t *cfg);

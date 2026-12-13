@@ -30,6 +30,17 @@ static uint8_t s_outcome;
 static uint16_t s_next_first;  /* window-relative index of the next fragment's first sample */
 static bool s_have_last;       /* s_start/s_total/s_pre describe a resolved window */
 
+/* Second-trigger candidates waiting for the radio (window_capture_on_ai_trigger). */
+static uint32_t s_trig_index[WINDOW_CAPTURE_TRIGGER_QUEUE];
+static uint32_t s_trig_ts[WINDOW_CAPTURE_TRIGGER_QUEUE];
+static uint8_t s_trig_count;
+static uint32_t s_trig_dropped;
+static bool s_trig_started;    /* a trigger window just started: window_capture_trigger_started() reports it once */
+static uint32_t s_trig_started_ts;
+
+/* Samples of margin so the ring is not overwritten while a deferred window is still being sent. */
+#define TRIGGER_RING_MARGIN 32u
+
 static int16_t to_counts(float value, float lsb_per_unit)
 {
     float c = roundf(value * lsb_per_unit);
@@ -49,6 +60,9 @@ void window_capture_init(window_capture_send_fn send)
     s_written = 0;
     s_impact_pending = false;
     s_sending = false;
+    s_trig_count = 0;
+    s_trig_started = false;
+    s_trig_dropped = 0;
     s_have_last = false;
     /* s_window_id keeps counting across re-arms so ids stay unique per boot. */
 }
@@ -67,9 +81,9 @@ void window_capture_push(const mpu6050_data_t *d)
     s_written++;
 }
 
-static void start_window(uint8_t outcome)
+static void start_window(uint32_t impact_index, uint32_t impact_ts_ms, uint8_t outcome)
 {
-    uint32_t start = (s_impact_index >= GL_WINDOW_PRE_SAMPLES) ? s_impact_index - GL_WINDOW_PRE_SAMPLES : 0;
+    uint32_t start = (impact_index >= GL_WINDOW_PRE_SAMPLES) ? impact_index - GL_WINDOW_PRE_SAMPLES : 0;
     uint32_t available = s_written - start;
     if (available == 0 || available > WINDOW_CAPTURE_RING_SAMPLES) {
         return; /* nothing recorded, or already overwritten */
@@ -79,8 +93,8 @@ static void start_window(uint8_t outcome)
     s_window_id++;
     s_start = start;
     s_total = (uint16_t)(available < GL_WINDOW_TOTAL_SAMPLES ? available : GL_WINDOW_TOTAL_SAMPLES);
-    s_pre = (uint16_t)(s_impact_index - start);
-    s_ts_ms = s_impact_ts_ms;
+    s_pre = (uint16_t)(impact_index - start);
+    s_ts_ms = impact_ts_ms;
     s_outcome = outcome;
     s_next_first = 0;
     s_sending = true;
@@ -99,7 +113,8 @@ void window_capture_on_event(const fall_event_t *ev)
     case FALL_EVENT_FALL_CONFIRMED:
     case FALL_EVENT_FALSE_ALARM_NOT_STILL:
         if (s_impact_pending) {
-            start_window(ev->type == FALL_EVENT_FALL_CONFIRMED ? GL_WINDOW_OUTCOME_FALL_CONFIRMED
+            start_window(s_impact_index, s_impact_ts_ms,
+                         ev->type == FALL_EVENT_FALL_CONFIRMED ? GL_WINDOW_OUTCOME_FALL_CONFIRMED
                                                                : GL_WINDOW_OUTCOME_FALSE_ALARM);
         }
         s_impact_pending = false;
@@ -112,8 +127,94 @@ void window_capture_on_event(const fall_event_t *ev)
     }
 }
 
+/* Starts the trigger window around `index` if its samples are still in the ring (with margin for sending). */
+static bool start_trigger(uint32_t index, uint32_t ts_ms)
+{
+    uint32_t start = (index >= GL_WINDOW_PRE_SAMPLES) ? index - GL_WINDOW_PRE_SAMPLES : 0;
+    if (s_written - start + TRIGGER_RING_MARGIN > WINDOW_CAPTURE_RING_SAMPLES) {
+        s_trig_dropped++;
+        return false;
+    }
+    uint16_t before = s_window_id;
+    start_window(index, ts_ms, GL_WINDOW_OUTCOME_AI_TRIGGER);
+    if (s_window_id == before) {
+        s_trig_dropped++;
+        return false;
+    }
+    s_trig_started = true;
+    s_trig_started_ts = ts_ms;
+    return true;
+}
+
+/* Radio free and no state-machine impact waiting: start the oldest queued trigger window that still fits. */
+static void start_queued_trigger(void)
+{
+    while (s_trig_count > 0 && !s_sending && !s_impact_pending) {
+        uint32_t index = s_trig_index[0];
+        uint32_t ts = s_trig_ts[0];
+        s_trig_count--;
+        for (uint8_t i = 0; i < s_trig_count; i++) {
+            s_trig_index[i] = s_trig_index[i + 1];
+            s_trig_ts[i] = s_trig_ts[i + 1];
+        }
+        if (start_trigger(index, ts)) {
+            return;
+        }
+    }
+}
+
+bool window_capture_on_ai_trigger(uint32_t samples_ago, uint32_t impact_ts_ms)
+{
+    if (samples_ago >= s_written || samples_ago + GL_WINDOW_PRE_SAMPLES >= WINDOW_CAPTURE_RING_SAMPLES) {
+        s_trig_dropped++;
+        return false;
+    }
+    uint32_t index = s_written - 1u - samples_ago;
+    if (!s_sending && !s_impact_pending && s_trig_count == 0) {
+        return start_trigger(index, impact_ts_ms);
+    }
+    /* The radio is busy with a state-machine window (those go first): wait in the queue. */
+    if (s_trig_count >= WINDOW_CAPTURE_TRIGGER_QUEUE) {
+        s_trig_dropped++;
+        return false;
+    }
+    s_trig_index[s_trig_count] = index;
+    s_trig_ts[s_trig_count] = impact_ts_ms;
+    s_trig_count++;
+    return true;
+}
+
+bool window_capture_trigger_started(uint32_t *impact_ts_ms)
+{
+    if (!s_trig_started) {
+        return false;
+    }
+    s_trig_started = false;
+    if (impact_ts_ms) {
+        *impact_ts_ms = s_trig_started_ts;
+    }
+    return true;
+}
+
+bool window_capture_last_is_trigger(uint32_t impact_ts_ms)
+{
+    return s_have_last && s_outcome == GL_WINDOW_OUTCOME_AI_TRIGGER && s_ts_ms == impact_ts_ms &&
+           s_written - s_start <= WINDOW_CAPTURE_RING_SAMPLES;
+}
+
+uint32_t window_capture_trigger_dropped(void)
+{
+    return s_trig_dropped;
+}
+
+void window_capture_abort_pending(void)
+{
+    s_impact_pending = false;
+}
+
 void window_capture_service(void)
 {
+    start_queued_trigger();
     if (!s_sending || s_send == NULL) {
         return;
     }

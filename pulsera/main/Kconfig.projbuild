@@ -1,0 +1,106 @@
+menu "NiceCatch (collar)"
+
+    menu "Fall detector"
+        # Defaults mirrored in tests_host/stubs/sdkconfig.h: change both.
+        config NICECATCH_FALL_WARMUP_MS
+            int "Warm-up before detecting (ms)"
+            default 2000
+            range 0 10000
+        config NICECATCH_FALL_BASELINE_EMA_MS
+            int "Baseline EMA time constant (ms)"
+            default 1000
+            range 100 10000
+        config NICECATCH_FALL_FREEFALL_SVM_THRESHOLD_MG
+            int "Free-fall threshold (mg)"
+            default 600
+            range 100 1000
+        config NICECATCH_FALL_FREEFALL_MIN_SAMPLES
+            int "Free-fall minimum consecutive samples"
+            default 3
+            range 1 50
+        config NICECATCH_FALL_FREEFALL_WATCH_WINDOW_MS
+            int "Time to wait for the impact after a free fall (ms)"
+            default 1200
+            range 100 5000
+        config NICECATCH_FALL_IMPACT_SVM_THRESHOLD_MG
+            int "Impact threshold (mg)"
+            default 2200
+            range 1000 16000
+        config NICECATCH_FALL_CONFIRM_WINDOW_MS
+            int "Stillness confirmation window (ms)"
+            default 2500
+            range 500 10000
+        config NICECATCH_FALL_STILL_SVM_BAND_MG
+            int "Stillness band around 1 g (mg)"
+            default 150
+            range 10 1000
+        config NICECATCH_FALL_STILL_MIN_FRACTION_PCT
+            int "Minimum fraction of still samples (%)"
+            default 70
+            range 1 100
+        config NICECATCH_FALL_TILT_CHANGE_THRESHOLD_DEG
+            int "Minimum tilt change (deg)"
+            default 45
+            range 0 180
+        config NICECATCH_FALL_MIN_IMPACT_GYRO_DPS
+            int "Minimum gyro peak at the impact (deg/s)"
+            default 150
+            range 0 2000
+    endmenu
+
+    menu "Wearer check-in (buzzer)"
+        # Defaults mirrored in tests_host/stubs/sdkconfig.h: change both.
+        config NICECATCH_BUZZER_GPIO
+            int "Active buzzer GPIO (-1 = no buzzer)"
+            default -1
+            range -1 21
+            help
+                GPIO that drives an active buzzer through a transistor (GPIO4 in
+                PINOUT.md). With -1 there is no check-in: doubtful AI falls are
+                alerted at once, as before.
+        config NICECATCH_CHECKIN_S
+            int "Time the wearer has to answer \"I'm OK\" (s)"
+            default 30
+            range 5 120
+            help
+                Doubtful falls seen only by the AI beep for this long; a short
+                press cancels them. Set the cloud's NICECATCH_CHECKIN_S a bit
+                longer (for example this value + 30).
+    endmenu
+
+    menu "ESP-NOW link"
+        config NICECATCH_ESPNOW_CHANNEL
+            int "First channel to search the master on"
+            default 1
+            range 1 14
+            help
+                Protocol v3: the collar searches the master on every channel
+                (the master's channel is the router's when it uses WiFi). This
+                is only where the first search starts; after pairing the
+                channel is saved in NVS and used at the next boot.
+
+        config NICECATCH_ESPNOW_MAX_CHANNEL
+            int "Highest channel to search"
+            default 13
+            range 1 14
+            help
+                13 for Argentina/most of the world, 11 for the US.
+
+        config NICECATCH_ESPNOW_PMK
+            string "ESP-NOW PMK (32 hex chars, empty = no encryption)"
+            default ""
+            help
+                Primary master key, same value on the master. Kept in sdkconfig,
+                which is not committed. NVS key "espnow_pmk" (namespace
+                "nicecatch") overrides it. Both PMK and LMK are needed to encrypt.
+
+        config NICECATCH_ESPNOW_LMK
+            string "ESP-NOW LMK (32 hex chars, empty = no encryption)"
+            default ""
+            help
+                Local master key of the collar <-> master pair, same value on the
+                master. Also the key of the discovery ACK tag. NVS key
+                "espnow_lmk" overrides it.
+    endmenu
+
+endmenu

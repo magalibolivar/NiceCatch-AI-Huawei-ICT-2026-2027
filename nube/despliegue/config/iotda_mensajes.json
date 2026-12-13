@@ -1,0 +1,160 @@
+{
+ "_comentario": "Qué viaja por IoTDA. Subida: cada línea JSON del Master se publica como mensaje de dispositivo en $oc/devices/{device_id}/sys/messages/up con formato de sistema {\"name\": <type>, \"content\": <línea>} (puente/serial_bridge.py iotda_payload, o el Master con WiFi: master/main/iotda_proto.c iotda_wrap_message). IoTDA no interpreta los mensajes: los reenvía tal cual con la regla de reenvío. Bajada: comandos que entiende el Master (master/main/uplink_msg.c gl_parse_inbound): por USB {\"cmd\":...}, por IoTDA como comando {\"command_name\":...,\"paras\":{...}} en $oc/devices/{id}/sys/commands/# o como mensaje en .../sys/messages/down.",
+ "topico_subida": "$oc/devices/{device_id}/sys/messages/up",
+ "topico_bajada": "$oc/devices/{device_id}/sys/messages/down",
+ "formato_subida": {
+  "name": "<type del mensaje>",
+  "content": "<línea JSON del Master>"
+ },
+ "mensajes_subida": {
+  "window": {
+   "descripcion": "Ventana de señal de 4 s alrededor de un impacto (1,5 s antes y 2,5 s después), base64 de n x 6 int16 little-endian. FunctionGraph la pasa por el modelo y la política.",
+   "campos": [
+    "type",
+    "id",
+    "impact_ts_ms",
+    "outcome",
+    "hz",
+    "pre",
+    "n",
+    "accel_lsb_per_g",
+    "gyro_lsb_per_dps",
+    "data"
+   ],
+   "outcome": [
+    "fall_confirmed",
+    "false_alarm_not_still"
+   ],
+   "tamano_aprox_bytes": 6700,
+   "funcion": "modelo"
+  },
+  "window_incomplete": {
+   "descripcion": "Faltaron fragmentos de la ventana; solo se registra.",
+   "campos": [
+    "type",
+    "id",
+    "received",
+    "expected"
+   ],
+   "funcion": "registro"
+  },
+  "event": {
+   "descripcion": "Cambio de la máquina de estados del collar, SOS o caída vista por la IA del collar.",
+   "campos": [
+    "type",
+    "event",
+    "state",
+    "ts_ms",
+    "svm_g",
+    "peak_impact_svm_g",
+    "peak_gyro_dps",
+    "tilt_change_deg"
+   ],
+   "event": [
+    "free_fall_suspected",
+    "impact_detected",
+    "false_alarm_freefall_timeout",
+    "false_alarm_not_still",
+    "fall_confirmed",
+    "sos",
+    "ai_fall",
+    "checkin_ok"
+   ],
+   "state": [
+    "warmup",
+    "idle",
+    "free_fall",
+    "impact_confirm",
+    "fall_confirmed"
+   ],
+   "eventos_que_alertan": [
+    "fall_confirmed",
+    "ai_fall",
+    "sos"
+   ],
+   "eventos_que_cierran": [
+    "checkin_ok"
+   ],
+   "funcion": "alerta_o_registro"
+  },
+  "status": {
+   "descripcion": "Detección activa o en pausa.",
+   "campos": [
+    "type",
+    "active"
+   ],
+   "funcion": "registro"
+  },
+  "link": {
+   "descripcion": "El Master ganó o perdió el enlace ESP-NOW con el collar.",
+   "campos": [
+    "type",
+    "paired"
+   ],
+   "funcion": "registro"
+  },
+  "activity": {
+   "descripcion": "Cada 15 min: 15 resúmenes de 1 minuto del collar (pulsera/main/activity_summary.c). min = [actividad_mg, pasos, quieto_s, postura (0 parado, 1 reclinado, 2 acostado, 3 sin datos), levantadas, acostado_s, std_min_mg, cobertura_s], el más viejo primero. rx_unix = hora del Master al recibirlo (0 si todavía no tiene hora). No se encola sin Internet (las 3 ranuras grandes son para las ventanas): un hueco en seq son minutos perdidos.",
+   "campos": [
+    "type",
+    "seq",
+    "end_uptime_s",
+    "rx_unix",
+    "up_learned",
+    "min"
+   ],
+   "tamano_aprox_bytes": 520,
+   "funcion": "metricas"
+  }
+ },
+ "no_se_suben": {
+  "sample": "Muestras crudas a 50-100 Hz para la webapp: no se mandan a IoTDA (gastarían la cuota de mensajes)."
+ },
+ "comandos_bajada": {
+  "reset_alert": {
+   "descripcion": "Apaga la alerta del collar (botón «Resuelto»).",
+   "ejemplo": {
+    "cmd": "reset_alert"
+   }
+  },
+  "set_active": {
+   "descripcion": "Pausa o reanuda la detección.",
+   "parametros": {
+    "value": "boolean"
+   },
+   "ejemplo": {
+    "cmd": "set_active",
+    "value": false
+   }
+  },
+  "set_debug_mode": {
+   "descripcion": "Activa el modo depuración del collar.",
+   "parametros": {
+    "value": "boolean"
+   },
+   "ejemplo": {
+    "cmd": "set_debug_mode",
+    "value": true
+   }
+  }
+ },
+ "nota_formato_bajada": "El Master busca '\"value\":true' literal: mandar el JSON compacto, sin espacios.",
+ "topico_comandos": "$oc/devices/{device_id}/sys/commands/request_id={request_id}",
+ "formato_comando": {
+  "command_name": "set_active",
+  "paras": {
+   "value": false
+  }
+ },
+ "formato_respuesta_comando": {
+  "result_code": 0,
+  "response_name": "<command_name>",
+  "paras": {
+   "result": "<texto>"
+  }
+ },
+ "solo_usb": {
+  "set_config": "Configura WiFi/IoTDA del Master por USB; nunca desde la nube.",
+  "reboot": "Reinicio del Master por USB."
+ }
+}

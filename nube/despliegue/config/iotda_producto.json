@@ -1,0 +1,156 @@
+{
+  "_comentario": "Cuerpo de CreateProduct de IoTDA (POST /v5/iot/{project_id}/products). Los mensajes del Master no necesitan modelo de producto (IoTDA no los interpreta), pero el modelo documenta el estado del dispositivo y declara los comandos de bajada. Coincide con config/iotda_mensajes.json.",
+  "name": "NiceCatch Master",
+  "device_type": "FallDetectionGateway",
+  "protocol_type": "MQTT",
+  "data_format": "json",
+  "manufacturer_name": "NiceCatch UAI",
+  "industry": "Health",
+  "description": "Master ESP32 de NiceCatch: recibe del collar por ESP-NOW y publica eventos y ventanas de señal.",
+  "service_capabilities": [
+    {
+      "service_id": "NiceCatch",
+      "service_type": "NiceCatch",
+      "description": "Estado del collar visto desde el Master y comandos hacia el collar.",
+      "option": "Mandatory",
+      "properties": [
+        {
+          "property_name": "active",
+          "data_type": "boolean",
+          "required": false,
+          "method": "R",
+          "description": "Detección activa (mensaje status)."
+        },
+        {
+          "property_name": "paired",
+          "data_type": "boolean",
+          "required": false,
+          "method": "R",
+          "description": "Enlace ESP-NOW collar-Master (mensaje link)."
+        },
+        {
+          "property_name": "last_event",
+          "data_type": "string",
+          "required": false,
+          "method": "R",
+          "max_length": 32,
+          "enum_list": [
+            "free_fall_suspected",
+            "impact_detected",
+            "false_alarm_freefall_timeout",
+            "false_alarm_not_still",
+            "fall_confirmed",
+            "sos",
+            "ai_fall",
+            "checkin_ok"
+          ],
+          "description": "Último evento del collar (mensaje event)."
+        },
+        {
+          "property_name": "fall_state",
+          "data_type": "string",
+          "required": false,
+          "method": "R",
+          "max_length": 32,
+          "enum_list": [
+            "warmup",
+            "idle",
+            "free_fall",
+            "impact_confirm",
+            "fall_confirmed"
+          ],
+          "description": "Estado de la máquina de estados después del último evento."
+        },
+        {
+          "property_name": "last_event_ts_ms",
+          "data_type": "long",
+          "required": false,
+          "method": "R",
+          "min": "0",
+          "max": "4294967295",
+          "unit": "ms",
+          "description": "Tiempo del collar (ms desde que arrancó) del último evento."
+        },
+        {
+          "property_name": "last_window_id",
+          "data_type": "int",
+          "required": false,
+          "method": "R",
+          "min": "0",
+          "max": "65535",
+          "description": "Id de la última ventana de señal recibida."
+        }
+      ],
+      "commands": [
+        {
+          "command_name": "reset_alert",
+          "paras": [],
+          "responses": [
+            {
+              "response_name": "reset_alert",
+              "paras": [
+                {
+                  "para_name": "result",
+                  "data_type": "string",
+                  "required": false,
+                  "max_length": 64,
+                  "description": "Resultado que devuelve el Master (result_code 0 = ok)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "command_name": "set_active",
+          "paras": [
+            {
+              "para_name": "value",
+              "data_type": "boolean",
+              "required": true,
+              "description": "true reanuda, false pausa la detección."
+            }
+          ],
+          "responses": [
+            {
+              "response_name": "set_active",
+              "paras": [
+                {
+                  "para_name": "result",
+                  "data_type": "string",
+                  "required": false,
+                  "max_length": 64,
+                  "description": "Resultado que devuelve el Master (result_code 0 = ok)."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "command_name": "set_debug_mode",
+          "paras": [
+            {
+              "para_name": "value",
+              "data_type": "boolean",
+              "required": true,
+              "description": "Modo depuración del collar."
+            }
+          ],
+          "responses": [
+            {
+              "response_name": "set_debug_mode",
+              "paras": [
+                {
+                  "para_name": "result",
+                  "data_type": "string",
+                  "required": false,
+                  "max_length": 64,
+                  "description": "Resultado que devuelve el Master (result_code 0 = ok)."
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

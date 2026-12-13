@@ -1,0 +1,11 @@
+# Para correr desplegar.py sin --dry-run (el --dry-run no necesita nada de esto).
+# Probado con estas versiones (diciembre 2026).
+huaweicloudsdkcore>=3.1.224
+huaweicloudsdkiotda>=3.1.224
+huaweicloudsdkfunctiongraph>=3.1.224
+huaweicloudsdkmodelarts>=3.1.224
+huaweicloudsdklts>=3.1.224
+esdk-obs-python>=3.26.6
+# prueba de humo (smoke/publicar_iotda.py) y mensajes de prueba
+paho-mqtt>=1.6
+numpy

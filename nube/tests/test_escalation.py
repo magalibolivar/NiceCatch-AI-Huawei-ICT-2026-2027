@@ -23,7 +23,7 @@ sys.path.insert(0, str(NUBE))
 sys.path.insert(0, str(NUBE / "puente"))
 sys.path.insert(0, str(NUBE / "functiongraph"))
 
-from guardlife_ai.escalation import (ACKNOWLEDGED, RESOLVED, UNANSWERED, Escalator,  # noqa: E402
+from nicecatch.escalation import (ACKNOWLEDGED, RESOLVED, UNANSWERED, Escalator,  # noqa: E402
                                      JsonFileStore, incident_id, parse_contacts)
 
 results = {}
@@ -150,14 +150,31 @@ def test_escalator():
           and not off.get(inc4["id"])["pending"])
     clock.t = t0 + 340 + 119
     check("el tiempo para escalar corre desde que se entregó", off.tick() == [])
+
+    # El primer contacto bloqueó al bot (Telegram 403): reintentar no sirve, se pasa al siguiente
+    blocked_out = Outbox()
+
+    def blocked(chat_id, text, buttons=None):
+        if chat_id == "111":
+            return {"sent": False, "status": 403, "reason": "Forbidden: bot was blocked by the user"}
+        return blocked_out(chat_id, text, buttons)
+
+    bl = Escalator(CONTACTS, blocked, escalate_after_s=120, clock=clock, retry_s=30)
+    tb = clock.t
+    inc5 = bl.open_incident("sos", "c", "c:sos:9")
+    clock.t = tb + 31
+    a5 = bl.tick()
+    check("contacto que bloqueó al bot (403): pasa al siguiente sin esperar",
+          len(a5) == 1 and a5[0]["action"] == "escalate_undelivered" and bl.get(inc5["id"])["level"] == 1
+          and len(blocked_out.to("222")) == 1)
     clock.t = t0 + 340 + 121
     check("después escala normal", off.tick()[0]["action"] == "escalate" and len(outbox.to("222")) == 1)
 
 
 def test_alert_flow():
     """El collar avisa al instante; la IA suma una nota o abre su propia alerta."""
-    from guardlife_ai.alerts import on_collar_fall, on_window_decision
-    from guardlife_ai.policy import decide
+    from nicecatch.alerts import on_collar_fall, on_window_decision
+    from nicecatch.policy import decide
 
     clock, out = Clock(), Outbox()
     esc = Escalator(CONTACTS, out, escalate_after_s=120, clock=clock)
@@ -218,10 +235,170 @@ def test_alert_flow():
     check("la nube la ve dudosa: la alerta de la IA del collar sigue abierta (no se silencia)",
           a7.get("annotated") and esc.get(r7["incident"])["state"] == "open"
           and "dudosa" in out.msgs[-1]["text"] and esc.get(r7["incident"])["ai_action"] == "no_alert")
+    # el caso que pidió el revisor: el collar emite ai_fall, la IA de la nube no responde, y el aviso llega igual
+    n = len(out.msgs)
+    r9 = on_collar_fall(esc, "c", {"type": "event", "event": "ai_fall", "ts_ms": 332500})
+    sent_now = len(out.msgs) == n + 1 and "IA del collar" in out.msgs[n]["text"]
+    win9 = {"type": "window", "id": 15, "impact_ts_ms": 330000, "outcome": "false_alarm_not_still"}
+    a9 = on_window_decision(esc, "c", win9, decide(None, "false_alarm_not_still", 0.5), 15)
+    inc9 = esc.get(r9["incident"])
+    check("ai_fall + la nube no responde: el cuidador recibe el aviso y la alerta no se apaga",
+          sent_now and a9.get("annotated") and inc9["state"] == "open" and "no pudo analizarla" in out.msgs[-1]["text"])
+    clock.t += 130
+    esc.tick()
+    check("ai_fall sin respuesta del cuidador: escala al segundo contacto",
+          any(m["chat_id"] == "222" and "IA del collar" in m["text"] for m in out.msgs[n:]))
     win8 = {"type": "window", "id": 14, "impact_ts_ms": 290000, "outcome": "fall_confirmed"}
     r8 = on_window_decision(esc, "c", win8, decide(0.9, "fall_confirmed", 0.5), 14)
     check("una ventana confirmada no se pega a una alerta de la IA del collar",
           not r8.get("annotated") and r8["incident"] not in (r6["incident"], r7["incident"]))
+
+
+def test_levels_checkin_labels():
+    """Niveles, confirmación del portador, clasificación, caídas no detectadas y tiempos."""
+    from nicecatch.alerts import on_collar_fall, on_wearer_ok, on_window_decision
+    from nicecatch.policy import CHECK, URGENT, decide
+    from nicecatch.tools import NiceCatchTools
+    from nicecatch.history import MemoryHistory
+
+    d = decide(0.7, "false_alarm_not_still", 0.5, 0.95)
+    check("solo IA, 0,5 <= p < 0,95: nivel check", d.action == "alert_ai" and d.level == CHECK)
+    check("solo IA, p >= 0,95: urgente", decide(0.97, "false_alarm_not_still", 0.5, 0.95).level == URGENT)
+    check("el collar confirmó (aunque la IA dude o no responda): siempre urgente",
+          decide(0.1, "fall_confirmed", 0.5, 0.95).level == URGENT
+          and decide(None, "fall_confirmed", 0.5, 0.95).level == URGENT)
+    check("sin umbral urgente: como antes (todo urgente)", decide(0.6, "false_alarm_not_still", 0.5).level == URGENT)
+
+    clock, out = Clock(), Outbox()
+    esc = Escalator(CONTACTS, out, escalate_after_s=120, clock=clock)
+    win = {"type": "window", "id": 1, "impact_ts_ms": 10000, "outcome": "false_alarm_not_still"}
+    r = on_window_decision(esc, "c", win, d, 1, "dec-1", hold_s=60)
+    check("nivel check con confirmación activada: queda en espera, sin avisar",
+          r["held"] and esc.get(r["incident"])["state"] == "held" and not out.msgs)
+    clock.t += 12
+    ok = on_wearer_ok(esc, "c", {"type": "event", "event": "checkin_ok", "ts_ms": 12500})
+    inc = esc.get(r["incident"])
+    check("«estoy bien»: el incidente se cierra sin escalar",
+          ok["cancelled"] and inc["state"] == "closed_wearer_ok")
+    check("«estoy bien» es la respuesta del portador, no una clasificación",
+          inc["wearer"]["response"] == "ok" and "classification" not in inc
+          and esc.feedback("wearer_response")[-1]["value"] == "ok" and not esc.feedback("label"))
+    check("«estoy bien»: aviso informativo solo al primer contacto, con botones para clasificar",
+          len(out.msgs) == 1 and out.msgs[0]["chat_id"] == "111" and "estoy bien" in out.msgs[0]["text"]
+          and [x for _, x in out.msgs[0]["buttons"]] == [f"tf:{inc['id']}", f"fp:{inc['id']}", f"uk:{inc['id']}"])
+    check("tiempo de confirmación del portador registrado (12 s)",
+          inc["timing"]["wearer_response_at"] - inc["timing"]["hold_started_at"] == 12)
+    lab = esc.handle_callback(f"tf:{inc['id']}", "111", "Hija")
+    check("se puede clasificar después de «estoy bien» (fue caída aunque esté bien)",
+          lab["ok"] and esc.get(inc["id"])["classification"]["value"] == "fall"
+          and esc.get(inc["id"])["state"] == "closed_wearer_ok")
+    clock.t += 120
+    n = len(out.msgs)
+    esc.tick()
+    check("cerrada por la persona: el temporizador no la escala", len(out.msgs) == n)
+
+    win2 = {"type": "window", "id": 2, "impact_ts_ms": 50000, "outcome": "false_alarm_not_still"}
+    r2 = on_window_decision(esc, "c", win2, d, 2, "dec-2", hold_s=60)
+    n = len(out.msgs)
+    clock.t += 30
+    esc.tick()
+    check("en espera, antes de que venza: no avisa", len(out.msgs) == n)
+    clock.t += 31
+    esc.tick()
+    i2 = esc.get(r2["incident"])
+    check("vence la espera sin respuesta: avisa al primer contacto y queda «no respondió»",
+          i2["state"] == "open" and len(out.msgs) == n + 1 and "no respondió" in out.msgs[-1]["text"]
+          and i2["wearer"]["response"] == "no_answer" and i2["timing"]["first_notified_at"] == clock.t)
+    check("«estoy bien» tarde no apaga una alerta ya avisada",
+          not on_wearer_ok(esc, "c", {"type": "event", "event": "checkin_ok", "ts_ms": 52500})["cancelled"]
+          and esc.get(r2["incident"])["state"] == "open")
+
+    n = len(out.msgs)
+    win3 = {"type": "window", "id": 3, "impact_ts_ms": 90000, "outcome": "false_alarm_not_still"}
+    r3 = on_window_decision(esc, "c", win3, d, 3, "dec-3", hold_s=60)
+    r3b = on_collar_fall(esc, "c", {"type": "event", "event": "ai_fall", "ts_ms": 92500})
+    check("el collar avisa que no hubo respuesta (ai_fall): se avisa la misma alerta, sin duplicar",
+          r3b["incident"] == r3["incident"] and r3b.get("released") and len(out.msgs) == n + 1
+          and esc.get(r3["incident"])["state"] == "open")
+
+    n = len(out.msgs)
+    r4 = on_window_decision(esc, "c", {"type": "window", "id": 4, "impact_ts_ms": 130000,
+                                       "outcome": "false_alarm_not_still"},
+                            decide(0.98, "false_alarm_not_still", 0.5, 0.95), 4, hold_s=60)
+    check("urgente: se avisa al instante aunque la confirmación esté activada",
+          not r4["held"] and len(out.msgs) == n + 1)
+    n = len(out.msgs)
+    r5 = on_window_decision(esc, "c", {"type": "window", "id": 5, "impact_ts_ms": 170000, "outcome": "fall_confirmed"},
+                            decide(0.6, "fall_confirmed", 0.5, 0.95), 5, hold_s=60)
+    check("lo que confirmó el collar nunca espera", not r5["held"] and len(out.msgs) == n + 1)
+    n = len(out.msgs)
+    r6 = on_window_decision(esc, "c", {"type": "window", "id": 6, "impact_ts_ms": 210000,
+                                       "outcome": "false_alarm_not_still"}, d, 6, "dec-6", hold_s=0)
+    check("confirmación desactivada (sin buzzer): nivel check se avisa al instante",
+          not r6["held"] and len(out.msgs) == n + 1)
+    sos = esc.open_incident("sos", "c", "c:sos:1", "botón")
+    check("«estoy bien» no apaga un SOS", esc.wearer_ok(sos["id"]) is None and esc.get(sos["id"])["state"] == "open")
+
+    # clasificación: no cierra; «Resuelto» cierra
+    clock.t += 40
+    a = esc.handle_callback(f"ack:{r6['incident']}", "111", "Hija")
+    rows = out.msgs[-1]["buttons"]
+    check("después de «Lo atiendo»: Resuelto en una fila y la clasificación en otra",
+          a["ok"] and [x for _, x in rows[0]] == [f"res:{r6['incident']}"]
+          and [x for _, x in rows[1]] == [f"tf:{r6['incident']}", f"fp:{r6['incident']}", f"uk:{r6['incident']}"]
+          and all(len(x.encode()) <= 64 for row in rows for _, x in row))
+    check("«Lo atiendo» se mide desde el primer aviso (40 s)",
+          esc.get(r6["incident"])["timing"]["acknowledged_at"] - esc.get(r6["incident"])["timing"][
+              "first_notified_at"] == 40)
+    import nicecatch
+    before = nicecatch._MODEL
+    n = len(out.msgs)
+    f = esc.handle_callback(f"fp:{r6['incident']}", "111", "Hija")
+    i6 = esc.get(r6["incident"])
+    fb = esc.feedback("label")[-1]
+    check("«No fue caída» guarda la clasificación y NO cierra la alerta",
+          f["ok"] and i6["state"] == "acknowledged" and i6["classification"]["value"] == "not_fall"
+          and fb["value"] == "not_fall" and fb["ai_probability"] == 0.7 and fb["ai_ref"] is not None
+          and "sigue abierta" in f["toast"] and len(out.msgs) == n)
+    f2 = esc.handle_callback(f"uk:{r6['incident']}", "222", "Vecino")
+    check("la clasificación se puede corregir (vale la última, quedan las dos)",
+          f2["ok"] and esc.get(r6["incident"])["classification"]["value"] == "unsure"
+          and len([x for x in esc.feedback("label") if x["incident"] == r6["incident"]]) == 2)
+    check("la clasificación no cambia el modelo que decide", nicecatch._MODEL is before)
+    res = esc.handle_callback(f"res:{r6['incident']}", "111", "Hija")
+    check("«Resuelto» cierra la alerta", res["ok"] and esc.get(r6["incident"])["state"] == "resolved")
+    esc.handle_callback(f"res:{r5['incident']}", "111", "Hija")
+    check("cerrar sin clasificar: el mensaje de cierre ofrece clasificar",
+          [x for _, x in out.msgs[-1]["buttons"][0]] == [f"tf:{r5['incident']}", f"fp:{r5['incident']}",
+                                                       f"uk:{r5['incident']}"])
+    check("clasificar una alerta ya resuelta: se puede", esc.handle_callback(f"tf:{r5['incident']}", "111", "Hija")["ok"])
+    check("clasificación de un chat ajeno: ignorada",
+          not esc.handle_callback(f"fp:{r4['incident']}", "999", "X")["ok"] and "classification" not in esc.get(
+              r4["incident"]))
+    h = on_window_decision(esc, "c", {"type": "window", "id": 7, "impact_ts_ms": 300000,
+                                      "outcome": "false_alarm_not_still"}, d, 7, hold_s=60)
+    check("no se clasifica una alerta en espera", esc.label(h["incident"], "fall", "Hija") is None)
+
+    # caídas no detectadas (falsos negativos)
+    hist = MemoryHistory()
+    hist.add({"id": "dec-x", "type": "decision", "t": clock.t - 300, "device": "c", "action": "no_alert", "probability": 0.3})
+    tools = NiceCatchTools(hist, esc, clock=clock)
+    from datetime import datetime
+    from nicecatch.tools import _tz
+    hhmm = datetime.fromtimestamp(clock.t - 360, _tz()).strftime("%H:%M")
+    m = tools.reportar_caida_no_detectada(hhmm, "Hija", "en el baño")
+    fbm = esc.feedback("missed_fall")[-1]
+    check("caída no detectada: se registra con los impactos cercanos, sin abrir alerta",
+          m["ok"] and m["impactos_registrados_cerca"] == 1 and fbm["value"] == "fall" and fbm["note"] == "en el baño"
+          and len(fbm["candidates"]) == 1)
+    check("caída no detectada: hora inválida o futura, rechazada",
+          not tools.reportar_caida_no_detectada("25:99", "Hija")["ok"]
+          and not tools.reportar_caida_no_detectada(
+              datetime.fromtimestamp(clock.t + 7200, _tz()).strftime("%Y-%m-%d %H:%M"), "Hija")["ok"])
+    rep = tools._response(esc.get(r2["incident"]))
+    check("reporte: tiempos separados (portador, nube -> aviso, aviso -> atención)",
+          rep["tiempos_s"]["confirmacion_del_portador"] == 61 and rep["portador"] == "no_answer"
+          and rep["tiempos_s"]["llegada_a_la_nube_hasta_primer_aviso"] == 61)
 
 
 def test_file_store():
@@ -295,7 +472,7 @@ class FakeContext:
 
 def test_functiongraph():
     import index
-    from guardlife_ai import escalation, notify
+    from nicecatch import escalation, notify
 
     out = Outbox()
     real_sender = notify.telegram_sender
@@ -304,8 +481,8 @@ def test_functiongraph():
     index.answer_callback = lambda token, qid, text="": answered.append((qid, text)) or {"sent": True}
     try:
         with tempfile.TemporaryDirectory() as d:
-            env = {"GUARDLIFE_CONTACTS": json.dumps(CONTACTS), "GUARDLIFE_STATE_FILE": str(Path(d) / "s.json"),
-                   "GUARDLIFE_HISTORY_FILE": str(Path(d) / "h.jsonl"),
+            env = {"NICECATCH_CONTACTS": json.dumps(CONTACTS), "NICECATCH_STATE_FILE": str(Path(d) / "s.json"),
+                   "NICECATCH_HISTORY_FILE": str(Path(d) / "h.jsonl"),
                    "ESCALATE_AFTER_S": "0", "TELEGRAM_WEBHOOK_SECRET": "s3cr3t"}
             ctx = FakeContext(env)
             ev = {"resource": "device.message", "notify_data": {
@@ -336,6 +513,21 @@ def test_functiongraph():
                   ok["statusCode"] == 200 and body["ok"] and st == escalation.ACKNOWLEDGED and answered[-1][0] == "cq9")
             t = json.loads(index.handler({"trigger_type": "TIMER"}, ctx)["body"])
             check("FunctionGraph: atendido, el temporizador ya no escala", t["escalations"] == [])
+            held = Escalator(CONTACTS, out, JsonFileStore(Path(d) / "s.json")).open_incident(
+                "fall_ai", "collar-1", "collar-1:window:70000:3", "IA dudosa",
+                extra={"impact_ts_ms": 70000}, hold_s=600)
+            ck = {"resource": "device.message", "notify_data": {
+                "header": {"device_id": "collar-1"},
+                "body": {"name": "event", "content": {"type": "event", "event": "checkin_ok", "state": "idle",
+                                                      "ts_ms": 72500}}}}
+            n = len(out.msgs)
+            rc = json.loads(index.handler(ck, ctx)["body"])
+            st = json.loads((Path(d) / "s.json").read_text())
+            check("FunctionGraph: checkin_ok por IoTDA cierra la alerta en espera sin escalar",
+                  rc["cancelled"] and rc["incident"] == held["id"] and len(out.msgs) == n + 1
+                  and "estoy bien" in out.msgs[-1]["text"]
+                  and st["incidents"][held["id"]]["state"] == "closed_wearer_ok"
+                  and st["feedback"][-1]["type"] == "wearer_response")
             n = len(out.msgs)
             fc = {"resource": "device.message", "notify_data": {
                 "header": {"device_id": "collar-1"},
@@ -352,16 +544,49 @@ def test_functiongraph():
             check("FunctionGraph: ai_fall de la IA del collar abre la alerta al instante",
                   ra["action"] == "alert_collar_ai_live" and ra["incident"] and len(out.msgs) == n + 2)
 
+            # IoTDA a veces deja el mensaje entero dentro de body.content: se desenvuelve
+            wrapped = {"resource": "device.message", "notify_data": {
+                "header": {"device_id": "collar-1"},
+                "body": {"content": {"name": "event", "content": {"type": "event", "event": "sos",
+                                                                  "state": "idle", "ts_ms": 77777}}}}}
+            rw = json.loads(index.handler(wrapped, ctx)["body"])
+            check("FunctionGraph: mensaje envuelto dos veces por IoTDA se procesa igual", rw.get("incident"))
+            check("FunctionGraph: respuesta compatible con APIG (isBase64Encoded)",
+                  index.handler({"trigger_type": "TIMER"}, ctx)["isBase64Encoded"] is False)
+
+            # Sin APIG: el temporizador trae los botones con getUpdates y frena el escalamiento
+            inc_w = rw["incident"]
+            calls = []
+            def fake_updates(token, offset=None, timeout_s=20):
+                calls.append(offset)
+                ups = [{"update_id": 50, "callback_query": {"id": "cq50", "data": f"ack:{inc_w}",
+                                                           "from": {"id": 111, "first_name": "Ana"},
+                                                           "message": {"chat": {"id": 111}}}}]
+                return [u for u in ups if offset is None or u["update_id"] >= offset]
+            index.get_updates = fake_updates
+            env.update({"TELEGRAM_POLLING": "1", "TELEGRAM_BOT_TOKEN": "x"})
+            t1 = json.loads(index.handler({"trigger_type": "TIMER"}, ctx)["body"])
+            st = json.loads((Path(d) / "s.json").read_text())
+            check("FunctionGraph sin APIG: el temporizador lee el botón y lo marca 'Lo atiendo'",
+                  t1.get("telegram") and st["incidents"][inc_w]["state"] == escalation.ACKNOWLEDGED
+                  and st.get("telegram_offset") == 51)
+            t2 = json.loads(index.handler({"trigger_type": "TIMER"}, ctx)["body"])
+            check("FunctionGraph sin APIG: el mismo botón no se procesa dos veces",
+                  "telegram" not in t2 and calls[-1] == 51)
+            env.pop("TELEGRAM_POLLING")
+
     finally:
         index.telegram_sender = real_sender
         index.answer_callback = notify.answer_callback
+        index.get_updates = notify.get_updates
 
 
 def main():
-    os.environ.pop("GUARDLIFE_CONTACTS", None)
+    os.environ.pop("NICECATCH_CONTACTS", None)
     os.environ.pop("TELEGRAM_CHAT_ID", None)
     test_escalator()
     test_alert_flow()
+    test_levels_checkin_labels()
     test_file_store()
     test_bridge()
     test_functiongraph()

@@ -1,0 +1,20 @@
+# Capturas de la consola de Huawei Cloud (LA-Sao Paulo1)
+
+| # | Archivo | Qué muestra |
+|---|---|---|
+| 01 | 01_modelarts_trabajos_v2_v3.jpg | Lista de trabajos de ModelArts con v2 y v3 completados (08/12) |
+| 02 | 02_modelarts_v2_detalle.jpg | Detalle del trabajo v2 |
+| 03 | 03_modelarts_v2_compuerta_rechazada.png | Log de v2: la compuerta no lo aprueba |
+| 04 | 04_modelarts_v3_detalle.jpg | Detalle del trabajo v3 |
+| 05 | 05_modelarts_v3_compuerta_aprobada.png | Log de v3: la compuerta lo aprueba |
+| 06 | 06_modelarts_trabajos_v2_v3_v4.jpg | Lista de trabajos con v2, v3 y v4 completados (10/12) |
+| 07 | 07_modelarts_v4_detalle.jpg | Detalle del trabajo v4 (32 min, imagen PyTorch + MindSpore) |
+| 08 | 08_modelarts_v4_compuerta_rechazada.jpg | Log de v4: sensibilidad 0.8390, pero 33 falsas alarmas (> 29) → compuerta NO aprobada |
+| 09 | 09_functiongraph_v11_prueba_sombra_v3.jpg | FunctionGraph `nicecatch`: prueba `demo_ventana` con `solo_registrar` (no avisa); responde modelo v1 y la sombra v3 calcula en paralelo |
+| 11 | 11_demo_presentacion_segundo_disparador.png | Pantalla de demo en modo presentación: la historia en 4 pasos con la caída que rescata el segundo disparador (FallAllD, persona 14) y el cronómetro |
+| 12 | 12_functiongraph_v12_prueba_ventana_maquina.jpg | FunctionGraph v12: prueba `demo-caida-rescatada` (solo registrar, no avisa); el motivo ya dice 99.8% y no 100% |
+| 13 | 13_functiongraph_v12_codigo_desplegado.jpg | FunctionGraph v12 desplegada: 200,92 KB, modificada el 11/12/2026 23:26:52 (ver `functiongraph_v12_despliegue.md`) |
+| 10 | 10_functiongraph_variables_v1_sombra_v3.jpg | Variables de entorno: modelo v1 en producción, sombra v3, clave pública de aprobación; el token del bot aparece enmascarado |
+| 14 | 14_telegram_grupo_familia_aviso.jpg | Grupo «Familia de prueba NiceCatch» (G7, 12/12): `NICECATCH_CONTACTS` con el grupo primero y Magalí segunda; aviso real de una ventana de demo (`caida_rescatada_ia`, collar-demo): «Posible caída (la detectó la IA; el collar no la confirmó)», 99,8 %, con «Lo atiendo» y «Resuelto». 1,3 s en FunctionGraph |
+
+Copia en Drive: 04 Resultados / Capturas de la nube (ModelArts y FunctionGraph).

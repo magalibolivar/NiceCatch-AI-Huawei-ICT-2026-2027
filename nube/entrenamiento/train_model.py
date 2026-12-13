@@ -1,5 +1,5 @@
 """
-Entrena el modelo de GuardLife AI y lo exporta a guardlife_ai/model.json.
+Entrena el modelo de NiceCatch y lo exporta a nicecatch/model.json.
 
 1. Arma ventanas exactamente como las manda el collar: la máquina de estados
    (modelo/state_machine.py, verificada contra el firmware) detecta caída
@@ -7,12 +7,12 @@ Entrena el modelo de GuardLife AI y lo exporta a guardlife_ai/model.json.
    a cuentas int16 (±8 g, ±500 °/s) y de vuelta, como hace el Master.
 2. Valida dejando una persona afuera por vez (nunca evalúa con alguien que vio).
 3. Entrena con todos los datos, exporta los árboles a JSON y verifica que el
-   evaluador sin scikit-learn (guardlife_ai/predictor.py) dé lo mismo.
+   evaluador sin scikit-learn (nicecatch/predictor.py) dé lo mismo.
 
 Uso:
   python entrenamiento/train_model.py ../dataset/convertido/fallalld_neck_full_100hz.npz \\
       --state-machine ../modelo
-  # sumando tomas propias (dataset/propio_to_guardlife.py):
+  # sumando tomas propias (dataset/propio_to_nicecatch.py):
   python entrenamiento/train_model.py ../dataset/convertido/fallalld_neck_full_100hz.npz \\
       --propio ../dataset/convertido/propio_100hz.npz --state-machine ../modelo
 
@@ -32,9 +32,9 @@ import numpy as np
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
-from guardlife_ai.cnn import align_window  # noqa: E402
-from guardlife_ai.features import FEATURES, window_features  # noqa: E402
-from guardlife_ai.predictor import FallModel  # noqa: E402
+from nicecatch.cnn import align_window  # noqa: E402
+from nicecatch.features import FEATURES, window_features  # noqa: E402
+from nicecatch.predictor import FallModel  # noqa: E402
 
 HZ, PRE, POST = 100, 150, 250
 ACC_LSB, GYR_LSB = 4096.0, 65.5
@@ -53,9 +53,24 @@ def as_collar_window(sig: np.ndarray, impact: int) -> tuple[np.ndarray, int]:
     return np.concatenate([acc, gyr], 1).astype(np.float64), impact - start
 
 
+def load_npz_parts(npz: Path) -> dict:
+    """Carga el .npz o, si no está, sus partes (nombre.part1.npz, nombre.part2.npz, ...) unidas en orden.
+
+    Las partes existen para poder subir el dataset a OBS desde el navegador en archivos chicos."""
+    npz = Path(npz)
+    if npz.exists():
+        d = np.load(npz)
+        return {k: d[k] for k in d.files}
+    parts = sorted(npz.parent.glob(npz.stem + ".part*.npz"), key=lambda p: int(p.stem.rsplit("part", 1)[1]))
+    if not parts:
+        raise FileNotFoundError(f"No está {npz} ni sus partes ({npz.stem}.part1.npz, ...)")
+    loaded = [np.load(p) for p in parts]
+    return {k: np.concatenate([d[k] for d in loaded]) for k in loaded[0].files}
+
+
 def windows_fallalld(npz: Path, SM) -> dict:
     """Ventanas de FallAllD: cada impacto que detecta la máquina; es caída si cae cerca del segundo 10."""
-    d = np.load(npz)
+    d = load_npz_parts(npz)
     sig_all = d["sig"].copy()
     sig_all[:, :, 3:] = np.clip(sig_all[:, :, 3:], -500, 500)   # MPU-6050 a ±500 °/s
     subj, act = d["subject"], d["activity"]
@@ -75,6 +90,7 @@ def windows_fallalld(npz: Path, SM) -> dict:
     return {"X": np.asarray(X).reshape(-1, len(FEATURES)), "W": np.asarray(W, np.float32).reshape(-1, 400, 6),
             "y": np.asarray(y, int), "g": np.asarray(g),
             "t": np.asarray(t_of, int), "y_trial": y_trial, "n_trials": len(sig_all), "collar_trial": collar,
+            "g_trial": np.asarray([f"fallalld:{x}" for x in subj]),
             "desc": f"FallAllD cuello, {len(sig_all)} ensayos, {len(set(subj))} personas"}
 
 
@@ -92,7 +108,7 @@ def windows_propio(npz: Path, SM) -> dict:
     los demás impactos de la toma cuentan como no caída."""
     sys.path.insert(0, str(HERE.parent.parent / "dataset"))
     sys.path.insert(0, str(HERE))  # en el paquete de ModelArts el conversor va al lado
-    from propio_to_guardlife import load  # noqa: E402
+    from propio_to_nicecatch import load  # noqa: E402
 
     takes = load(npz)
     X, W, y, g, t_of, cand = [], [], [], [], [], []
@@ -137,7 +153,7 @@ def trial_predictions(prob, t_of, n_trials, threshold=THRESHOLD) -> np.ndarray:
 
 
 def policy_predictions(prob, t_of, n_trials, collar_trial, threshold=THRESHOLD) -> np.ndarray:
-    """Política del sistema (guardlife_ai/policy.py): lo que confirma el collar avisa siempre,
+    """Política del sistema (nicecatch/policy.py): lo que confirma el collar avisa siempre,
     y la IA suma las ventanas que el collar descartó pero el modelo ve como caída."""
     return np.maximum(trial_predictions(prob, t_of, n_trials, threshold), np.asarray(collar_trial, int))
 
@@ -164,7 +180,7 @@ def export_model(model, extra: dict) -> dict:
         })
     if any(it[0].nodes["is_categorical"].any() for it in model._predictors):
         raise ValueError("el evaluador no soporta variables categóricas")
-    return {"format": "guardlife-hgb-v1", "features": FEATURES, "threshold": THRESHOLD,
+    return {"format": "nicecatch-hgb-v1", "features": FEATURES, "threshold": THRESHOLD,
             "baseline": float(np.ravel(model._baseline_prediction)[0]), "trees": trees, **extra}
 
 
@@ -173,8 +189,8 @@ def main():
     ap.add_argument("npz", type=Path)
     ap.add_argument("--state-machine", type=Path, required=True, help="carpeta con state_machine.py")
     ap.add_argument("--propio", type=Path, action="append", default=[],
-                    help="npz de tomas propias (dataset/propio_to_guardlife.py); se puede repetir")
-    ap.add_argument("--out", type=Path, default=HERE.parent / "guardlife_ai" / "model.json")
+                    help="npz de tomas propias (dataset/propio_to_nicecatch.py); se puede repetir")
+    ap.add_argument("--out", type=Path, default=HERE.parent / "nicecatch" / "model.json")
     args = ap.parse_args()
     sys.path.insert(0, str(args.state_machine))
     import state_machine as SM

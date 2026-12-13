@@ -2,15 +2,15 @@
 Evaluación con nuestras tomas: máquina de estados sola contra máquina + modelo.
 
 Es la comparación central para el jurado, con nuestro hardware. Entrada: el .npz de
-dataset/propio_to_guardlife.py.
+dataset/propio_to_nicecatch.py.
 
 Variantes (todas por toma: una toma de caída cuenta como detectada si hubo alerta):
   A_firmware   lo que hizo el collar de verdad durante la grabación (evento fall_confirmed).
   A            la copia en Python de la máquina de estados sobre la señal grabada.
                Si no coincide con A_firmware, la copia o la grabación tienen un problema.
-  C_actual     la política del sistema (guardlife_ai/policy.py): alerta si el collar confirmó o
+  C_actual     la política del sistema (nicecatch/policy.py): alerta si el collar confirmó o
                si el modelo actual (por defecto, el promedio de los árboles y la red de MindSpore;
-               GUARDLIFE_MODEL elige otro) ve una caída en algún impacto. Es lo que haría hoy.
+               NICECATCH_MODEL elige otro) ve una caída en algún impacto. Es lo que haría hoy.
   C_loso       la misma política con árboles reentrenados dejando afuera a la persona evaluada
                (con FallAllD, si se pasa --fallalld, y las tomas propias de los demás).
                Necesita al menos 2 personas.
@@ -45,8 +45,8 @@ sys.path.insert(0, str(ROOT / "nube" / "entrenamiento"))
 sys.path.insert(0, str(ROOT / "dataset"))
 
 import state_machine as SM  # noqa: E402
-from guardlife_ai import get_model  # noqa: E402
-from propio_to_guardlife import GROUPS  # noqa: E402
+from nicecatch import get_model  # noqa: E402
+from propio_to_nicecatch import GROUPS  # noqa: E402
 
 GROUP_NAMES = {"caida": "Caídas", "cotidiana": "Actividades cotidianas", "trampa": "Trampas", "otra": "Otras"}
 VARIANTS = {"A_firmware": "Máquina de estados (collar, en vivo)", "A": "Máquina de estados (copia en Python)",

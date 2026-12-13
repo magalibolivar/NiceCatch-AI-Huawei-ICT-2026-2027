@@ -1,0 +1,9 @@
+# NiceCatch master. No secrets here: WiFi, IoTDA and ESP-NOW keys go in
+# menuconfig (sdkconfig, not committed) or in NVS (master/README.md).
+
+# WiFi + TLS + MQTT don't fit in the default 1 MB app partition.
+CONFIG_PARTITION_TABLE_SINGLE_APP_LARGE=y
+
+# IoTDA server certificate checked against the ESP-IDF CA bundle by default.
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y

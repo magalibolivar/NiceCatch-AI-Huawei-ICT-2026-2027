@@ -1,0 +1,14 @@
+Prueba local de v5 (09-10/12/2026): misma receta que v3/v4, validación dejando una persona afuera con 3 semillas
+(0, 1, 2), umbrales fijos, regla fijada antes de ver resultados: la compuerta evalúa la semilla mediana por falsas
+alarmas y exige que pase la mayoría.
+
+  semilla 0: sensibilidad 0.8336, falsas alarmas 29, compuerta pasa
+  semilla 1: sensibilidad 0.8104, falsas alarmas 28, compuerta no pasa (sensibilidad < v1 - 0,005)
+  semilla 2: sensibilidad 0.8090, falsas alarmas 34, compuerta no pasa
+  línea base v1: sensibilidad 0.8226, falsas alarmas 26
+  [NO] mayoria_semillas: 1 de 3 semillas pasan
+
+Lectura: reentrenar la CNN con esta receta NO mejora a v1 de forma estable. Sensibilidad entre 80,9 % y 83,4 % y
+falsas alarmas entre 28 y 34 según la semilla: v3 (aprobada con la compuerta vieja) y la v4 local eran corridas con
+suerte. v1 se queda. No se corre v5 en ModelArts: el resultado esperable es un rechazo y no aporta nada nuevo.
+La mejora medida y estable del sistema es el segundo disparador (+10,9 pp, IC [9,2; 12,7]), no un modelo nuevo.

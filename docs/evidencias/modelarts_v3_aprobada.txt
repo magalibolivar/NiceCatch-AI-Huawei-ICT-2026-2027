@@ -1,0 +1,24 @@
+Trabajo de ModelArts nicecatch-v3 (2ae57f9c-a3fe-4b0b-843a-69e69cd47362), LA-Sao Paulo1, 08/12/2026
+modelarts.vm.cpu.2u (USD 0,175/h), MindSpore 2.0.0 sobre imagen PyTorch 1.12.1; script 1881 s (~USD 0,10)
+Salida: obs://nicecatch-uai-2026/modelarts/registro/v3/ (cnn.json, cnn.mindir, manifest.json, report_cnn.json, loso_probs.npz)
+Corrección respecto de v2: inicialización HeUniform explícita en build_net.
+
+manifest.json (extracto)
+  version v3 · created_at 2026-12-08T20:34:21Z · framework MindSpore 2.0.0
+  cnn.json   sha256 fd212b1044a129ff9a8a8b56c936ec85af4a909acef706ebd7b30bd5ec4ad35c
+  cnn.mindir sha256 10176a228ee459d22e6e54a0ea4cd1f493ff88d9e5b9fa9f069c8221fa0bc7dc
+  code_sha256 a99ab703b04ea721136e1151d3b64919e7589777baa5628a961123d788e50b0e
+  datos: fallalld_neck_full_100hz.part1..6.npz (sha256 en el manifiesto)
+  status: candidata (no activa: promover a mano si la compuerta pasó)
+
+Validación dejando una persona afuera (FallAllD cuello, 2292 ensayos, 14 personas), collar O red:
+  umbrales fijos 0,5 / 0,95: TP 608 FP 28 FN 125 — recall 82,95 %, precisión 95,6 %, F1 0,888
+     solo IA urgente (>= 0,95): 139 caídas / 5 falsas · solo IA a verificar: 35 caídas / 14 falsas
+  umbrales anidados (elegidos sin la persona evaluada; mediana 0,30 / 0,94): TP 610 FP 30 — F1 0,889
+  línea base v1: TP 603 FP 26 — recall 82,26 %, F1 0,886
+Compuerta: APROBADA
+  [OK] sensibilidad 0,8295 vs 0,8226 (tolerancia 0,005)
+  [OK] falsas alarmas 28 vs 26 (tolerancia +3)
+  [OK] ninguna persona con >= 5 caídas pierde más de 10 puntos
+  [OK] numpy vs MindSpore: 1,7e-7, 0 decisiones distintas
+Decisión: se mantienen los umbrales fijos (los anidados no mejoran: +2 caídas, +2 falsas alarmas).

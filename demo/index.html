@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NiceCatch — demo</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>NiceCatch <span class="sub">· demo</span></h1>
+    <p class="lead">Señales reales de un sensor en el cuello. Elegí un ejemplo, reproducí los 4 segundos que
+      manda el collar en cada impacto y mirá qué decide cada versión del sistema.</p>
+  </div>
+  <div class="acciones">
+    <button id="btn-pres" class="btn" type="button" aria-pressed="false" title="La historia en 4 pasos (tecla P)">🎬 Presentación</button>
+    <button id="btn-crono" class="btn" type="button" title="Cronómetro de 5 min (tecla C; Shift+C reinicia)">⏱ Cronómetro</button>
+    <button id="btn-vivo" class="btn" type="button" aria-pressed="false" title="Conectar el Master por USB">🔌 En vivo (USB)</button>
+  </div>
+  <p id="fuente" class="fuente" role="note"></p>
+</header>
+<p id="vivo-estado" class="vivo-estado" role="status" hidden></p>
+<section id="historia" class="historia" aria-live="polite" hidden></section>
+<div id="crono" class="crono" role="timer" hidden><span class="tiempo">0:00</span><span class="nota"></span></div>
+
+<nav id="ejemplos" class="ejemplos" aria-label="Ejemplos"></nav>
+
+<main class="grid">
+  <section class="senal" aria-labelledby="t-senal">
+    <div class="senal-head">
+      <h2 id="t-senal">La señal (4 s alrededor del impacto)</h2>
+      <div class="controles">
+        <button id="play" class="btn primario" type="button">▶ Reproducir</button>
+        <label class="vel">Velocidad
+          <select id="velocidad">
+            <option value="1">1×</option>
+            <option value="0.5" selected>½×</option>
+            <option value="0.25">¼×</option>
+          </select>
+        </label>
+        <button id="saltar" class="btn" type="button">Ver resultado ⏭</button>
+      </div>
+    </div>
+    <div class="estado" aria-live="polite">
+      <span id="reloj" class="reloj">0,00 s</span>
+      <span id="fase" class="fase">Listo para reproducir</span>
+      <span id="lecturas" class="lecturas"></span>
+    </div>
+    <div class="graficos">
+      <figure class="graf"><figcaption>Aceleración total <span class="u">[g] · umbrales: caída libre 0,6 g, impacto 2,2 g</span></figcaption>
+        <canvas id="g-acc" role="img" aria-label="Módulo de la aceleración"></canvas></figure>
+      <figure class="graf"><figcaption>Giro total <span class="u">[°/s] · umbral: giro mínimo 150 °/s</span></figcaption>
+        <canvas id="g-giro" role="img" aria-label="Módulo del giro"></canvas></figure>
+      <figure class="graf"><figcaption>Inclinación respecto de cómo estaba antes <span class="u">[°] · umbral: 45°</span></figcaption>
+        <canvas id="g-incl" role="img" aria-label="Inclinación"></canvas></figure>
+    </div>
+    <p class="leyenda">
+      <span class="ley-imp">│</span> impacto que detectó el collar ·
+      <span class="ley-conf">▮</span> 2,5 s en que las reglas miran si queda quieta e inclinada ·
+      <span class="ley-quieto">▮</span> banda de «quieta» (1 ± 0,15 g) ·
+      <span class="ley-ff">▮</span> caída libre (menos de 0,6 g) ·
+      <span class="ley-umb">- -</span> umbrales de las reglas ·
+      pasá el mouse sobre un gráfico para ver los valores
+    </p>
+  </section>
+
+  <section class="resultado" aria-labelledby="t-res">
+    <div class="verdad" id="verdad"></div>
+    <p id="resumen" class="resumen"></p>
+    <h2 id="t-res">Qué decide cada versión</h2>
+    <div id="tarjetas" class="tarjetas" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer class="pie">
+  <p id="notas"></p>
+  <p id="metodo"></p>
+</footer>
+
+<noscript><p class="aviso">La demo necesita JavaScript.</p></noscript>
+<script src="data/ejemplos.js"></script>
+<script src="data/cnn_v1.js"></script>
+<script src="nicecatch_cnn.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

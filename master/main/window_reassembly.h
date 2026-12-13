@@ -1,5 +1,7 @@
 /*
- * GuardLife master: rebuilds the signal windows the pendant sends as
+ * SPDX-License-Identifier: CC0-1.0
+ *
+ * NiceCatch master: rebuilds the signal windows the pendant sends as
  * GL_MSG_WINDOW_FRAG fragments (ESP-NOW protocol v2) and prints each one as
  * a single JSON line for the webapp / the cloud bridge:
  *
@@ -16,9 +18,14 @@
  *   {"type":"window_incomplete","id":7,"received":20,"expected":22}
  *
  * Hardware-free (plain C + stdio) so it is unit-tested on a PC.
+ *
+ * Output goes to a FILE* (USB) or, with the *_to() variants, to a sink
+ * callback that gets the line in chunks, the last one ending in '\n' (the
+ * master uses it to build the IoTDA message too).
  */
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 #include <stdio.h>
 
@@ -31,9 +38,13 @@ extern "C" {
 #define WINDOW_REASSEMBLY_TIMEOUT_MS 2000u
 #define WINDOW_SAMPLE_RATE_HZ 100u
 
+typedef void (*window_reassembly_sink_t)(void *ctx, const char *data, size_t len);
+
 void window_reassembly_init(void);
 void window_reassembly_add(const gl_window_frag_t *frag, uint32_t now_ms, FILE *out);
 void window_reassembly_tick(uint32_t now_ms, FILE *out);
+void window_reassembly_add_to(const gl_window_frag_t *frag, uint32_t now_ms, window_reassembly_sink_t sink, void *ctx);
+void window_reassembly_tick_to(uint32_t now_ms, window_reassembly_sink_t sink, void *ctx);
 
 #ifdef __cplusplus
 }

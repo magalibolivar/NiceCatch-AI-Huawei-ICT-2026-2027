@@ -5,7 +5,7 @@ Arma CSV idénticos a los del grabador de la webapp a partir de ensayos de FallA
 (3 "personas", caídas y actividades con nuestras etiquetas, muestras perdidas por radio,
 filas desordenadas, eventos del collar) y verifica:
 
-  1. el conversor (dataset/propio_to_guardlife.py): tomas, orden por seq, relleno de
+  1. el conversor (dataset/propio_to_nicecatch.py): tomas, orden por seq, relleno de
      huecos, avisos (repetidas, frecuencia baja, etiqueta desconocida), ZIP, índice ignorado;
   2. que la señal convertida sea la original (salvo el redondeo de la webapp);
   3. la evaluación (evaluate_propio.py): variantes, métricas por etiqueta y persona, y que la
@@ -35,7 +35,7 @@ sys.path.insert(0, str(ROOT / "dataset"))
 sys.path.insert(0, str(ROOT / "nube"))
 sys.path.insert(0, str(ROOT / "nube" / "entrenamiento"))
 
-import propio_to_guardlife as P  # noqa: E402
+import propio_to_nicecatch as P  # noqa: E402
 import state_machine as SM  # noqa: E402
 
 results = {}

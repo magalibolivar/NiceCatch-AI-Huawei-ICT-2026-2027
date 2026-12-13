@@ -1,12 +1,16 @@
-# GuardLife master — plan del proyecto compañero (ESP-NOW ⇄ USB serial)
+# NiceCatch master — plan del proyecto compañero (ESP-NOW ⇄ USB serial)
+
+> **Histórico (protocolo v2, solo USB).** El Master actual (protocolo v3: búsqueda de canal,
+> cifrado, subida directa a IoTDA) está documentado en `master/README.md` y
+> `pulsera/ESPNOW_PROTOCOL.md`. El código de abajo ya no es compatible con el collar.
 
 Proyecto **separado** (otro repo/instancia) que hace de puente entre el pendant de este repo
-(GuardLife, el "slave" ESP-NOW) y la webapp existente (`WEBAPP_COMPANION.md`). Corre en
+(NiceCatch, el "slave" ESP-NOW) y la webapp existente (`WEBAPP_COMPANION.md`). Corre en
 **cualquier ESP32** (no necesita MPU-6050 ni ningún sensor propio), enchufado por USB en la PC.
 Este archivo es la especificación + código base para arrancar ese proyecto: copialo entero al
 README del repo nuevo y arrancá desde ahí.
 
-Referencias que necesitás tener a mano del repo GuardLife (este repo):
+Referencias que necesitás tener a mano del repo NiceCatch (este repo):
 - `main/espnow_protocol.h` — copialo **tal cual**, byte por byte, a `main/` de este proyecto nuevo.
   Es el contrato binario, no se reinterpreta ni se reimplementa.
 - `ESPNOW_PROTOCOL.md` — el protocolo completo (formato de paquete, secuencia de descubrimiento,
@@ -20,7 +24,7 @@ Referencias que necesitás tener a mano del repo GuardLife (este repo):
 2. Escucha `GL_MSG_ANNOUNCE` del pendant, lo agrega como peer, y a partir de ahí recibe su
    telemetría (`SAMPLE`/`EVENT`/`STATUS`) por unicast.
 3. Reemite esa telemetría por su **propio** puerto serial (USB) como NDJSON, reusando **los mismos
-   nombres de campo** que ya usa GuardLife directo por cable — así la webapp no necesita cambiar su
+   nombres de campo** que ya usa NiceCatch directo por cable — así la webapp no necesita cambiar su
    parser para esto.
 4. Lee comandos que la webapp escribe en ese mismo puerto serial (`WEBAPP_COMPANION.md` sección
    10.1) y los traduce a `GL_MSG_CMD` por ESP-NOW hacia el pendant.
@@ -39,30 +43,30 @@ PC/router de casa, no es portátil). No necesita ningún sensor ni cableado prop
 ## 3. Kconfig: el canal tiene que matchear
 
 ```
-menu "GuardLife master"
+menu "NiceCatch master"
 
-    config GUARDLIFE_MASTER_ESPNOW_CHANNEL
-        int "WiFi channel used for ESP-NOW (must match the pendant's GUARDLIFE_ESPNOW_CHANNEL)"
+    config NICECATCH_MASTER_ESPNOW_CHANNEL
+        int "WiFi channel used for ESP-NOW (must match the pendant's NICECATCH_ESPNOW_CHANNEL)"
         default 1
         range 1 14
 
 endmenu
 ```
 
-El valor tiene que ser **idéntico** al `GUARDLIFE_ESPNOW_CHANNEL` configurado en GuardLife (default
+El valor tiene que ser **idéntico** al `NICECATCH_ESPNOW_CHANNEL` configurado en NiceCatch (default
 1 en ambos, así que si no tocaste nada en ninguno de los dos proyectos ya coinciden). Si no
 coinciden, ningún paquete llega — sin error visible, simplemente silencio de radio.
 
 ## 4. Estructura de archivos del proyecto nuevo
 
 ```
-guardlife-master/
+nicecatch-master/
 ├── CMakeLists.txt
 ├── main/
 │   ├── CMakeLists.txt
 │   ├── Kconfig.projbuild
 │   ├── main.c
-│   └── espnow_protocol.h   ← copiado tal cual de GuardLife/main/
+│   └── espnow_protocol.h   ← copiado tal cual de NiceCatch/main/
 └── README.md
 ```
 
@@ -141,7 +145,7 @@ static void print_link(bool paired)
     printf("{\"type\":\"link\",\"paired\":%s}\n", paired ? "true" : "false");
 }
 
-/* NOTE: unlike GuardLife's own telemetry.c (which prints a different field
+/* NOTE: unlike NiceCatch's own telemetry.c (which prints a different field
  * set per event type to keep the cable JSON terse), this always prints every
  * field the ESP-NOW struct carries -- it's fixed-size on the wire either
  * way, so there's no reason to trim it here. The webapp only reads the
@@ -155,7 +159,7 @@ static void handle_packet(const uint8_t *src_mac, const gl_espnow_packet_t *pkt)
         if (!esp_now_is_peer_exist(src_mac)) {
             esp_now_peer_info_t peer = { 0 };
             memcpy(peer.peer_addr, src_mac, ESP_NOW_ETH_ALEN);
-            peer.channel = CONFIG_GUARDLIFE_MASTER_ESPNOW_CHANNEL;
+            peer.channel = CONFIG_NICECATCH_MASTER_ESPNOW_CHANNEL;
             peer.ifidx = WIFI_IF_STA;
             peer.encrypt = false;
             ESP_ERROR_CHECK(esp_now_add_peer(&peer));
@@ -291,7 +295,7 @@ static void wifi_bring_up(void)
     ESP_ERROR_CHECK(esp_wifi_start());
     /* Station mode, never esp_wifi_connect()'d -- no AP association, same
      * as the pendant side (see ESPNOW_PROTOCOL.md section 1). */
-    ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_GUARDLIFE_MASTER_ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE));
+    ESP_ERROR_CHECK(esp_wifi_set_channel(CONFIG_NICECATCH_MASTER_ESPNOW_CHANNEL, WIFI_SECOND_CHAN_NONE));
 }
 
 void app_main(void)
@@ -310,11 +314,11 @@ void app_main(void)
 
 ## 6. Cómo arrancar
 
-1. `idf.py create-project guardlife-master` (o partir del template `hello_world` de ESP-IDF, como
-   se hizo originalmente con GuardLife).
+1. `idf.py create-project nicecatch-master` (o partir del template `hello_world` de ESP-IDF, como
+   se hizo originalmente con NiceCatch).
 2. Copiar `main/espnow_protocol.h` de este repo, tal cual, al `main/` del proyecto nuevo.
 3. Pegar los archivos de la sección 5.
-4. `idf.py menuconfig` → confirmar que el canal (sección 3) coincide con el de GuardLife.
+4. `idf.py menuconfig` → confirmar que el canal (sección 3) coincide con el de NiceCatch.
 5. `idf.py -p PORT flash monitor`. Sin el pendant prendido todavía, deberías ver
    `{"type":"link","paired":false}` una vez al boot y nada más (no hay `ANNOUNCE` propio de este
    lado, es el pendant el que anuncia).

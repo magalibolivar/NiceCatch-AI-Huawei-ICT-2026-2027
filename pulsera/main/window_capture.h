@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: CC0-1.0
  *
- * Signal window capture for GuardLife AI (ESP-NOW protocol v2).
+ * Signal window capture for NiceCatch (ESP-NOW protocol v2).
  *
  * Keeps the last few seconds of samples in a ring buffer. When the fall
  * detector resolves an impact (confirmed or rejected), it sends the window
@@ -31,8 +31,13 @@ extern "C" {
 #endif
 
 /* Must cover the whole window plus the samples that arrive while it's being
- * sent (~22 at one fragment per 10 ms loop). 512 x 12 bytes = 6 KB. */
-#define WINDOW_CAPTURE_RING_SAMPLES 512u
+ * sent (~22 at one fragment per 10 ms loop), and leave room for a second-trigger
+ * window to wait until a state-machine window is resolved and sent (up to ~3 s).
+ * 1024 x 12 bytes = 12 KB. */
+#define WINDOW_CAPTURE_RING_SAMPLES 1024u
+
+/* Second-trigger windows that can wait for the radio at the same time. */
+#define WINDOW_CAPTURE_TRIGGER_QUEUE 4u
 
 /* Raw-count scale of the MPU-6050 configuration in mpu6050.c (+/-8 g, +/-500 dps). */
 #define WINDOW_CAPTURE_ACCEL_LSB_PER_G      4096u
@@ -50,6 +55,37 @@ void window_capture_push(const mpu6050_data_t *sample);
 
 /** @brief Feed every fall_detector event (marks impacts, starts sending on resolution). */
 void window_capture_on_event(const fall_event_t *event);
+
+/**
+ * @brief Second trigger (ai_trigger.h): send the window around a sample the state machine did not treat
+ *        as an impact, marked GL_WINDOW_OUTCOME_AI_TRIGGER (only for the AI).
+ *
+ * State-machine windows go first: if one is pending or being sent, the trigger window waits in a queue
+ * (WINDOW_CAPTURE_TRIGGER_QUEUE) and starts from window_capture_service() once the radio is free, if its
+ * samples are still in the ring. window_capture_trigger_started() tells when it actually started, so the
+ * on-pendant AI can copy it.
+ *
+ * @param samples_ago  how many samples before the last pushed one the impact was (>= 249: its 2.5 s after are in).
+ * @return true if the window started or is waiting; false if it was dropped (samples gone or queue full),
+ *         counted in window_capture_trigger_dropped().
+ */
+bool window_capture_on_ai_trigger(uint32_t samples_ago, uint32_t impact_ts_ms);
+
+/** @brief True once each time a second-trigger window starts; gives its impact timestamp. */
+bool window_capture_trigger_started(uint32_t *impact_ts_ms);
+
+/** @brief True if the last window (the one window_capture_copy_last() would copy) is this trigger window. */
+bool window_capture_last_is_trigger(uint32_t impact_ts_ms);
+
+/** @brief Second-trigger windows dropped since init (samples gone or queue full). */
+uint32_t window_capture_trigger_dropped(void);
+
+/**
+ * @brief Forget the state-machine impact waiting for its resolution. Call when the fall detector is latched
+ *        or reset from outside (raise_ai_fall, GL_CMD_RESET_ALERT): that impact will never be resolved, and
+ *        while it looks pending no second-trigger window could start.
+ */
+void window_capture_abort_pending(void);
 
 /** @brief Send at most one pending fragment. Call once per main-loop iteration. */
 void window_capture_service(void);

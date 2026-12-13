@@ -1,0 +1,44 @@
+{
+  "_comentario": "Parámetros generales del despliegue de NiceCatch en Huawei Cloud. Los ${VARIABLES} los completa desplegar.py con variables de entorno (ver GUIA_DESPLIEGUE.md). Acá no va ningún secreto.",
+  "region": "${NICECATCH_REGION:sa-brazil-1}",
+  "region_alternativa": "ap-southeast-1",
+  "region_maas": "ap-southeast-1",
+  "region_modelarts": "${NICECATCH_MODELARTS_REGION:${NICECATCH_REGION:sa-brazil-1}}",
+  "obs": {
+    "bucket": "${NICECATCH_OBS_BUCKET}",
+    "bucket_modelarts": "${NICECATCH_MODELARTS_BUCKET:${NICECATCH_OBS_BUCKET}}",
+    "server": "https://obs.${REGION}.myhuaweicloud.com",
+    "claves": {
+      "paquete_functiongraph": "despliegue/functiongraph.zip",
+      "dependencia_obs": "despliegue/dependencias/esdk-obs-python310.zip",
+      "modelo_modelarts": "modelarts/model/",
+      "codigo_entrenamiento": "entrenamiento/codigo/",
+      "datos_entrenamiento": "entrenamiento/datos/",
+      "salida_entrenamiento": "entrenamiento/salida/",
+      "incidentes": "nicecatch/incidents.json",
+      "historial": "nicecatch/history",
+      "archivo_iotda": "iotda/archivo"
+    }
+  },
+  "paquetes_locales": {
+    "_comentario": "Rutas relativas a nube/. Las arma python nube/make_packages.py; la dependencia, nube/despliegue/build_dependencias.py.",
+    "functiongraph_zip": "dist/functiongraph.zip",
+    "modelo_modelarts": "dist/modelarts/model",
+    "codigo_entrenamiento": "dist/modelarts_entrenamiento",
+    "dependencia_obs_zip": "dist/dependencias/esdk-obs-python310.zip",
+    "dataset": "../dataset/convertido/fallalld_neck_full_100hz.npz"
+  },
+  "lts": {
+    "grupo": "nicecatch",
+    "flujo": "functiongraph-decisiones",
+    "dias_retencion": 7
+  },
+  "nombres": {
+    "funcion": "nicecatch",
+    "producto_iotda": "NiceCatch Master",
+    "regla_iotda": "nicecatch-mensajes-a-functiongraph",
+    "trabajo_entrenamiento": "nicecatch-cnn-mindspore",
+    "modelo_modelarts": "nicecatch-caidas",
+    "servicio_modelarts": "nicecatch-caidas-tiempo-real"
+  }
+}

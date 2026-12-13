@@ -1,5 +1,5 @@
 """
-Pruebas de la política de decisión (guardlife_ai/policy.py): quién tiene la última palabra.
+Pruebas de la política de decisión (nicecatch/policy.py): quién tiene la última palabra.
 
 Lo que confirma el collar no se silencia; la IA suma las caídas que el collar dejó pasar.
 
@@ -9,8 +9,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from guardlife_ai.escalation import kind_for_decision  # noqa: E402
-from guardlife_ai.policy import (ALERT, ALERT_AI, ALERT_COLLAR, ALERT_UNVERIFIED, NO_ALERT, alert_text,  # noqa: E402
+from nicecatch.escalation import kind_for_decision  # noqa: E402
+from nicecatch.policy import (ALERT, ALERT_AI, ALERT_COLLAR, ALERT_UNVERIFIED, NO_ALERT, alert_text,  # noqa: E402
                                  alert_trial, decide)
 
 results = {}
@@ -39,6 +39,11 @@ check("cada alerta tiene su texto y su tipo de incidente",
       len({alert_text(decide(p, o, 0.5), "c", 1).splitlines()[0] for _, p, o, a, n in cases if n}) == 4
       and {kind_for_decision(a) for a in (ALERT, ALERT_COLLAR, ALERT_AI, ALERT_UNVERIFIED)}
       == {"fall", "fall_collar", "fall_ai", "fall_unverified"})
+TRIG = "ai_trigger"
+check("segundo disparador: p 0,8 (>= umbral 0,5) no alcanza -> sin alerta", decide(0.8, TRIG, 0.5).action == NO_ALERT)
+check("segundo disparador: p 0,9 -> la IA avisa", decide(0.9, TRIG, 0.5).action == ALERT_AI)
+check("segundo disparador: sin IA nunca alarma", decide(None, TRIG, 0.5).action == NO_ALERT)
+check("segundo disparador: un umbral global más alto que 0,9 se respeta", decide(0.92, TRIG, 0.95).action == NO_ALERT)
 check("por toma: collar o IA", alert_trial(True, [0.1], 0.5) and alert_trial(False, [0.2, 0.7], 0.5)
       and not alert_trial(False, [0.2, None, float("nan")], 0.5))
 

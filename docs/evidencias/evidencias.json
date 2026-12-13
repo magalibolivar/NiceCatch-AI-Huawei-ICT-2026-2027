@@ -1,0 +1,332 @@
+{
+ "generado": "2026-12-12 22:06:47 -0300",
+ "pruebas": [
+  {
+   "suite": "nube/escalation",
+   "tipo": "unitaria + integración",
+   "que_prueba": "alertas, escalamiento, niveles, «estoy bien», etiquetas, FunctionGraph local",
+   "rc": 0,
+   "passed": 92,
+   "total": 92,
+   "ok": true,
+   "s": 0.2,
+   "ultima_linea": "Dispositivo: collar-1"
+  },
+  {
+   "suite": "nube/politica",
+   "tipo": "unitaria",
+   "que_prueba": "quién decide (collar nunca silenciado)",
+   "rc": 0,
+   "passed": 13,
+   "total": 13,
+   "ok": true,
+   "s": 0.1,
+   "ultima_linea": "RESULTADO: OK (13/13)"
+  },
+  {
+   "suite": "nube/red",
+   "tipo": "unitaria",
+   "que_prueba": "red en numpy, invariancia a la rotación",
+   "rc": 0,
+   "passed": 10,
+   "total": 10,
+   "ok": true,
+   "s": 0.1,
+   "ultima_linea": "RESULTADO: OK (10/10)"
+  },
+  {
+   "suite": "nube/agente",
+   "tipo": "integración",
+   "que_prueba": "agente y servidor MCP",
+   "rc": 0,
+   "passed": 44,
+   "total": 44,
+   "ok": true,
+   "s": 2.1,
+   "ultima_linea": "Dispositivo: nicecatch-master-001"
+  },
+  {
+   "suite": "nube/recordatorios",
+   "tipo": "integración",
+   "que_prueba": "recordatorios y clima",
+   "rc": 0,
+   "passed": 51,
+   "total": 51,
+   "ok": true,
+   "s": 0.1,
+   "ultima_linea": "RESULTADO: OK (51/51)"
+  },
+  {
+   "suite": "nube/despliegue",
+   "tipo": "integración",
+   "que_prueba": "configuración y scripts de despliegue",
+   "rc": 0,
+   "passed": 74,
+   "total": 74,
+   "ok": true,
+   "s": 1.3,
+   "ultima_linea": "RESULTADO: OK (74/74)"
+  },
+  {
+   "suite": "nube/exportar",
+   "tipo": "integración",
+   "que_prueba": "exportación de ventanas etiquetadas",
+   "rc": 0,
+   "passed": 16,
+   "total": 16,
+   "ok": true,
+   "s": 0.1,
+   "ultima_linea": "RESULTADO: OK (16/16)"
+  },
+  {
+   "suite": "nube/ciclo",
+   "tipo": "integración",
+   "que_prueba": "compuerta, sombra, aprobación firmada, promoción y rollback",
+   "rc": 0,
+   "passed": 15,
+   "total": 15,
+   "ok": true,
+   "s": 0.2,
+   "ultima_linea": "RESULTADO: OK (15/15)"
+  },
+  {
+   "suite": "nube/resiliencia",
+   "tipo": "integración",
+   "que_prueba": "el aviso sale aunque falle OBS; temporizador; webhook",
+   "rc": 0,
+   "passed": 6,
+   "total": 6,
+   "ok": true,
+   "s": 0.1,
+   "ultima_linea": "RESULTADO: OK (6/6)"
+  },
+  {
+   "suite": "nube/metricas",
+   "tipo": "unitaria + integración",
+   "que_prueba": "métricas diarias (pasos, noche, levantadas), su base de 14 días, desvíos, resumen y aviso de inactividad",
+   "rc": 0,
+   "passed": 34,
+   "total": 34,
+   "ok": true,
+   "s": 2.9,
+   "ultima_linea": "RESULTADO: OK (34/34)"
+  },
+  {
+   "suite": "nube/panel",
+   "tipo": "unitaria + integración",
+   "que_prueba": "Panel web: permisos por persona, link de un solo uso, sesiones, datos reales sin ceros falsos, alertas y registro de accesos",
+   "rc": 0,
+   "passed": 47,
+   "total": 47,
+   "ok": true,
+   "s": 1.0,
+   "ultima_linea": "RESULTADO: OK (47/47)"
+  },
+  {
+   "suite": "collar/red_en_C",
+   "tipo": "compilación + unitaria (PC)",
+   "que_prueba": "la red en C del collar = numpy",
+   "rc": 0,
+   "passed": null,
+   "total": null,
+   "ok": true,
+   "s": 0.3,
+   "ultima_linea": "OK"
+  },
+  {
+   "suite": "collar/modelo_firmado",
+   "tipo": "compilación + unitaria (PC)",
+   "que_prueba": "paquete firmado: acepta válido, rechaza alterado/otra clave/rollback/NaN",
+   "rc": 0,
+   "passed": 15,
+   "total": 15,
+   "ok": true,
+   "s": 0.4,
+   "ultima_linea": "RESULTADO: OK (15/15)"
+  },
+  {
+   "suite": "collar/segundo_disparador",
+   "tipo": "compilación + equivalencia (PC)",
+   "que_prueba": "disparador en C = referencia Python en los 2292 ensayos de FallAllD + casos sintéticos",
+   "rc": 0,
+   "passed": 6,
+   "total": 6,
+   "ok": true,
+   "s": 12.3,
+   "ultima_linea": "RESULTADO: OK (6/6)"
+  },
+  {
+   "suite": "collar/almacen_modelo",
+   "tipo": "compilación + integración (PC)",
+   "que_prueba": "model_store.c real: USB + OTA con cortes de luz, anti-rollback desde NVS, particiones de tamaño impar",
+   "rc": 0,
+   "passed": 11,
+   "total": 11,
+   "ok": true,
+   "s": 0.7,
+   "ultima_linea": "RESULTADO: OK (11/11)"
+  },
+  {
+   "suite": "ota/cadena_completa",
+   "tipo": "compilación + integración (PC)",
+   "que_prueba": "aviso IoTDA -> ESP-NOW con pérdidas/cortes/reinicios -> verificación -> 2 ranuras -> cortes de luz",
+   "rc": 0,
+   "passed": 30,
+   "total": 30,
+   "ok": true,
+   "s": 0.7,
+   "ultima_linea": "RESULTADO: OK (30/30)"
+  },
+  {
+   "suite": "collar/resumen_actividad",
+   "tipo": "compilación + validación (PC)",
+   "que_prueba": "resumen por minuto en C: sintéticos + 2292 ventanas de FallAllD cuello (pasos, postura, levantadas)",
+   "rc": 0,
+   "passed": 16,
+   "total": 16,
+   "ok": true,
+   "s": 0.5,
+   "ultima_linea": "RESULTADO: OK (16/16)"
+  },
+  {
+   "suite": "modelo/analisis_tomas",
+   "tipo": "integración",
+   "que_prueba": "F6/F7 sobre tomas armadas con FallAllD: rescate del caso e, reposo sin ventanas, cuentas que cierran",
+   "rc": 0,
+   "passed": null,
+   "total": null,
+   "ok": true,
+   "s": 0.1,
+   "ultima_linea": "[SALTEADO] falta /home/claude/guardlife-ai-huawei-ict-2026-2027/dataset/convertido/fallalld_neck_full_100hz.npz"
+  },
+  {
+   "suite": "modelo/calibrar_metricas",
+   "tipo": "integración",
+   "que_prueba": "F8: pasos contados, levantadas, acostada quieta vs. collar en la mesa, sugerencia de umbrales",
+   "rc": 0,
+   "passed": 8,
+   "total": 8,
+   "ok": true,
+   "s": 0.4,
+   "ultima_linea": "RESULTADO: OK (8/8)"
+  },
+  {
+   "suite": "demo/pantalla",
+   "tipo": "integración + navegador",
+   "que_prueba": "5 casos reales (incluido el rescate del segundo disparador), red v1 en el navegador = nube, presentación, cronómetro y ventana en vivo del Master",
+   "rc": 0,
+   "passed": 11,
+   "total": 11,
+   "ok": true,
+   "s": 14.4,
+   "ultima_linea": "RESULTADO: OK (11/11)"
+  },
+  {
+   "suite": "collar/checkin",
+   "tipo": "compilación + unitaria (PC)",
+   "que_prueba": "consulta al portador y guarda del botón",
+   "rc": 0,
+   "passed": 30,
+   "total": 30,
+   "ok": true,
+   "s": 0.0,
+   "ultima_linea": "RESULTADO: OK (30/30)"
+  },
+  {
+   "suite": "collar/sos",
+   "tipo": "compilación + unitaria (PC)",
+   "que_prueba": "botón y SOS",
+   "rc": 0,
+   "passed": null,
+   "total": null,
+   "ok": true,
+   "s": 0.0,
+   "ultima_linea": "test_sos: OK (button short/long/bounce, SOS repeats/dedupe/latch/clear/wrap)"
+  },
+  {
+   "suite": "collar/ventanas_disparador",
+   "tipo": "compilación + unitaria (PC)",
+   "que_prueba": "cola del segundo disparador detrás de la máquina, destrabe tras latch/reset, anillo y cola llenos",
+   "rc": 0,
+   "passed": null,
+   "total": null,
+   "ok": true,
+   "s": 0.0,
+   "ultima_linea": "OK: ventanas del segundo disparador en la captura (0 fallas)"
+  }
+ ],
+ "artefactos": {
+  "nube/dist/functiongraph.zip": "6230db2a9e6de96651a191f0ff27b2a1b11f75bf7e0c3e79b8bdf60e23ca888a",
+  "nube/nicecatch/cnn.json": "3e6dad139bda4454e47606981119225affec9c61e754b0d26c171a7be88d4984",
+  "pulsera/main/edge_ai_weights.h": "16adcaf432ba4101d69aeb426b369e913c4f378e748c8133ae6887990e4511fd",
+  "pulsera/main/model_pubkey.h": "b5df9ce996d099ad9824f8331800e4bd95c068ea8dad99b1d462f1cd3145097d"
+ },
+ "modelarts": {
+  "modelarts_v2_rechazada.txt": "Trabajo de ModelArts nicecatch-v2-anidada (a76f50b9-52c4-4987-90a7-864892e1a58a)\nLA-Sao Paulo1, 08/12/2026 16:18:42, duración 00:34:57, modelarts.vm.cpu.2u (USD 0,175/h -> ~USD 0,10)\nImagen PyTorch 1.12.1 py3.9 + mindspore==2.0.0 (mirror interno). Salida: obs://nicecatch-uai-2026/modelarts/registro/v2/\nCausa (encontrada después): MindSpore 2.0 inicializa Conv1d/Dense con normal(0, 0,01); la red no aprende\n(pérdida constante 0,8749). Corregido en build_net (HeUniform explícito) -> trabajo nicecatch-v3.\n\n--- extracto del log (sin la instalación de paquetes) ---\n1732 ventanas (639 de caída): FallAllD cuello, 2292 ensayos, 14 personas\n  FallAllD cuello, 2292 ensayos, 14 personas:\n    collar    recall 59.2%  precisión 98.0%  F1 0.738  (TP 434 FN 299 FP 9)\n    cnn       recall 43.0%  precisión 62.1%  F1 0.508  (TP 315 FN 418 FP 192)\n    collar_o_cnn recall 77.2%  precisión 74.6%  F1 0.759  (TP 566 FN 167 FP 193)\n    arboles   recall 83.5%  precisión 94.7%  F1 0.888  (TP 612 FN 121 FP 34)\n    collar_o_arboles recall 83.5%  precisión 94.4%  F1 0.886  (TP 612 FN 121 FP 36)\nEntrenando con todo y exportando…\n  época 10: pérdida 0.8749\n  época 20: pérdida 0.8749\n  época 30: pérdida 0.8749\nExportado (cnn.json 65 KB, cnn.mindir). Diferencia máxima MindSpore vs numpy: 1.71e-08\nCompuerta: NO aprobada\n  [NO] sensibilidad: 0.7722 vs línea base 0.8226 (tolerancia 0.005)\n  [NO] falsas_alarmas: 193 vs línea base 26 (tolerancia +3)\n  [NO] por_persona: fallalld:1: 0.89 -> 0.66; fallalld:11: 0.85 -> 0.51; fallalld:13: 0.85 -> 0.73; fallalld:2: 0.80 -> 0.62; fallalld:7: 0.77 -> 0.64\n  [OK] numpy_igual_mindspore: diferencia máxima 1.71e-08; decisiones distintas: 0\nDuración total: 1861 s\n",
+  "modelarts_v3_aprobada.txt": "Trabajo de ModelArts nicecatch-v3 (2ae57f9c-a3fe-4b0b-843a-69e69cd47362), LA-Sao Paulo1, 08/12/2026\nmodelarts.vm.cpu.2u (USD 0,175/h), MindSpore 2.0.0 sobre imagen PyTorch 1.12.1; script 1881 s (~USD 0,10)\nSalida: obs://nicecatch-uai-2026/modelarts/registro/v3/ (cnn.json, cnn.mindir, manifest.json, report_cnn.json, loso_probs.npz)\nCorrección respecto de v2: inicialización HeUniform explícita en build_net.\n\nmanifest.json (extracto)\n  version v3 · created_at 2026-12-08T20:34:21Z · framework MindSpore 2.0.0\n  cnn.json   sha256 fd212b1044a129ff9a8a8b56c936ec85af4a909acef706ebd7b30bd5ec4ad35c\n  cnn.mindir sha256 10176a228ee459d22e6e54a0ea4cd1f493ff88d9e5b9fa9f069c8221fa0bc7dc\n  code_sha256 a99ab703b04ea721136e1151d3b64919e7589777baa5628a961123d788e50b0e\n  datos: fallalld_neck_full_100hz.part1..6.npz (sha256 en el manifiesto)\n  status: candidata (no activa: promover a mano si la compuerta pasó)\n\nValidación dejando una persona afuera (FallAllD cuello, 2292 ensayos, 14 personas), collar O red:\n  umbrales fijos 0,5 / 0,95: TP 608 FP 28 FN 125 — recall 82,95 %, precisión 95,6 %, F1 0,888\n     solo IA urgente (>= 0,95): 139 caídas / 5 falsas · solo IA a verificar: 35 caídas / 14 falsas\n  umbrales anidados (elegidos sin la persona evaluada; mediana 0,30 / 0,94): TP 610 FP 30 — F1 0,889\n  línea base v1: TP 603 FP 26 — recall 82,26 %, F1 0,886\nCompuerta: APROBADA\n  [OK] sensibilidad 0,8295 vs 0,8226 (tolerancia 0,005)\n  [OK] falsas alarmas 28 vs 26 (tolerancia +3)\n  [OK] ninguna persona con >= 5 caídas pierde más de 10 puntos\n  [OK] numpy vs MindSpore: 1,7e-7, 0 decisiones distintas\nDecisión: se mantienen los umbrales fijos (los anidados no mejoran: +2 caídas, +2 falsas alarmas).\n",
+  "modelarts_v4_compuerta_rechazada.txt": "ModelArts, trabajo nicecatch-v4 (d404e1ef-e6dc-476d-b024-9558c2a9bfe8), 09/12/2026, 31,5 min, modelarts.vm.cpu.2u.\nMismo código y datos que la corrida local de prueba (/tmp/v4local), que había APROBADO (FP 27, recall 0,8281).\n\nExportado a /home/ma-user/modelarts/outputs/train_url_0 (cnn.json 59 KB, cnn.mindir). Diferencia máxima MindSpore vs numpy: 8.55e-08\nCompuerta: NO aprobada\n  [OK] sensibilidad: 0.8390 vs línea base 0.8226 (tolerancia 0.005)\n  [NO] falsas_alarmas: 33 vs línea base 26 (tolerancia +3)\n  [OK] por_persona: ninguna persona pierde más de 10%\n  [OK] caidas_nuevas_perdidas: 0 caídas que la línea base detectaba (máx. 2; por persona máx. 1): ninguna\n  [OK] sin_colapso: desvío de las probabilidades 0.4679 (mín. 0.05)\n  [OK] numpy_igual_mindspore: diferencia máxima 8.549542362956686e-08; decisiones distintas: 0\n\nLectura: v4 NO se aprueba ni se activa. La misma receta dio FP 27 (local) y 33 (ModelArts): MindSpore en CPU no es\ndeterminista y el ruido de reentrenamiento (~6 falsas alarmas) es mayor que la tolerancia de la compuerta (+3).\nReentrenar hasta que pase sería elegir la corrida con suerte; no se hace.\n"
+ },
+ "registro": {
+  "registro_v2_manifest_extracto.json": {
+   "fuente": "obs://nicecatch-uai-2026/modelarts/registro/v2/manifest.json (leído 08/12/2026)",
+   "version": "v2",
+   "created": "2026-12-08T19:54:05+00:00",
+   "framework": "MindSpore 2.0.0",
+   "files": {
+    "cnn.json": "2759c495e5c5fecd6807f6f6d24ebd91ae9dc846f24864c69f8a2e03ca8e2956",
+    "cnn.mindir": "52efc39c7120b35d84eee34e5313583acb580c5e03f356a6a10531ed93001a96"
+   },
+   "code_sha256": "d1151ee864afaa4f14b7e539761f226bbce3f647a91b44e0571a63389f93bba9",
+   "gate": {
+    "pass": false,
+    "checks": [
+     {
+      "regla": "sensibilidad",
+      "ok": false,
+      "detalle": "0.7722 vs línea base 0.8226 (tolerancia 0.005)"
+     },
+     {
+      "regla": "falsas_alarmas",
+      "ok": false,
+      "detalle": "193 vs línea base 26 (tolerancia +3)"
+     },
+     {
+      "regla": "por_persona",
+      "ok": false,
+      "detalle": "fallalld:1: 0.89 -> 0.66; fallalld:11: 0.85 -> 0.51; fallalld:13: 0.85 -> 0.73; fallalld:2: 0.80 -> 0.62; fallalld:7: 0.77 -> 0.64"
+     },
+     {
+      "regla": "numpy_igual_mindspore",
+      "ok": true,
+      "detalle": "diferencia máxima 1.71e-08; decisiones distintas: 0"
+     }
+    ]
+   },
+   "status": "candidata (no activa: promover a mano si la compuerta pasó)"
+  }
+ },
+ "capturas": [
+  "01_modelarts_trabajos_v2_v3.jpg",
+  "02_modelarts_v2_detalle.jpg",
+  "03_modelarts_v2_compuerta_rechazada.png",
+  "04_modelarts_v3_detalle.jpg",
+  "05_modelarts_v3_compuerta_aprobada.png",
+  "06_modelarts_trabajos_v2_v3_v4.jpg",
+  "07_modelarts_v4_detalle.jpg",
+  "08_modelarts_v4_compuerta_rechazada.jpg",
+  "09_functiongraph_v11_prueba_sombra_v3.jpg",
+  "10_functiongraph_variables_v1_sombra_v3.jpg",
+  "11_demo_presentacion_segundo_disparador.png",
+  "12_functiongraph_v12_prueba_ventana_maquina.jpg",
+  "13_functiongraph_v12_codigo_desplegado.jpg",
+  "14_telegram_grupo_familia_aviso.jpg",
+  "LEEME.md"
+ ],
+ "sin_evidencia_todavia": [
+  "firmware completo compilado con ESP-IDF",
+  "red y paquete firmado en el collar real",
+  "tiempo de aviso de punta a punta con el collar",
+  "tomas propias",
+  "pruebas con adultos mayores"
+ ]
+}

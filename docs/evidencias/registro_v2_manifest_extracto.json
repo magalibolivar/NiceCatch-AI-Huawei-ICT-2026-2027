@@ -1,0 +1,11 @@
+{"fuente": "obs://nicecatch-uai-2026/modelarts/registro/v2/manifest.json (leído 08/12/2026)",
+ "version": "v2", "created": "2026-12-08T19:54:05+00:00", "framework": "MindSpore 2.0.0",
+ "files": {"cnn.json": "2759c495e5c5fecd6807f6f6d24ebd91ae9dc846f24864c69f8a2e03ca8e2956",
+           "cnn.mindir": "52efc39c7120b35d84eee34e5313583acb580c5e03f356a6a10531ed93001a96"},
+ "code_sha256": "d1151ee864afaa4f14b7e539761f226bbce3f647a91b44e0571a63389f93bba9",
+ "gate": {"pass": false,
+          "checks": [{"regla": "sensibilidad", "ok": false, "detalle": "0.7722 vs línea base 0.8226 (tolerancia 0.005)"},
+                     {"regla": "falsas_alarmas", "ok": false, "detalle": "193 vs línea base 26 (tolerancia +3)"},
+                     {"regla": "por_persona", "ok": false, "detalle": "fallalld:1: 0.89 -> 0.66; fallalld:11: 0.85 -> 0.51; fallalld:13: 0.85 -> 0.73; fallalld:2: 0.80 -> 0.62; fallalld:7: 0.77 -> 0.64"},
+                     {"regla": "numpy_igual_mindspore", "ok": true, "detalle": "diferencia máxima 1.71e-08; decisiones distintas: 0"}]},
+ "status": "candidata (no activa: promover a mano si la compuerta pasó)"}

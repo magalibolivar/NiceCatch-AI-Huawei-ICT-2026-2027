@@ -1,11 +1,11 @@
 """
-Pruebas de la red convolucional (guardlife_ai/cnn.py), sin MindSpore y sin dataset.
+Pruebas de la red convolucional (nicecatch/cnn.py), sin MindSpore y sin dataset.
 
   1. cnn.json carga y la inferencia en numpy da una probabilidad válida.
   2. La entrada no depende de cómo esté montado el sensor: rotar la ventana no cambia el resultado.
   3. Una caída sintética (caída libre, golpe, queda acostada) da más que un golpe sin caída.
   4. La ventana se alinea al impacto aunque llegue con otro `pre` o más corta.
-  5. El promedio (árboles + red) es el promedio, y GUARDLIFE_MODEL elige el modelo de la nube.
+  5. El promedio (árboles + red) es el promedio, y NICECATCH_MODEL elige el modelo de la nube.
   6. analyze_window_message con cada modelo sobre una línea "window" como la del Master.
 
 La equivalencia exacta numpy vs MindSpore la verifica el entrenamiento
@@ -24,10 +24,10 @@ import numpy as np
 NUBE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(NUBE))
 
-import guardlife_ai  # noqa: E402
-from guardlife_ai import analyze_window_message, load_model  # noqa: E402
-from guardlife_ai.cnn import DEFAULT_CNN, CnnModel, EnsembleModel, align_window, channels  # noqa: E402
-from guardlife_ai.predictor import FallModel  # noqa: E402
+import nicecatch  # noqa: E402
+from nicecatch import analyze_window_message, load_model  # noqa: E402
+from nicecatch.cnn import DEFAULT_CNN, CnnModel, EnsembleModel, align_window, channels  # noqa: E402
+from nicecatch.predictor import FallModel  # noqa: E402
 
 results = {}
 
@@ -71,7 +71,7 @@ def window_line(sig: np.ndarray, pre=150, outcome="fall_confirmed") -> dict:
 
 def main():
     if not DEFAULT_CNN.exists():
-        print("[--] no hay guardlife_ai/cnn.json (entrenar con train_cnn_mindspore.py); se saltea")
+        print("[--] no hay nicecatch/cnn.json (entrenar con train_cnn_mindspore.py); se saltea")
         sys.exit(0)
     m = CnnModel()
     fall, adl = synthetic(True), synthetic(False)
@@ -103,7 +103,7 @@ def main():
     kinds = {}
     for kind in ("arboles", "red", "promedio"):
         kinds[kind] = type(load_model(kind)).__name__
-    check("GUARDLIFE_MODEL elige el modelo", kinds == {"arboles": "FallModel", "red": "CnnModel",
+    check("NICECATCH_MODEL elige el modelo", kinds == {"arboles": "FallModel", "red": "CnnModel",
                                                       "promedio": "EnsembleModel"}, str(kinds))
     try:
         load_model("otro")
@@ -114,11 +114,11 @@ def main():
     line = window_line(fall)
     out = {}
     for kind in ("arboles", "red", "promedio"):
-        os.environ["GUARDLIFE_MODEL"] = kind
-        guardlife_ai._MODEL = None
+        os.environ["NICECATCH_MODEL"] = kind
+        nicecatch._MODEL = None
         out[kind] = analyze_window_message(json.dumps(line))
-    os.environ.pop("GUARDLIFE_MODEL", None)
-    guardlife_ai._MODEL = None
+    os.environ.pop("NICECATCH_MODEL", None)
+    nicecatch._MODEL = None
     check("analyze_window_message con los tres modelos",
           all(r["error"] is None and r["decision"]["probability"] is not None for r in out.values()),
           ", ".join(f"{k} {r['decision']['probability']:.2f}" for k, r in out.items()))

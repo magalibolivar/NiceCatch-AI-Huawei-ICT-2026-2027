@@ -27,14 +27,14 @@ NUBE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(NUBE))
 sys.path.insert(0, str(NUBE / "puente"))
 sys.path.insert(0, str(NUBE / "functiongraph"))
-os.environ["GUARDLIFE_TZ"] = "America/Argentina/Buenos_Aires"
-for k in ("GUARDLIFE_CONTACTS", "TELEGRAM_CHAT_ID", "MAAS_API_KEY", "TELEGRAM_BOT_TOKEN"):
+os.environ["NICECATCH_TZ"] = "America/Argentina/Buenos_Aires"
+for k in ("NICECATCH_CONTACTS", "TELEGRAM_CHAT_ID", "MAAS_API_KEY", "TELEGRAM_BOT_TOKEN"):
     os.environ.pop(k, None)
 
-from guardlife_ai.agent import Agent, ChatLLM, LLMError  # noqa: E402
-from guardlife_ai.escalation import Escalator, JsonFileStore, window_key  # noqa: E402
-from guardlife_ai.history import JsonlHistory, MemoryHistory, decision_record, make_record  # noqa: E402
-from guardlife_ai.tools import TOOL_NAMES, CommandQueue, GuardLifeTools  # noqa: E402
+from nicecatch.agent import Agent, ChatLLM, LLMError  # noqa: E402
+from nicecatch.escalation import Escalator, JsonFileStore, window_key  # noqa: E402
+from nicecatch.history import JsonlHistory, MemoryHistory, decision_record, make_record  # noqa: E402
+from nicecatch.tools import TOOL_NAMES, CommandQueue, NiceCatchTools  # noqa: E402
 
 results = {}
 
@@ -45,7 +45,7 @@ def check(name, ok, detail=""):
 
 
 CONTACTS = [{"name": "Hija", "chat_id": "111"}, {"name": "Vecino", "chat_id": "222"}]
-DEV = "guardlife-master-001"
+DEV = "nicecatch-master-001"
 T0 = 1_795_000_000.0  # un jueves de noviembre de 2026
 DAY = 86400
 
@@ -81,7 +81,7 @@ def build_week(history=None):
     out = Outbox()
     esc = Escalator(CONTACTS, out, escalate_after_s=120, clock=clock)
     sent_cmds = []
-    tools = GuardLifeTools(history, esc, lambda c: sent_cmds.append(c) or True, clock)
+    tools = NiceCatchTools(history, esc, lambda c: sent_cmds.append(c) or True, clock)
 
     def at(day, hh, mm=0):
         return T0 - 7 * DAY + day * DAY + hh * 3600 + mm * 60
@@ -173,7 +173,7 @@ def test_tools():
     tools.activar_nodo()
     check("pausar/activar mandan set_active", w["cmds"][1:] == [{"cmd": "set_active", "value": False},
                                                                 {"cmd": "set_active", "value": True}])
-    t2 = GuardLifeTools(MemoryHistory(), None, None)
+    t2 = NiceCatchTools(MemoryHistory(), None, None)
     check("sin camino al Master: lo dice, no rompe", isinstance(t2.activar_nodo()["ok"], bool)
           and not t2.activar_nodo()["ok"])
 
@@ -212,7 +212,7 @@ def test_agent():
     sysmsg = llm.calls[0][0]["content"]
     check("agente: prompt con límites (no decide alertas, no diagnostica, quién escribe)",
           "no decidís si se manda una alerta" in sysmsg and "diagnósticos" in sysmsg and "Hija" in sysmsg)
-    check("agente: las herramientas del modelo son las 10", len(TOOL_NAMES) == 10)
+    check("agente: las herramientas del modelo son las 16 (11 del collar + 5 del día a día)", len(TOOL_NAMES) == 16)
 
     llm2 = ScriptLLM(["Me preguntaste por la semana."])
     a.llm = llm2
@@ -257,7 +257,7 @@ def test_agent():
     r = no_llm.reply("111", "/resumen", "Hija")
     check("/resumen sin LLM", "SOS: 1" in r and "Impactos analizados: 3" in r, r.replace("\n", " | "))
     check("/estado y /alertas sin LLM", "enlace conectado" in no_llm.reply("111", "/estado")
-          and "atendió Vecino" in no_llm.reply("111", "/alertas@GuardLifeBot"))
+          and "atendió Vecino" in no_llm.reply("111", "/alertas@NiceCatchBot"))
     loop = ScriptLLM([[("listar_nodos", {})]] * 10)
     ans = Agent(w["tools"], loop, max_steps=3).reply("111", "?", "Hija")
     check("agente: corta si el modelo no termina", len(loop.calls) == 3 and "No llegué" in ans)
@@ -346,8 +346,8 @@ def test_functiongraph():
     sent = []
     index.send_telegram = lambda token, chat, text, **k: sent.append((chat, text)) or {"sent": True}
     with tempfile.TemporaryDirectory() as d:
-        ctx_env = {"GUARDLIFE_CONTACTS": json.dumps(CONTACTS), "GUARDLIFE_STATE_FILE": str(Path(d) / "s.json"),
-                   "GUARDLIFE_HISTORY_FILE": str(Path(d) / "h.jsonl")}
+        ctx_env = {"NICECATCH_CONTACTS": json.dumps(CONTACTS), "TELEGRAM_WEBHOOK_SECRET": "s3cr3t", "NICECATCH_STATE_FILE": str(Path(d) / "s.json"),
+                   "NICECATCH_HISTORY_FILE": str(Path(d) / "h.jsonl")}
 
         class Ctx:
             def getUserData(self, k):
@@ -366,7 +366,7 @@ def test_functiongraph():
               [r["type"] for r in lines] == ["status", "event"])
 
         def msg(chat, text):
-            return {"httpMethod": "POST", "headers": {}, "body": json.dumps(
+            return {"httpMethod": "POST", "headers": {"X-Telegram-Bot-Api-Secret-Token": "s3cr3t"}, "body": json.dumps(
                 {"update_id": 5, "message": {"chat": {"id": int(chat)}, "from": {"first_name": "Ana"}, "text": text}})}
 
         r = json.loads(index.handler(msg("999", "/resumen"), Ctx())["body"])
@@ -409,8 +409,8 @@ def test_mcp_server():
         h = JsonlHistory(Path(d) / "h.jsonl")
         w = build_week(h)
         Path(d, "s.json").write_text(json.dumps(w["esc"].store.load()))
-        env = {**os.environ, "GUARDLIFE_HISTORY": str(Path(d) / "h.jsonl"), "GUARDLIFE_STATE": str(Path(d) / "s.json"),
-               "GUARDLIFE_COMMANDS": str(Path(d) / "c.json"), "GUARDLIFE_CONTACTS": json.dumps(CONTACTS)}
+        env = {**os.environ, "NICECATCH_HISTORY": str(Path(d) / "h.jsonl"), "NICECATCH_STATE": str(Path(d) / "s.json"),
+               "NICECATCH_COMMANDS": str(Path(d) / "c.json"), "NICECATCH_CONTACTS": json.dumps(CONTACTS)}
         params = StdioServerParameters(command=sys.executable, args=[str(NUBE / "mcp_server" / "server.py")], env=env)
 
         async def run(c):
@@ -422,7 +422,7 @@ def test_mcp_server():
             return names, inc, warn, done
 
         names, inc, warn, done = asyncio.run(asyncio.wait_for(_mcp_session(params, run), 60))
-        check("MCP: expone las 10 herramientas", names == sorted(TOOL_NAMES), str(names))
+        check(f"MCP: expone las {len(TOOL_NAMES)} herramientas", names == sorted(TOOL_NAMES), str(names))
         check("MCP: lee los incidentes que dejó el puente", inc["cantidad"] == 2)
         check("MCP: pausar sin confirmar solo advierte", warn["necesita_confirmacion"])
         q = CommandQueue(JsonFileStore(Path(d) / "c.json")).pop_all()

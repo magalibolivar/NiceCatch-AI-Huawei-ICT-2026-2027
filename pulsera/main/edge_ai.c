@@ -1,7 +1,7 @@
 /*
  * SPDX-License-Identifier: CC0-1.0
  *
- * See edge_ai.h. C port of nube/guardlife_ai/cnn.py (channels() + forward()).
+ * See edge_ai.h. C port of nube/nicecatch/cnn.py (channels() + forward()).
  * Any change here or there must keep tests_host/test_edge_ai.py passing.
  *
  *   conv(4->8, k7) ReLU maxpool2 -> conv(8->16, k5) ReLU maxpool2 -> conv(16->16, k5) ReLU
@@ -13,6 +13,45 @@
 #include <stddef.h>
 
 #include "edge_ai_weights.h"
+
+static const edge_ai_weights_t s_builtin = {
+    EDGE_AI_NORM_MEAN, EDGE_AI_NORM_STD, EDGE_AI_CONV1_W, EDGE_AI_CONV1_B, EDGE_AI_CONV2_W, EDGE_AI_CONV2_B,
+    EDGE_AI_CONV3_W, EDGE_AI_CONV3_B, EDGE_AI_FC1_W, EDGE_AI_FC1_B, EDGE_AI_FC2_W, EDGE_AI_FC2_B,
+};
+static const edge_ai_weights_t *s_w = &s_builtin;
+static uint32_t s_version = 1u;
+
+const edge_ai_weights_t *edge_ai_builtin_weights(void)
+{
+    return &s_builtin;
+}
+
+void edge_ai_set_weights(const edge_ai_weights_t *w, uint32_t version)
+{
+    s_w = w ? w : &s_builtin;
+    s_version = w ? version : 1u;
+}
+
+uint32_t edge_ai_weights_version(void)
+{
+    return s_version;
+}
+
+void edge_ai_weights_from_flat(const float *f, edge_ai_weights_t *w)
+{
+    w->norm_mean = f;        f += 4;
+    w->norm_std = f;         f += 4;
+    w->conv1_w = f;          f += 8u * 4u * 7u;
+    w->conv1_b = f;          f += 8u;
+    w->conv2_w = f;          f += 16u * 8u * 5u;
+    w->conv2_b = f;          f += 16u;
+    w->conv3_w = f;          f += 16u * 16u * 5u;
+    w->conv3_b = f;          f += 16u;
+    w->fc1_w = f;            f += 16u * 32u;
+    w->fc1_b = f;            f += 16u;
+    w->fc2_w = f;            f += 16u;
+    w->fc2_b = f;
+}
 
 #define BASELINE_SAMPLES 50u /* first 0.5 s: the posture before the fall */
 #define DOWNSAMPLE 2u
@@ -55,7 +94,8 @@ static const int16_t *aligned_row(const int16_t (*w)[6], uint16_t n, uint16_t pr
 /* channels(): svm [g], gyro magnitude [dps], tilt vs. the pre-fall posture [deg],
  * acceleration along the pre-fall posture [g]; averaged in pairs (100 -> 50 Hz)
  * and normalized with the training mean/std. */
-static void build_input(const int16_t (*w)[6], uint16_t n, uint16_t pre, float a_lsb, float g_lsb)
+static void build_input(const edge_ai_weights_t *wt, const int16_t (*w)[6], uint16_t n, uint16_t pre, float a_lsb,
+                        float g_lsb)
 {
     float base[3] = { 0.0f, 0.0f, 0.0f };
     for (uint32_t i = 0; i < BASELINE_SAMPLES; i++) {
@@ -100,7 +140,7 @@ static void build_input(const int16_t (*w)[6], uint16_t n, uint16_t pre, float a
         }
         for (uint32_t ch = 0; ch < EDGE_AI_CHANNELS; ch++) {
             float v = acc_ch[ch] / (float)DOWNSAMPLE;
-            s_x[ch][t] = (v - EDGE_AI_NORM_MEAN[ch]) / EDGE_AI_NORM_STD[ch];
+            s_x[ch][t] = (v - wt->norm_mean[ch]) / wt->norm_std[ch];
         }
     }
 }
@@ -146,13 +186,15 @@ bool edge_ai_classify(const int16_t (*window)[6], uint16_t n, uint16_t pre, floa
         gyro_lsb_per_dps <= 0.0f) {
         return false;
     }
-    build_input(window, n, pre, accel_lsb_per_g, gyro_lsb_per_dps);
+    /* one weights set for the whole window, even if a new package is applied meanwhile */
+    const edge_ai_weights_t *w = s_w;
+    build_input(w, window, n, pre, accel_lsb_per_g, gyro_lsb_per_dps);
 
-    conv_relu_pool(&s_x[0][0], EDGE_AI_CHANNELS, L1, EDGE_AI_CONV1_W, EDGE_AI_CONV1_B, C1, K1, &s_h1[0][0]);
-    conv_relu_pool(&s_h1[0][0], C1, L2, EDGE_AI_CONV2_W, EDGE_AI_CONV2_B, C2, K2, &s_h2[0][0]);
+    conv_relu_pool(&s_x[0][0], EDGE_AI_CHANNELS, L1, w->conv1_w, w->conv1_b, C1, K1, &s_h1[0][0]);
+    conv_relu_pool(&s_h1[0][0], C1, L2, w->conv2_w, w->conv2_b, C2, K2, &s_h2[0][0]);
     for (uint32_t o = 0; o < C3; o++) {
         for (uint32_t t = 0; t < L3; t++) {
-            s_h3[o][t] = relu(conv_at(&s_h2[0][0], C2, L3, EDGE_AI_CONV3_W, K3, o, t) + EDGE_AI_CONV3_B[o]);
+            s_h3[o][t] = relu(conv_at(&s_h2[0][0], C2, L3, w->conv3_w, K3, o, t) + w->conv3_b[o]);
         }
     }
 
@@ -172,15 +214,15 @@ bool edge_ai_classify(const int16_t (*window)[6], uint16_t n, uint16_t pre, floa
 
     float h[FC1];
     for (uint32_t i = 0; i < FC1; i++) {
-        float s = EDGE_AI_FC1_B[i];
+        float s = w->fc1_b[i];
         for (uint32_t j = 0; j < 2u * C3; j++) {
-            s += EDGE_AI_FC1_W[i * 2u * C3 + j] * z[j];
+            s += w->fc1_w[i * 2u * C3 + j] * z[j];
         }
         h[i] = relu(s);
     }
-    float logit = EDGE_AI_FC2_B[0];
+    float logit = w->fc2_b[0];
     for (uint32_t i = 0; i < FC1; i++) {
-        logit += EDGE_AI_FC2_W[i] * h[i];
+        logit += w->fc2_w[i] * h[i];
     }
 
     out->logit = logit;

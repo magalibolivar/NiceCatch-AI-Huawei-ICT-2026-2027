@@ -1,0 +1,27 @@
+{
+  "_comentario": "Servicio en tiempo real de ModelArts con nube/modelarts/ (customize_service.py + config.json). OPCIONAL: en producción no hace falta, porque el mismo modelo corre dentro de FunctionGraph (numpy) y la red corre en el collar. Sirve para mostrar ModelArts Inference en la demo. Se crea con la API v1 (no está en el SDK de Python): POST /v1/{project_id}/models y POST /v1/{project_id}/services. Apagado automático a la hora para no pagar de más.",
+  "modelo": {
+    "model_name": "nicecatch-caidas",
+    "model_version": "${MODEL_VERSION}",
+    "source_location": "https://${MODELARTS_BUCKET}.obs.${MODELARTS_REGION}.myhuaweicloud.com/modelarts/model",
+    "model_type": "Scikit_Learn",
+    "runtime": "python3.6",
+    "description": "Árboles + red 1D de NiceCatch evaluados con numpy (nicecatch)."
+  },
+  "servicio": {
+    "service_name": "nicecatch-caidas-tiempo-real",
+    "description": "Probabilidad de caída para una ventana del collar.",
+    "infer_type": "real-time",
+    "config": [
+      {"model_id": "${MODEL_ID}", "weight": 100, "specification": "modelarts.vm.cpu.2u", "instance_count": 1,
+       "envs": {"NICECATCH_MODEL": "promedio"}}
+    ],
+    "schedule": [{"type": "stop", "time_unit": "HOURS", "duration": 1}]
+  },
+  "pedido_de_prueba": {"window": "<línea {\"type\":\"window\",...} del Master; ver eventos_prueba/iotda_window.json>"},
+  "respuesta_esperada": ["probability", "threshold", "decision"],
+  "avisos": [
+    "nube/modelarts/config.json pide Scikit_Learn con runtime python3.6, que ModelArts marca como 'unavailable soon'; y nicecatch usa 'from __future__ import annotations' y dataclasses (Python 3.7 o más): en python3.6 el paquete no importa. Ver GUIA, sección ModelArts, y el cambio propuesto.",
+    "Para que FunctionGraph lo llame con el token de su agencia, el servicio tiene que estar en la misma región que la función."
+  ]
+}

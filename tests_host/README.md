@@ -5,7 +5,7 @@ datos de FallAllD. No necesitan ESP-IDF: `stubs/` reemplaza los dos headers de
 ESP-IDF que hacen falta (`esp_err.h` y `sdkconfig.h`, este último con los
 defaults de `pulsera/main/Kconfig.projbuild`).
 
-## Ventana de señal (protocolo ESP-NOW v2)
+## Ventana de señal (protocolo ESP-NOW v3; el formato de la ventana no cambió)
 
 `window_pipeline.c` encadena `fall_detector.c` → `window_capture.c` (collar) →
 paquete de tamaño real validado con `gl_packet_is_valid` → `window_reassembly.c`
@@ -45,10 +45,23 @@ gcc -std=c11 -Wall -Wextra -Werror -Itests_host/stubs -Ipulsera/main \
 
 Correr esto cada vez que se toque `button_logic.c`, `sos.c` o `power_button.c`.
 
+## Confirmación del portador (checkin.c)
+
+`test_checkin.c` prueba la lógica del «¿estás bien?»: sin buzzer avisa al instante; p ≥ 0,95
+avisa al instante; caída dudosa suena 200 ms por segundo; toque corto = «estoy bien»; el
+silencio avisa a los 30 s; otra caída dudosa mientras pregunta avisa ya; cruce del contador
+de ms.
+
+```
+gcc -std=c11 -Wall -Wextra -Werror -Itests_host/stubs -Ipulsera/main \
+    tests_host/test_checkin.c pulsera/main/checkin.c -o test_checkin
+./test_checkin
+```
+
 ## IA en el collar (edge_ai.c)
 
 `test_edge_ai.py` compila `pulsera/main/edge_ai.c` (la red de MindSpore portada a C) y la
-compara con la red de la nube (`nube/guardlife_ai/cnn.py`) sobre las mismas ventanas, pasadas
+compara con la red de la nube (`nube/nicecatch/cnn.py`) sobre las mismas ventanas, pasadas
 a cuentas int16 como las guarda el collar. Sin argumentos usa 12 ventanas guardadas en
 `edge_ai_vectors.dat` (6 caídas, 6 no caídas); con el dataset, las 1.732 de FallAllD.
 
@@ -73,3 +86,21 @@ gcc -std=c11 -Wall -Wextra -Werror -Itests_host/stubs -Ipulsera/main \
 
 Correr las dos cada vez que se toque `edge_ai.c`, `window_capture.c` o se reentrene la red
 (después de `nube/entrenamiento/export_cnn_c.py`).
+
+## Master: IoTDA, cola offline y búsqueda de canal (protocolo v3)
+
+`test_master_iotda.c` (SHA-256/HMAC, contraseña de IoTDA con el ejemplo de Huawei, tópicos),
+`test_master_msg.c` (líneas JSON, qué sube a la nube, comandos), `test_master_queue.c` (cola sin
+Internet) y `test_master_chan_scan.c` (el collar busca el canal del Master; firma del ACK).
+`test_master_iotda_auth.py` compara la contraseña y los mensajes con Python y con
+`nube/puente/serial_bridge.py`.
+
+```
+gcc -std=c11 -Wall -Wextra -Werror -Imaster/main tests_host/test_master_iotda.c master/main/gl_hmac_sha256.c master/main/iotda_proto.c -o /tmp/t1 && /tmp/t1
+gcc -std=c11 -Wall -Wextra -Werror -Imaster/main tests_host/test_master_msg.c master/main/uplink_msg.c master/main/window_reassembly.c -o /tmp/t2 && /tmp/t2
+gcc -std=c11 -Wall -Wextra -Werror -Imaster/main tests_host/test_master_queue.c master/main/offline_queue.c -o /tmp/t3 && /tmp/t3
+gcc -std=c11 -Wall -Wextra -Werror -Ipulsera/main -Imaster/main tests_host/test_master_chan_scan.c master/main/gl_hmac_sha256.c -o /tmp/t4 && /tmp/t4
+python tests_host/test_master_iotda_auth.py
+```
+
+Correr cada vez que se toque `master/main/` o `espnow_protocol.h`.

@@ -1,7 +1,7 @@
 """
 Exporta la red de MindSpore (cnn.json) a un header de C para que corra DENTRO del collar.
 
-  python nube/entrenamiento/export_cnn_c.py            # usa nube/guardlife_ai/cnn.json
+  python nube/entrenamiento/export_cnn_c.py            # usa nube/nicecatch/cnn.json
   python nube/entrenamiento/export_cnn_c.py --cnn otra/cnn.json
 
 Escribe pulsera/main/edge_ai_weights.h. Correrlo cada vez que se reentrena la red, y
@@ -17,7 +17,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_CNN = ROOT / "nube" / "guardlife_ai" / "cnn.json"
+DEFAULT_CNN = ROOT / "nube" / "nicecatch" / "cnn.json"
 DEFAULT_OUT = ROOT / "pulsera" / "main" / "edge_ai_weights.h"
 
 # Forma que espera edge_ai.c (si cambia la arquitectura, hay que cambiar el C también).
@@ -39,8 +39,8 @@ def c_array(name: str, values: np.ndarray) -> str:
 
 def export(cnn_path: Path, out_path: Path) -> dict:
     spec = json.loads(cnn_path.read_text(encoding="utf-8"))
-    if spec.get("format") != "guardlife-cnn-v1":
-        raise SystemExit("cnn.json no es guardlife-cnn-v1")
+    if spec.get("format") != "nicecatch-cnn-v1":
+        raise SystemExit("cnn.json no es nicecatch-cnn-v1")
     params = {k: np.asarray(v, np.float32) for k, v in spec["params"].items()}
     for k, shape in SHAPES.items():
         if params[k].shape != shape:
@@ -49,7 +49,7 @@ def export(cnn_path: Path, out_path: Path) -> dict:
     v = spec.get("validation_loso", {})
     parts = [
         "/*\n",
-        " * GENERADO por nube/entrenamiento/export_cnn_c.py a partir de nube/guardlife_ai/cnn.json.\n",
+        " * GENERADO por nube/entrenamiento/export_cnn_c.py a partir de nube/nicecatch/cnn.json.\n",
         " * No editar a mano: reentrenar la red y volver a exportar.\n",
         f" * Entrenada: {spec.get('trained_at')} con {spec.get('framework')}\n",
         f" * Datos: {spec.get('training_data')}\n",

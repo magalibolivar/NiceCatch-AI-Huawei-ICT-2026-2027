@@ -1,0 +1,91 @@
+menu "NiceCatch master"
+
+    choice NICECATCH_UPLINK
+        prompt "Uplink of the pendant's data"
+        default NICECATCH_UPLINK_BOTH
+        help
+            USB: JSON lines on the USB serial (webapp / nube/puente/serial_bridge.py).
+            MQTT: straight to Huawei Cloud IoTDA over WiFi.
+            Both: both at once. MQTT/Both fall back to USB if WiFi/IoTDA
+            aren't configured. NVS key "uplink" (usb|mqtt|both) overrides it.
+
+        config NICECATCH_UPLINK_USB
+            bool "USB only"
+        config NICECATCH_UPLINK_MQTT
+            bool "MQTT (IoTDA) only"
+        config NICECATCH_UPLINK_BOTH
+            bool "USB and MQTT"
+    endchoice
+
+    config NICECATCH_MASTER_ESPNOW_CHANNEL
+        int "ESP-NOW channel in USB-only mode"
+        default 1
+        range 1 14
+        help
+            With WiFi the router decides the channel. Without it (USB only)
+            the master stays on this one. The pendant searches all channels
+            either way (protocol v3). NVS key "espnow_channel".
+
+    config NICECATCH_WIFI_SSID
+        string "WiFi SSID"
+        default ""
+        help
+            NVS key "wifi_ssid" overrides it.
+
+    config NICECATCH_WIFI_PASSWORD
+        string "WiFi password"
+        default ""
+        help
+            NVS key "wifi_pass" overrides it. Lives in sdkconfig: don't commit it.
+
+    config NICECATCH_IOTDA_HOST
+        string "IoTDA MQTT host"
+        default ""
+        help
+            Device access address from the IoTDA console (Overview > Access
+            Details), e.g. xxxx.st1.iotda-device.sa-brazil-1.myhuaweicloud.com.
+            NVS key "iotda_host".
+
+    config NICECATCH_IOTDA_PORT
+        int "IoTDA MQTT port"
+        default 8883
+        range 1 65535
+        help
+            8883 = MQTTS (TLS). 1883 = plain MQTT, only for tests. NVS key "iotda_port".
+
+    config NICECATCH_IOTDA_DEVICE_ID
+        string "IoTDA device_id"
+        default ""
+        help
+            NVS key "device_id".
+
+    config NICECATCH_IOTDA_DEVICE_SECRET
+        string "IoTDA device secret"
+        default ""
+        help
+            NVS key "device_secret". Lives in sdkconfig: don't commit it.
+
+    config NICECATCH_IOTDA_CA_EMBED
+        bool "Use main/certs/iotda_ca.pem instead of the ESP-IDF CA bundle"
+        default n
+        help
+            Enable if TLS fails with the bundle: download the CA certificate
+            from the IoTDA console and save it as master/main/certs/iotda_ca.pem.
+
+    config NICECATCH_SNTP_SERVER
+        string "SNTP server"
+        default "pool.ntp.org"
+
+    config NICECATCH_ESPNOW_PMK
+        string "ESP-NOW PMK (32 hex chars, empty = no encryption)"
+        default ""
+        help
+            Same value as on the pendant. NVS key "espnow_pmk".
+
+    config NICECATCH_ESPNOW_LMK
+        string "ESP-NOW LMK (32 hex chars, empty = no encryption)"
+        default ""
+        help
+            Same value as on the pendant. NVS key "espnow_lmk".
+
+endmenu

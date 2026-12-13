@@ -10,6 +10,10 @@ Las métricas para presentar tienen que salir de nuestro hardware.
 - `evaluate_propio.py`: la misma comparación con **nuestras tomas** (ver más abajo).
 - `test_propio.py`: prueba de todo el camino de las tomas propias con CSV armados a partir de
   FallAllD, para no esperar a tenerlas.
+- `comparar_versiones.py`: solo reglas vs IA actual vs IA ajustada con tomas propias, con
+  personas y sesiones que el modelo no vio, y el veredicto de si se activa la ajustada (ver abajo).
+- `test_comparar.py`: pruebas de la comparación con tomas sintéticas (cortes sin fugas,
+  métricas, regla de activación).
 
 - `state_machine.py`: copia 1:1 en Python de `pulsera/main/fall_detector.c`, con
   los defaults de `Kconfig.projbuild`. **Si cambia el firmware, hay que cambiarla.**
@@ -85,7 +89,7 @@ Otros datos:
   107 impactos por hora. Son actividades intensas (saltar, trotar), así que en
   la vida diaria deberían ser bastantes menos.
 
-## Qué implica para GuardLife AI
+## Qué implica para NiceCatch
 
 1. **Cambiar el diseño de B a C.** El collar manda la ventana en cada impacto,
    no solo cuando confirma, y la nube decide con el modelo. Si la nube no
@@ -101,7 +105,7 @@ Otros datos:
 
 El modelo principal que propone el documento: una red 1D sobre la ventana, entrenada con
 MindSpore (`nube/entrenamiento/train_cnn_mindspore.py`, arquitectura y entrada en
-`nube/guardlife_ai/cnn.py`). Mismas ventanas y misma validación que los árboles (una persona
+`nube/nicecatch/cnn.py`). Mismas ventanas y misma validación que los árboles (una persona
 afuera por vez, toma por toma, FallAllD con giroscopio a ±500 °/s):
 
 Con la política del sistema (alerta si el collar confirma **o** si la IA ve una caída):
@@ -133,7 +137,7 @@ Es la tabla que va al documento técnico: máquina de estados sola contra máqui
 con nuestro hardware y las mismas tomas.
 
 ```
-python ../dataset/propio_to_guardlife.py <carpeta de CSV> --out ../dataset/convertido/propio_100hz.npz --report
+python ../dataset/propio_to_nicecatch.py <carpeta de CSV> --out ../dataset/convertido/propio_100hz.npz --report
 python evaluate_propio.py ../dataset/convertido/propio_100hz.npz \
     --fallalld ../dataset/convertido/fallalld_neck_full_100hz.npz
 ```
@@ -163,3 +167,44 @@ medirlas en serio hay que usar el collar horas seguidas en la vida diaria.
 Prueba sin tomas reales (`python test_propio.py`): 13 de 13. Con CSV armados a partir de
 FallAllD, el modelo desplegado sube el recall de 67 % a 89 % sin falsas alarmas; son datos de
 FallAllD, así que solo prueban que el camino funciona.
+
+## IA ajustada con tomas propias: ¿se activa?
+
+Propuesta: "NiceCatch aprende a distinguir una caída de las cosas que se le parecen". En FallAllD
+la IA rescata 178 caídas que las reglas no ven, pero suma 21 falsas alarmas. Grabamos con el
+collar real actividades seguras que lo engañan (protocolo en `dataset/PROTOCOLO_GRABACION.md`),
+reentrenamos y comparamos:
+
+```
+python comparar_versiones.py ../dataset/convertido/fallalld_neck_full_100hz.npz \
+    ../dataset/convertido/propio_100hz.npz --control-fallalld
+```
+
+- **Solo reglas**: lo que hizo el collar (evento `fall_confirmed` grabado; `--reglas python` usa la copia).
+- **IA actual**: collar o IA, con los `model.json`/`cnn.json` desplegados (entrenados solo con
+  FallAllD). Si ya vieron tomas propias, se reentrena con FallAllD y se avisa.
+- **IA ajustada**: collar o IA, reentrenada con FallAllD + las tomas propias (caídas y trampas)
+  de los pliegues de entrenamiento.
+
+Dos cortes, toma por toma: **por persona** (se deja afuera cada persona con todas sus sesiones;
+`--folds K` agrupa) y **por sesión** (persona + día, armada por el conversor con la hora del
+archivo). El script corta si una persona o sesión de prueba aparece en el entrenamiento.
+Informa caídas detectadas, recall, falsas alarmas (total, por etiqueta y si vienen del collar o
+de la IA), precisión y F1, los cambios toma por toma y qué haría la IA sola. Escribe
+`results_comparacion.md` y `.json`.
+
+**Regla de activación** (en cada corte): al menos 2 personas; las falsas alarmas bajan al menos 1
+(`--min-baja-fa`); el recall no baja más de 2 puntos (`--max-perdida-recall`); con
+`--control-fallalld`, el recall en FallAllD (una persona afuera) tampoco baja más de 2 puntos,
+porque las caídas propias son pocas. Si no se cumple, **no se activa** y sigue la IA actual.
+
+Modelo: `--modelo auto` usa el promedio (árboles + red) si MindSpore está instalado y árboles si
+no. La red en CPU tarda 1 a 2 minutos por pliegue con 30 épocas (`--epochs` para probar más rápido).
+
+Ojo: lo que confirma el collar avisa siempre, así que la IA ajustada solo puede sacar las falsas
+alarmas que agrega la IA. Una trampa que el collar confirma (por ejemplo, el collar apoyado de
+golpe en una mesa) sigue avisando aunque la IA ajustada la reconozca; la fila "IA sola" lo muestra.
+
+Prueba (`python test_comparar.py`, menos de un minuto; con MindSpore también prueba la red):
+23 de 23 con 4 personas y 8 sesiones sintéticas. Son datos inventados: prueban el camino, no el
+resultado.

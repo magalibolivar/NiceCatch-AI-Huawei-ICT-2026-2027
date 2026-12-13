@@ -1,0 +1,25 @@
+Trabajo de ModelArts nicecatch-v2-anidada (a76f50b9-52c4-4987-90a7-864892e1a58a)
+LA-Sao Paulo1, 08/12/2026 16:18:42, duración 00:34:57, modelarts.vm.cpu.2u (USD 0,175/h -> ~USD 0,10)
+Imagen PyTorch 1.12.1 py3.9 + mindspore==2.0.0 (mirror interno). Salida: obs://nicecatch-uai-2026/modelarts/registro/v2/
+Causa (encontrada después): MindSpore 2.0 inicializa Conv1d/Dense con normal(0, 0,01); la red no aprende
+(pérdida constante 0,8749). Corregido en build_net (HeUniform explícito) -> trabajo nicecatch-v3.
+
+--- extracto del log (sin la instalación de paquetes) ---
+1732 ventanas (639 de caída): FallAllD cuello, 2292 ensayos, 14 personas
+  FallAllD cuello, 2292 ensayos, 14 personas:
+    collar    recall 59.2%  precisión 98.0%  F1 0.738  (TP 434 FN 299 FP 9)
+    cnn       recall 43.0%  precisión 62.1%  F1 0.508  (TP 315 FN 418 FP 192)
+    collar_o_cnn recall 77.2%  precisión 74.6%  F1 0.759  (TP 566 FN 167 FP 193)
+    arboles   recall 83.5%  precisión 94.7%  F1 0.888  (TP 612 FN 121 FP 34)
+    collar_o_arboles recall 83.5%  precisión 94.4%  F1 0.886  (TP 612 FN 121 FP 36)
+Entrenando con todo y exportando…
+  época 10: pérdida 0.8749
+  época 20: pérdida 0.8749
+  época 30: pérdida 0.8749
+Exportado (cnn.json 65 KB, cnn.mindir). Diferencia máxima MindSpore vs numpy: 1.71e-08
+Compuerta: NO aprobada
+  [NO] sensibilidad: 0.7722 vs línea base 0.8226 (tolerancia 0.005)
+  [NO] falsas_alarmas: 193 vs línea base 26 (tolerancia +3)
+  [NO] por_persona: fallalld:1: 0.89 -> 0.66; fallalld:11: 0.85 -> 0.51; fallalld:13: 0.85 -> 0.73; fallalld:2: 0.80 -> 0.62; fallalld:7: 0.77 -> 0.64
+  [OK] numpy_igual_mindspore: diferencia máxima 1.71e-08; decisiones distintas: 0
+Duración total: 1861 s

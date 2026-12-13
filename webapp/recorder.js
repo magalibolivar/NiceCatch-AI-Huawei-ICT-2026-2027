@@ -1,5 +1,5 @@
 /*
- * Grabador de sesiones etiquetadas (dataset de GuardLife AI).
+ * Grabador de sesiones etiquetadas (dataset de NiceCatch).
  *
  * Mientras hay una toma activa, guarda cada muestra y cada evento que llega a
  * la webapp y al detener la exporta como CSV (un archivo por toma).
@@ -50,14 +50,36 @@ export const LABEL_GROUPS = [
       ["collar_levantado", "Levantar y dejar caer el collar"],
       ["golpe_mesa", "Golpear el collar contra una mesa"],
       ["quitarse_collar", "Sacarse el collar"],
+      // Trampas que engañan al collar sin que nadie se caiga (ver dataset/PROTOCOLO_GRABACION.md)
+      ["collar_apoyado", "Dejar el collar sobre una mesa (sin nadie)"],
+      ["chocar_mueble", "Chocar el collar contra un mueble (puesto)"],
+      ["tirarse_sillon", "Tirarse de golpe en un sillón o cama"],
+    ],
+  },
+  {
+    // Tarea F7: el collar puesto durante la rutina normal, en tomas de 30 min (ver dataset/PROTOCOLO_GRABACION.md)
+    group: "Uso real",
+    target: 0,
+    items: [["uso_diario", "Uso en la rutina (toma larga, 30 min)"]],
+  },
+  {
+    // Tarea F8: calibrar las métricas de actividad (pasos, postura, sin puesto) con tomas propias
+    group: "Métricas",
+    target: 3,
+    items: [
+      ["pasos_50", "Caminar 50 pasos contados, a su ritmo"],
+      ["pasos_50_lento", "Caminar 50 pasos contados, lento (como una persona mayor)"],
+      ["levantarse_cama", "Acostarse 1 min en la cama y levantarse"],
+      ["acostada_quieta", "Acostada quieta en la cama (10 min)"],
+      ["sin_puesto", "Collar apoyado en la mesa, sin tocarlo (10 min)"],
     ],
   },
 ];
 
 const MIN_RATE_HZ = 50;
 const COUNTDOWN_S = 3;
-const COUNTS_KEY = "guardlife.recorder.counts.v1";
-const PARTICIPANT_KEY = "guardlife.recorder.participant";
+const COUNTS_KEY = "nicecatch.recorder.counts.v1";
+const PARTICIPANT_KEY = "nicecatch.recorder.participant";
 const PARTICIPANT_RE = /^[A-Za-z0-9_-]{1,16}$/;
 
 const CSV_COLUMNS = [
