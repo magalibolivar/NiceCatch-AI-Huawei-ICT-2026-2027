@@ -19,7 +19,7 @@ Estado al 12-12-2026: el código y las pruebas están hechos (`nube/tests/test_p
 | `nube/nicecatch/panel_web/index.html` | La página: inicio, alertas, actividad, noches, recordatorios, permisos, «quién miró», sesiones |
 | `nube/functiongraph/index.py` | Rutas `/panel` (página y API) y el comando `/panel` del bot |
 | `nube/panel_servidor.py` | Servidor chico para publicar la web en un ECS (o cualquier máquina): la landing en `/` y el panel en `/panel`, con el mismo código que la función |
-| `web/index.html`, `web/app.js`, `web/assets/` | La landing: la página, el código que la dibuja (idioma, pasos, perfiles, preguntas, videos) y las imágenes y videos |
+| `web/index.html`, `web/app.js`, `web/en.js`, `web/assets/` | La landing: la página, el código que la dibuja (idioma, pasos, perfiles, preguntas, videos) y las imágenes y videos |
 | `nube/tests/test_panel.py`, `nube/tests/test_web.py` | Pruebas del panel y de la landing con el servidor |
 
 ## Cómo funciona
@@ -120,6 +120,6 @@ Se crea un disparador «API Gateway (Dedicated)» en la función, con la ruta `/
 - **Alertas y permisos unificados (desde v16):** el orden de escalamiento sale de `NICECATCH_CONTACTS`, pero a quien la titular le saca «alertas» en el panel no le llega la alerta (si el filtro dejara a nadie, avisa a todos). Lo de rutina (resumen de la mañana con movimiento y noche, recordatorios y aviso de inactividad) va solo por chat privado a quienes tienen «rutina»; nunca a un grupo. Mientras nadie haya entrado al panel, la rutina le llega solo a la titular. En un grupo, el asistente pide que le escriban por privado; sin permisos, no responde con datos. Agregar personas nuevas como contactos de alerta todavía se hace en `NICECATCH_CONTACTS`.
 - **Escrituras simultáneas:** el estado del panel es un JSON en OBS sin bloqueo. Si la función y el servidor escriben en el mismo instante, se puede perder un registro de acceso o un link. Para el prototipo alcanza; si crece, conviene una base de datos.
 - **Sin vista de demo:** el panel no muestra datos ficticios. Si el collar no mandó datos, lo dice.
-- **La landing** sale del diseño de Claude Design (tablero «Landing»). Si se cambia el diseño, hay que volver a exportarla a `web/`. La versión en inglés está incompleta y lo avisa.
+- **La landing** sale del diseño de Claude Design (tablero «Landing»). Si se cambia el diseño, hay que volver a exportarla a `web/`. La versión en inglés está completa: los textos del componente están en `T.en` de `app.js` y el resto en `web/en.js`, que se genera con `python web/en_textos.py`. Si se cambia un texto en español, hay que agregar su traducción ahí.
 - **Contacto:** los botones «Escribirnos» y «Contacto» escriben a contacto.nicecatch@gmail.com, la cuenta del equipo.
 - **La titular** entra igual que todos, con `/panel` en su chat privado. Si no usa Telegram, alguien de confianza la ayuda desde su celular.

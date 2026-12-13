@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-12 22:48:18 -0300",
+ "generado": "2026-12-12 23:18:25 -0300",
  "pruebas": [
   {
    "suite": "nube/escalation",
@@ -42,7 +42,7 @@
    "passed": 44,
    "total": 44,
    "ok": true,
-   "s": 2.0,
+   "s": 1.3,
    "ultima_linea": "Dispositivo: nicecatch-master-001"
   },
   {
@@ -108,7 +108,7 @@
    "passed": 34,
    "total": 34,
    "ok": true,
-   "s": 2.9,
+   "s": 2.6,
    "ultima_linea": "RESULTADO: OK (34/34)"
   },
   {
@@ -119,7 +119,7 @@
    "passed": 58,
    "total": 58,
    "ok": true,
-   "s": 1.0,
+   "s": 1.2,
    "ultima_linea": "RESULTADO: OK (58/58)"
   },
   {
@@ -127,10 +127,10 @@
    "tipo": "integración (servidor local)",
    "que_prueba": "Landing: archivos completos, sin restos del lienzo; servidor con CSP, videos con Range y nada fuera de web/",
    "rc": 0,
-   "passed": 19,
-   "total": 19,
+   "passed": 23,
+   "total": 23,
    "ok": true,
-   "s": 0.1,
+   "s": 0.6,
    "ultima_linea": "GET /panel/api/yo -> 401"
   },
   {
@@ -163,7 +163,7 @@
    "passed": 6,
    "total": 6,
    "ok": true,
-   "s": 12.8,
+   "s": 10.9,
    "ultima_linea": "RESULTADO: OK (6/6)"
   },
   {
@@ -174,7 +174,7 @@
    "passed": 11,
    "total": 11,
    "ok": true,
-   "s": 0.8,
+   "s": 0.7,
    "ultima_linea": "RESULTADO: OK (11/11)"
   },
   {
@@ -229,7 +229,7 @@
    "passed": 11,
    "total": 11,
    "ok": true,
-   "s": 14.3,
+   "s": 13.9,
    "ultima_linea": "RESULTADO: OK (11/11)"
   },
   {
@@ -267,7 +267,7 @@
   }
  ],
  "artefactos": {
-  "nube/dist/functiongraph.zip": "c35dba8824fd45d6c456899ad19bf8f919115e1b8a0183649bdbbd76ce84bdd8",
+  "nube/dist/functiongraph.zip": "b0558d6ff556d1d9de3b831b32b35a0efc281992fbfa7d1360a66437ba109f22",
   "nube/nicecatch/cnn.json": "3e6dad139bda4454e47606981119225affec9c61e754b0d26c171a7be88d4984",
   "pulsera/main/edge_ai_weights.h": "16adcaf432ba4101d69aeb426b369e913c4f378e748c8133ae6887990e4511fd",
   "pulsera/main/model_pubkey.h": "b5df9ce996d099ad9824f8331800e4bd95c068ea8dad99b1d462f1cd3145097d"

@@ -48,6 +48,24 @@ function build(node, scope, out) {
   kids.forEach((k) => el.appendChild(k));
   out.push(el);
 }
+/* Inglés: los textos que no pasan por T.en se cambian después de dibujar (web/en.js). */
+function traducir(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodos = [];
+  let n;
+  while ((n = w.nextNode())) nodos.push(n);
+  for (const t of nodos) {
+    const clave = t.nodeValue.replace(/\s+/g, " ").trim();
+    const en = clave && EN_TEXTOS[clave];
+    if (en) t.nodeValue = t.nodeValue.replace(/^(\s*)[\s\S]*?(\s*)$/, (_, a, b) => a + en + b);
+  }
+  root.querySelectorAll("[alt],[aria-label],[title]").forEach((e) => {
+    for (const a of ["alt", "aria-label", "title"]) {
+      const v = e.getAttribute(a);
+      if (v && EN_TEXTOS[v.trim()]) e.setAttribute(a, EN_TEXTOS[v.trim()]);
+    }
+  });
+}
 let app, tpl, comp;
 function render() {
   const vals = comp.renderVals();
@@ -62,6 +80,9 @@ function render() {
   out.forEach((n) => frag.appendChild(n));
   frag.querySelectorAll("video[id]").forEach((v) => { if (videos[v.id]) v.replaceWith(videos[v.id]); });
   app.replaceChildren(frag);
+  const en = comp.state.lang === "en";
+  document.documentElement.lang = en ? "en" : "es";
+  if (en && typeof EN_TEXTOS === "object") traducir(app);
   if (fi >= 0) { const f = [...app.querySelectorAll("a,button")][fi]; if (f) f.focus({ preventScroll: true }); }
 }
 
@@ -116,10 +137,10 @@ class Component extends DCLogic {
     const PERF = [
       { label: 'Quien lo usa', frase: 'Seguir con tu vida a tu manera, y que si te caés alguien se entere.', items: [
         ['Sin pantallas', 'Un botón y una luz. Se aprende en unos minutos.'], ['Ayuda cuando la pedís', 'Manteniendo apretado el botón 3 segundos, pedís ayuda (SOS).'],
-        ['Vos decidís', 'Quién recibe las alertas, quién ve tu rutina y cuándo pausar el collar (en desarrollo: hoy los contactos los configura el equipo con vos).'], ['Lo mínimo', 'Sin cámaras, micrófono ni GPS. Registra movimiento, y solo lo ven las personas que vos autorizás.']] },
+        ['Vos decidís', 'Quién recibe las alertas, quién ve tu rutina y cuándo pausar el collar (los permisos los cambiás desde el panel; sumar un contacto nuevo todavía lo hace el equipo con vos).'], ['Lo mínimo', 'Sin cámaras, micrófono ni GPS. Registra movimiento, y solo lo ven las personas que vos autorizás.']] },
       { label: 'La familia', frase: 'Enterarte rápido si algo pasa. Las llamadas, para charlar.', items: [
         ['Avisos en Telegram', 'Las posibles caídas y los pedidos de ayuda llegan por Telegram, si hay Internet en la casa, con lo que conviene hacer.'], ['Saber quién va', 'Con «Lo atiendo», todos saben quién se está ocupando.'],
-        ['Su rutina, solo si te la comparte', 'Un resumen de actividad, si la persona lo autoriza (en desarrollo).'], ['Lo que la app no sabe', 'Cómo se siente. Para eso, hablar con ella.']] },
+        ['Su rutina, solo si te la comparte', 'Un resumen de actividad, solo si la persona lo autoriza.'], ['Lo que la app no sabe', 'Cómo se siente. Para eso, hablar con ella.']] },
       { label: 'Cuidadores', frase: 'Saber cuándo hace falta ir, sin mirar todo el día.', items: [
         ['Orden de aviso', 'Si la primera persona no responde en 2 minutos, el aviso pasa a la siguiente.'], ['Historial claro', 'Cada alerta con su hora, quién la atendió y cómo terminó.'],
         ['Recordatorios', 'Turnos y medicación, cargados desde el chat, para quien la persona elija.'], ['Solo lo necesario', 'Un cuidador puede recibir solo alertas, sin ver la rutina.']] },
@@ -144,7 +165,7 @@ class Component extends DCLogic {
 
     const FAQ = [
       ['¿Necesita Internet para funcionar?', 'El collar detecta posibles caídas aunque no haya Internet, y el receptor guarda los avisos importantes hasta que vuelve la conexión. Para que el aviso llegue al celular de alguien sí hace falta Internet en la casa.'],
-      ['¿Cómo llegan las alertas?', 'Por Telegram, a las personas que elige quien usa el collar. Si la primera no responde en 2 minutos, el aviso pasa a la siguiente. En un grupo familiar van a llegar solo las alertas (en desarrollo: hoy el grupo recibe también el resumen, así que conviene no sumarlo como contacto).'],
+      ['¿Cómo llegan las alertas?', 'Por Telegram, a las personas que elige quien usa el collar. Si la primera no responde en 2 minutos, el aviso pasa a la siguiente. En un grupo familiar llegan solo las alertas: el resumen y la rutina van por chat privado a quien vos habilites.'],
       ['¿Utiliza cámaras?', 'No. Tampoco micrófono ni GPS: un sensor de movimiento y un botón.'],
       ['¿Qué información registra?', 'Cada minuto: pasos, si está erguida o acostada y cuánto tiempo quieta. Alrededor de cada posible caída, unos segundos de señal. También los avisos, quién respondió y los recordatorios. No mide pulso, sueño ni presión. Las alertas de caída y los recordatorios de medicación son datos de salud y los tratamos como sensibles.'],
       ['¿Quién puede acceder a mis datos?', 'Solo las personas que vos elegís, y podés cambiarlas cuando quieras. Los datos están en Huawei Cloud, en San Pablo (Brasil). Todavía no se borran solos: si pedís tus datos o que los borremos, lo hacemos. Objetivo: borrarlos a los 90 días.'],
@@ -159,7 +180,7 @@ class Component extends DCLogic {
 
     const pausaVideo = () => { const v = document.getElementById('lp-hero-video'); if (v) { if (S.pausado) v.play(); else v.pause(); } this.setState({ pausado: !S.pausado }); };
     const pausaPareja = () => { const v = document.getElementById('lp-pareja-video'); if (v) { if (S.parejaPausada) v.play(); else v.pause(); } this.setState({ parejaPausada: !S.parejaPausada }); };
-    return { t, langs, notaEn: S.lang === 'en', pausaVideo, pausaPareja, parejaPausada: String(S.parejaPausada), parejaBoton: S.parejaPausada ? 'Reproducir' : 'Pausar', videoPausado: String(S.pausado), videoBoton: S.pausado ? 'Reproducir' : 'Pausar', menu: S.menu, menuOpen: String(S.menu), toggleMenu: () => this.setState({ menu: !S.menu }),
+    return { t, langs, notaEn: false, pausaVideo, pausaPareja, parejaPausada: String(S.parejaPausada), parejaBoton: S.parejaPausada ? 'Reproducir' : 'Pausar', videoPausado: String(S.pausado), videoBoton: S.pausado ? 'Reproducir' : 'Pausar', menu: S.menu, menuOpen: String(S.menu), toggleMenu: () => this.setState({ menu: !S.menu }),
       pasos, paso: { ...PASOS[S.paso], icon: PIC[S.paso], flow: FLOW.map((f, k) => ({ ...f, flecha: k < 3, fondo: FON[S.paso] === k ? '#881230' : '#FFFFFF', color: FON[S.paso] === k ? '#FFFFFF' : '#661125', iconoFondo: FON[S.paso] === k ? 'rgba(255,255,255,.18)' : '#F7E9ED' })) }, perfiles, perfil, ciclo, faqs };
   }
 }
@@ -170,5 +191,21 @@ document.addEventListener("DOMContentLoaded", () => {
   tpl = document.getElementById("lp");
   comp = new Component({});
   render();
+  // menú del celular: Escape lo cierra y devuelve el foco al botón; elegir una opción lo cierra
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && comp.state.menu) {
+      comp.setState({ menu: false });
+      const b = document.getElementById("lp-burger");
+      if (b) b.focus();
+    }
+  });
+  app.addEventListener("click", (e) => {
+    if (comp.state.menu && e.target.closest("#lp-menu a")) comp.setState({ menu: false });
+  });
+  // quien pide menos movimiento: los videos arrancan en pausa (se pueden reproducir con el botón)
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    ["lp-hero-video", "lp-pareja-video"].forEach((id) => { const v = document.getElementById(id); if (v) { v.autoplay = false; v.pause(); } });
+    comp.setState({ pausado: true, parejaPausada: true });
+  }
   if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
 });

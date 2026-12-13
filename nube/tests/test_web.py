@@ -54,6 +54,13 @@ def test_pagina():
     check("plantilla: solo usa sc-for y sc-if", usos <= {"sc-for", "sc-if"}, str(usos))
     raros = [m for m in re.findall(r"\{\{([^}]*)\}\}", html) if not re.fullmatch(r"\s*[A-Za-z_][\w.]*\s*", m)]
     check("plantilla: solo {{a.b}} (sin expresiones)", not raros, str(raros[:3]))
+    check("accesibilidad: link para saltar al contenido y <main>", 'href="#contenido"' in html and '<main id="contenido"' in html)
+    check("accesibilidad: el menú dice qué controla y se cierra con Escape",
+          'aria-controls="lp-menu"' in html and 'id="lp-menu"' in html and '"Escape"' in js)
+    check("accesibilidad: con «menos movimiento» los videos arrancan en pausa", "prefers-reduced-motion: reduce)\").matches" in js)
+    en = (WEB / "en.js").read_text(encoding="utf-8")
+    check("inglés: la landing está completa (sin aviso de «incompleta»)", "notaEn: false" in js and "EN_TEXTOS" in en
+          and '<script src="en.js"></script>' in html)
     check("app.js: trae el motor y el componente", "class DCLogic" in js and "class Component extends DCLogic" in js)
 
 
