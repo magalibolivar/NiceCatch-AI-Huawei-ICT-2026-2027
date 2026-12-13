@@ -3,12 +3,36 @@
 ## Qué vamos a tener
 
 - **Nexent** (la plataforma de agentes de ModelEngine, de código abierto) corriendo con Docker.
-- Un agente **«Asistente NiceCatch»** que usa el modelo de lenguaje de **ModelArts MaaS** y las
+- Un agente **«Asistente NiceCatch»** que usa un modelo de lenguaje compatible con OpenAI y las
   **herramientas MCP de NiceCatch** (`nube/mcp_server/server.py`) en modo **solo lectura**.
+  El modelo previsto era **ModelArts MaaS**, pero MaaS rechaza nuestra cuenta (ver «Estado al 13/12»):
+  hoy usamos **DeepSeek V4.1 Flash por la API de DeepSeek** y en producción iría por MaaS.
 - La familia le pregunta «¿qué pasó hoy con mamá?» y responde con el registro real de alertas: hora, quién
   la tomó y cuándo se resolvió. Es la escena 6 del video.
 
-Todo queda dentro de Huawei: el modelo sale de MaaS, los datos de OBS y el agente de ModelEngine Nexent.
+De Huawei: el agente (ModelEngine Nexent), las herramientas (MCP de NiceCatch), los datos (OBS) y la nube
+(ECS). El modelo de lenguaje es el único componente externo mientras MaaS no esté habilitado para LATAM.
+
+## Estado al 13/12 (ECS `nicecatch-nexent`, LA-Sao Paulo1)
+
+Funciona: Nexent v2.9.2, modelo DeepSeek V4.1 Flash («Available»), MCP `nicecatch` con sus 8 herramientas,
+agente «Asistente NiceCatch» publicado (v1). Por ahora usa los **datos de prueba** del servidor MCP
+(`datos_de_prueba.py`, una semana inventada): no son alertas reales. Capturas 18 a 21 en
+`docs/evidencias/capturas`.
+
+Lo que encontramos y cómo lo resolvimos:
+
+| Problema | Causa | Solución |
+| --- | --- | --- |
+| La web dice «Backend unavailable» | `git clone` baja la rama `develop`, cuyo compose no coincide con las imágenes publicadas v2.9.2 (la web busca el backend en `localhost:5010`) | Clonar el tag: `git clone --branch v2.9.2 ...` y volver a desplegar |
+| MaaS: «ModelArts.8241: Country/region not supported for this service» | MaaS solo existe en CN-Hong Kong y no está habilitado para el país de la cuenta (también falta en AP-Singapore) | Modelo DeepSeek por su API (`https://api.deepseek.com/v1`, `deepseek-flash`); ~USD 2 de saldo alcanzan para pruebas y video |
+| `suadmin` no puede crear agentes | En Nexent el superadministrador solo administra tenants | Código de invitación de administrador para «Default Tenant»; registro con `contacto.nicecatch@gmail.com` |
+| El agente responde «Internal server error» | Bug de v2.9.2: `RUNTIME_PARALLEL_EXECUTOR_TIMEOUT_SECONDS` queda guardado como `120.0` y el agente exige un entero (`ValidationError` en `ParallelExecutorBinding`) | Guardarlo como `120` en `nexent.sys_configuration_t` y reiniciar `nexent-config` y `nexent-runtime` (comando abajo) |
+
+```
+docker exec nexent-postgresql psql -U root -d nexent -c "update nexent.sys_configuration_t set configuration_value='120'::jsonb where configuration_key='RUNTIME_PARALLEL_EXECUTOR_TIMEOUT_SECONDS' and delete_flag='N';"
+docker restart nexent-config nexent-runtime
+```
 
 ## Antes de empezar
 
@@ -26,7 +50,7 @@ Ninguna clave va al repo, a Drive ni al chat.
 En Git Bash:
 
 ```
-git clone https://github.com/ModelEngine-Group/nexent.git
+git clone --branch v2.9.2 https://github.com/ModelEngine-Group/nexent.git
 cd nexent
 bash deploy.sh docker
 ```
@@ -34,8 +58,10 @@ bash deploy.sh docker
 - Componentes: dejar los que vienen por defecto.
 - Política de puertos: elegir **production** (no expone la base de datos en la PC).
 - Al terminar, abrir `http://localhost:3000`.
-- Entrar como `suadmin@nexent.com` y **cambiar la contraseña por defecto** en el primer ingreso.
-- Crear un tenant «NiceCatch» y entrar con su administrador (así lo pide Nexent para configurar modelos).
+- Entrar como `suadmin@nexent.com` (contraseña inicial `Nexent@123`, cambiarla).
+- Tenant Resources → Default Tenant → Invitations → código de tipo **Admin**, 1 uso.
+- Cerrar sesión → Register con ese código: esa cuenta es la que crea modelos, MCP y agentes.
+- Aplicar el arreglo del `120.0` de la tabla de arriba antes de probar el agente.
 
 ## Paso 2 · Usuario de solo lectura para OBS
 
@@ -81,7 +107,7 @@ python nube/mcp_server/server.py --http --host 0.0.0.0 --port 8765 --solo-lectur
 - En solo lectura no hacen falta los contactos ni el token de Telegram: el servidor no puede mandar nada.
 - Las claves quedan solo en esa ventana de PowerShell: al cerrarla, se borran.
 
-## Paso 4 · Modelo de MaaS en Nexent
+## Paso 4 · Modelo en Nexent (MaaS cuando esté habilitado; hoy DeepSeek)
 
 Model Management → Add Custom Model → Large Language Model:
 
@@ -93,10 +119,15 @@ Model Management → Add Custom Model → Large Language Model:
 
 Verify → Add. Después, Configure System Models → Base Model → ese modelo.
 
+Mientras MaaS rechace la cuenta (ModelArts.8241): Model Name `deepseek-flash`, URL
+`https://api.deepseek.com/v1`, alias «DeepSeek V4.1 Flash (API DeepSeek; en produccion: Huawei MaaS)» y una
+API key de platform.deepseek.com (la crea y la pega Magalí; nunca en el repo ni en el chat).
+
 ## Paso 5 · Herramientas MCP y agente
 
 1. Agent Development → Create Agent.
-2. Select Tools → MCP Config → Server name `nicecatch`, Server URL `http://host.docker.internal:8765/mcp` → + Add.
+2. Select Tools → MCP Config → Server name `nicecatch`, Server URL `http://host.docker.internal:8765/mcp`
+   (en el ECS: `http://192.168.0.60:8765/mcp`, la IP privada) → + Add.
 3. Refresh Tools y marcar las 8 herramientas de `nicecatch`.
 4. Datos del agente: nombre «Asistente NiceCatch», variable `asistente_nicecatch`, modelo de MaaS, pasos máximos 6.
 5. En «Describe how should this agent work», pegar el texto de abajo y tocar Generate Agent; revisar que el

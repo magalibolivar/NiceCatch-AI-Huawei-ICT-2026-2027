@@ -19,5 +19,9 @@
 | 15 | 15_ecs_nexent_topologia.jpg | ECS `nicecatch-nexent` (13/12) para el agente en ModelEngine Nexent: 4 vCPU / 8 GiB por uso, Ubuntu 22.04, grupo de seguridad propio (solo el puerto 3000 desde una IP), EIP por tráfico, borrado programado el 20/12 |
 | 16 | 16_functiongraph_v17_prueba_panel_200.jpg | FunctionGraph v17 (con /ajustes) desplegada: evento «panel-pagina» → «Execution successful», statusCode 200 y cabeceras de seguridad |
 | 17 | 17_telegram_ajustes_resumen.jpg | Bot en producción (FunctionGraph v17, 12/12 23:27): la titular manda `/ajustes` y ve la hora y las partes del resumen de la mañana con botones (−1 h / +1 h, recordatorios, clima, movimiento, noche, apagar) |
+| 18 | 18_nexent_herramientas_mcp_nicecatch.jpg | Nexent v2.9.2 en el ECS (13/12): el MCP `nicecatch` en solo lectura con sus 8 herramientas seleccionadas para el agente |
+| 19 | 19_nexent_agente_que_paso_hoy.jpg | «Asistente NiceCatch» (DeepSeek V4.1 Flash + MCP) responde «¿Qué pasó hoy con mamá?» llamando a 5 herramientas en paralelo. **Datos de prueba**, no alertas reales |
+| 20 | 20_nexent_agente_limites.jpg | Mismo agente: no da consejos de medicación y no puede pausar el collar (solo lectura; remite al bot de Telegram) |
+| 21 | 21_nexent_agente_publicado.jpg | Agente publicado (v1) con su enlace y el acceso por API de Nexent |
 
 Copia en Drive: 04 Resultados / Capturas de la nube (ModelArts y FunctionGraph).

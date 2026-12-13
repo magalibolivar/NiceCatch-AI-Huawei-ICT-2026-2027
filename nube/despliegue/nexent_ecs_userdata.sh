@@ -14,9 +14,12 @@ systemctl enable --now docker
 docker version && docker compose version
 
 # 1) ModelEngine Nexent (puertos en modo production: solo la web queda expuesta en el ECS)
-git clone --depth 1 https://github.com/ModelEngine-Group/nexent.git /opt/nexent
+git clone --depth 1 --branch v2.9.2 https://github.com/ModelEngine-Group/nexent.git /opt/nexent
 cd /opt/nexent
 yes "" | bash deploy.sh docker --defaults --port-policy production || echo "NEXENT_DEPLOY_FALLO"
+# Bug de v2.9.2: el timeout del ejecutor paralelo queda como 120.0 y el agente exige un entero.
+docker exec nexent-postgresql psql -U root -d nexent -c "update nexent.sys_configuration_t set configuration_value='120'::jsonb where configuration_key='RUNTIME_PARALLEL_EXECUTOR_TIMEOUT_SECONDS' and delete_flag='N';" || echo "ARREGLO_TIMEOUT_FALLO"
+docker restart nexent-config nexent-runtime || true
 
 # 2) Servidor MCP de NiceCatch (solo lectura, datos de prueba) como servicio
 git clone --depth 1 https://github.com/magalibolivar/NiceCatch-AI-Huawei-ICT-2026-2027.git /opt/nicecatch/repo
