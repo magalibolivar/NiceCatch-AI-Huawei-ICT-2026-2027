@@ -1,33 +1,25 @@
-# NiceCatch: despliegue de la landing
+# NiceCatch: publicación automática de la landing
 
-La landing se edita en `web/`. Cloudflare Workers Builds publica solo su salida estática. Este repositorio no contiene tokens de Cloudflare para este flujo. El panel privado, Telegram, IoTDA y OBS quedan fuera.
+La landing se edita en `web/`. **GitHub Actions** publica solo los archivos de `deploy/landing/dist/` en el Worker existente **nicecatch-landing**. El panel privado, Telegram, IoTDA y OBS quedan fuera. No hace falta conectar Git repository en Cloudflare; no dejar habilitados dos sistemas de despliegue.
+
+## Configuración única
+
+1. En Cloudflare: **Workers & Pages → nicecatch-landing → Settings → Builds → API token for external CI/CD**. Generar un token limitado a este Worker. El deploy no administra rutas ni dominios: se dejan en **Domains & Routes**.
+2. En GitHub: **Settings → Secrets and variables → Actions**. Crear el **repository secret** `CLOUDFLARE_API_TOKEN` con el token, y la **repository variable** `CLOUDFLARE_ACCOUNT_ID` con el ID de la cuenta de Cloudflare. No guardar el token en archivos ni compartirlo por chat.
+3. Fusionar el workflow `.github/workflows/landing-cloudflare.yml` a `main`. Ese cambio dispara el primer despliegue. Comprobar el resultado en **GitHub → Actions → NiceCatch landing**.
 
 ## Trabajo diario
 
-1. Editar `web/index.html`, `web/app.js` o `web/assets/`. Si cambia texto bilingüe, actualizar la traducción en `web/en_textos.py` y regenerar `web/en.js` con `python web/en_textos.py` desde la raíz.
-2. Abrir un PR para ver la vista previa si está habilitada. Al integrar a `main` (o subir un cambio directamente a `main` con permiso), Cloudflare publica la landing.
-3. Abrir el despliegue en Cloudflare y verificar dominio personalizado y `workers.dev`. El despliegue no debe tocar la asignación de dominios existente.
-
-## Configuración única en Cloudflare
-
-En el Worker **existente** `nicecatch-landing`: **Settings → Builds → Connect → GitHub**. Quien pueda configurar la cuenta de Cloudflare y sea dueño de la cuenta GitHub donde está el repo debe hacer la conexión. En GitHub autorizar la app **Cloudflare Workers & Pages** y otorgar acceso **solo a este repo**. Para un repo personal ajeno, ser colaborador no hace que aparezca en el selector.
-
-| Opción | Valor |
-| --- | --- |
-| Rama de producción | `main` |
-| Root directory | Vacío (raíz) |
-| Build command | `node deploy/landing/build.mjs` |
-| Deploy command | `npx wrangler@4 deploy --config deploy/landing/wrangler.jsonc` |
-| Paths a observar | `web/**`, `deploy/landing/**` |
-| Preview command (opcional) | `npx wrangler@4 versions upload --config deploy/landing/wrangler.jsonc` |
-
-Las vistas previas pueden ser públicas si no se protegen por separado. Mantener los dominios personalizados en **Domains & Routes**; este Wrangler conserva `workers.dev` y no redefine rutas.
+- Editar `web/` en una rama y abrir un PR. El PR valida el build y **no recibe el token de despliegue ni publica una vista previa**.
+- Al fusionar a `main`, se publica si cambiaron `web/**`, `deploy/landing/**` o el workflow. No se publica por cambios solo de firmware.
+- El flujo permite un disparo manual desde **Actions → NiceCatch landing → Run workflow**. Solo `main` puede publicar.
+- Revisar los resultados y, ante una regresión, revertir el cambio en `main`. El flujo comprueba que respondan [nicecatch.mmcloud.dev](https://nicecatch.mmcloud.dev/) y el [enlace workers.dev](https://nicecatch-landing.montiel-matias.workers.dev/).
 
 ## Validar sin publicar
 
 ```sh
 node deploy/landing/build.mjs
-npx wrangler@4 deploy --config deploy/landing/wrangler.jsonc --dry-run
+npm exec --yes --package=wrangler@4.173.1 -- wrangler deploy --config deploy/landing/wrangler.jsonc --dry-run
 ```
 
-Se sube solo `deploy/landing/dist/`. Se preservan la demo, ES/EN y los videos; no se publican la herramienta de traducción, el firmware ni el backend. Los enlaces al panel privado se excluyen hasta que tenga su propia URL.
+El build conserva ES/EN, los videos y la demo pública. No incluye el panel privado, el repositorio entero ni la herramienta de traducción. Para corregir traducciones del HTML, actualizar `web/en_textos.py` y regenerar `web/en.js` con `python web/en_textos.py`.
