@@ -65,3 +65,10 @@ actual contra IA ajustada, sobre personas y sesiones que no se usaron para entre
 ## Equipo
 
 Matías Montiel, María Florencia Rossi, Magali Bolivar — UAI.
+
+## Licencia
+
+El código y la documentación de este repositorio están bajo la licencia MIT (ver `LICENSE`).
+Los datasets de terceros (por ejemplo FallAllD) y los datos derivados de ellos que se incluyen para
+la demo y las pruebas conservan su propia licencia. Los videos y fotos de `web/assets/` son del equipo
+y se usan para la página del proyecto.
