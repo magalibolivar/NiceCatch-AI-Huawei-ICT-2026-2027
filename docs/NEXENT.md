@@ -53,8 +53,11 @@ Ninguna clave va al repo, a Drive ni al chat.
 FunctionGraph `nicecatch` (13/12): `MAAS_BASE_URL=https://api.deepseek.com/v1`, `MAAS_MODEL=deepseek-flash` y
 `MAAS_API_KEY` con una clave propia de DeepSeek (`telegram-nicecatch`, la pega Magalí). Probado: responde
 preguntas libres con los datos reales de OBS (captura 23). Cuando MaaS se habilite, se cambian solo esas tres
-variables. Pendiente: encriptar `MAAS_API_KEY` en la consola («Encrypt» de esa fila, sin KMS) y que el mensaje
-de error del bot no muestre el texto crudo de la API.
+variables. `MAAS_API_KEY` quedó encriptada con AES (como el token del bot), sin KMS. Pendiente: que el mensaje de error
+del bot no muestre el texto crudo de la API.
+
+El ECS `nicecatch-nexent` quedó **apagado** (13/12 02:10): no cobra CPU ni memoria, solo el disco. Se borra
+solo el 20/12. Toma provisoria de la escena 6 y grabación de pantalla de Magalí en Drive (02 Entrega).
 
 ## Paso 1 · Instalar Nexent
 

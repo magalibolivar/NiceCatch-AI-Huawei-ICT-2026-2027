@@ -1,5 +1,9 @@
 # FunctionGraph v18 — aviso de desconexión del collar y del receptor (B1, 13-12-2026)
 
+**Estado (13/12 02:11): desplegada en producción.** Falta solo la regla de IoTDA, que se crea el día que se
+contrate IoTDA (todavía no hay instancia: la unidad gratis está agotada en Sao Paulo y la paga se contrata
+cuando el collar esté armado, ver `nube/despliegue/DESPLIEGUE_2026-12-08.md`).
+
 ## Por qué
 
 La Planificación Estratégica (estrategia DA, debilidad D3) marca que sin este aviso NiceCatch no puede decir
@@ -39,3 +43,17 @@ nadie y nadie se entera.
 4. Validar: evento de prueba con
    `{"resource":"device.status","event":"update","notify_data":{"header":{"device_id":"prueba"},"body":{"status":"ONLINE"}}}`
    → responde `"type": "device.status"`.
+
+## Despliegue en producción (13/12/2026)
+
+- Se cargó `functiongraph_v18.zip` desde la PC (Code → Upload → Local ZIP). Antes se comprobó que el ZIP es
+  idéntico, archivo por archivo, al paquete que genera hoy `nube/make_packages.py` (27 archivos).
+  Última actualización de la función: 13/12/2026 02:11:09.
+- Prueba `panel-pagina` → «Execution successful», statusCode 200 (captura 24).
+- Prueba nueva `estado-dispositivo` (`device.status`, ONLINE, dispositivo `prueba-b1`) →
+  `{"device_id": "prueba-b1", "type": "device.status", "conectado": true, "aviso": []}` (captura 25).
+  Se usó ONLINE y no OFFLINE a propósito: con OFFLINE, a los 10 min el temporizador habría mandado un aviso
+  real 📡 por Telegram por un dispositivo de prueba.
+- El bot siguió respondiendo después del cambio (asistente con DeepSeek y comandos).
+- Pendiente: regla de IoTDA «estado del dispositivo → FunctionGraph» cuando exista la instancia de IoTDA, y
+  la prueba con el receptor real (apagarlo y esperar el aviso).
