@@ -1,6 +1,6 @@
-# Evidencias NiceCatch (2026-12-12 22:33:38 -0300)
+# Evidencias NiceCatch (2026-12-12 22:40:31 -0300)
 
-Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **549/549** verificaciones.
+Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **550/550** verificaciones.
 
 | Suite | Tipo | Qué prueba | Resultado |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **54
 | nube/resiliencia | integración | el aviso sale aunque falle OBS; temporizador; webhook | 6/6 |
 | nube/metricas | unitaria + integración | métricas diarias (pasos, noche, levantadas), su base de 14 días, desvíos, resumen y aviso de inactividad | 34/34 |
 | nube/panel | unitaria + integración | Panel web: permisos por persona, link de un solo uso, sesiones, datos reales sin ceros falsos, alertas y registro de accesos | 47/47 |
-| nube/web | integración (servidor local) | Landing: archivos completos, sin restos del lienzo; servidor con CSP, videos con Range y nada fuera de web/ | 18/18 |
+| nube/web | integración (servidor local) | Landing: archivos completos, sin restos del lienzo; servidor con CSP, videos con Range y nada fuera de web/ | 19/19 |
 | collar/red_en_C | compilación + unitaria (PC) | la red en C del collar = numpy | OK |
 | collar/modelo_firmado | compilación + unitaria (PC) | paquete firmado: acepta válido, rechaza alterado/otra clave/rollback/NaN | 15/15 |
 | collar/segundo_disparador | compilación + equivalencia (PC) | disparador en C = referencia Python en los 2292 ensayos de FallAllD + casos sintéticos | 6/6 |

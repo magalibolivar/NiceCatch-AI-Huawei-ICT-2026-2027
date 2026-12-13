@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-12 22:33:38 -0300",
+ "generado": "2026-12-12 22:40:31 -0300",
  "pruebas": [
   {
    "suite": "nube/escalation",
@@ -9,7 +9,7 @@
    "passed": 92,
    "total": 92,
    "ok": true,
-   "s": 0.2,
+   "s": 0.1,
    "ultima_linea": "Dispositivo: collar-1"
   },
   {
@@ -31,7 +31,7 @@
    "passed": 10,
    "total": 10,
    "ok": true,
-   "s": 0.1,
+   "s": 0.2,
    "ultima_linea": "RESULTADO: OK (10/10)"
   },
   {
@@ -42,7 +42,7 @@
    "passed": 44,
    "total": 44,
    "ok": true,
-   "s": 1.6,
+   "s": 1.9,
    "ultima_linea": "Dispositivo: nicecatch-master-001"
   },
   {
@@ -75,7 +75,7 @@
    "passed": 16,
    "total": 16,
    "ok": true,
-   "s": 0.1,
+   "s": 0.2,
    "ultima_linea": "RESULTADO: OK (16/16)"
   },
   {
@@ -119,7 +119,7 @@
    "passed": 47,
    "total": 47,
    "ok": true,
-   "s": 1.0,
+   "s": 1.2,
    "ultima_linea": "RESULTADO: OK (47/47)"
   },
   {
@@ -127,8 +127,8 @@
    "tipo": "integración (servidor local)",
    "que_prueba": "Landing: archivos completos, sin restos del lienzo; servidor con CSP, videos con Range y nada fuera de web/",
    "rc": 0,
-   "passed": 18,
-   "total": 18,
+   "passed": 19,
+   "total": 19,
    "ok": true,
    "s": 0.6,
    "ultima_linea": "GET /panel/api/yo -> 401"
@@ -141,7 +141,7 @@
    "passed": null,
    "total": null,
    "ok": true,
-   "s": 0.3,
+   "s": 0.4,
    "ultima_linea": "OK"
   },
   {
@@ -152,7 +152,7 @@
    "passed": 15,
    "total": 15,
    "ok": true,
-   "s": 0.6,
+   "s": 0.4,
    "ultima_linea": "RESULTADO: OK (15/15)"
   },
   {
@@ -163,7 +163,7 @@
    "passed": 6,
    "total": 6,
    "ok": true,
-   "s": 13.0,
+   "s": 13.3,
    "ultima_linea": "RESULTADO: OK (6/6)"
   },
   {
@@ -174,7 +174,7 @@
    "passed": 11,
    "total": 11,
    "ok": true,
-   "s": 0.8,
+   "s": 0.7,
    "ultima_linea": "RESULTADO: OK (11/11)"
   },
   {
@@ -185,7 +185,7 @@
    "passed": 30,
    "total": 30,
    "ok": true,
-   "s": 0.8,
+   "s": 0.6,
    "ultima_linea": "RESULTADO: OK (30/30)"
   },
   {
@@ -229,7 +229,7 @@
    "passed": 11,
    "total": 11,
    "ok": true,
-   "s": 14.2,
+   "s": 14.4,
    "ultima_linea": "RESULTADO: OK (11/11)"
   },
   {

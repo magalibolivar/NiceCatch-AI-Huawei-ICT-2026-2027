@@ -46,6 +46,7 @@ def test_pagina():
     check("página: sin restos del lienzo (/_blob/, .dc.html)", "/_blob/" not in html and ".dc.html" not in html)
     check("página: sin textos a completar entre corchetes", not re.findall(r"\[[A-ZÁÉÍÓÚ ]{4,}\]", html + js))
     check("página: los botones de acceso van al panel real", 'href="/panel/"' in html)
+    check("página: contacto al mail del equipo", html.count('href="mailto:contacto.nicecatch@gmail.com"') >= 2)
     check("página: sin scripts en línea (CSP sin unsafe-inline para scripts)",
           not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html))
     check("página: sin menciones a «hecho con IA» en los videos", not re.search(r"generad[oa] con IA|Kling", html + js, re.I))

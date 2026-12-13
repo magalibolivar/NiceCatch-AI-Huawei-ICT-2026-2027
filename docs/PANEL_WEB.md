@@ -121,5 +121,5 @@ Se crea un disparador «API Gateway (Dedicated)» en la función, con la ruta `/
 - **Escrituras simultáneas:** el estado del panel es un JSON en OBS sin bloqueo. Si la función y el servidor escriben en el mismo instante, se puede perder un registro de acceso o un link. Para el prototipo alcanza; si crece, conviene una base de datos.
 - **Sin vista de demo:** el panel no muestra datos ficticios. Si el collar no mandó datos, lo dice.
 - **La landing** sale del diseño de Claude Design (tablero «Landing»). Si se cambia el diseño, hay que volver a exportarla a `web/`. La versión en inglés está incompleta y lo avisa.
-- **Contacto:** los botones «Escribirnos» y «Contacto» llevan al repositorio hasta que el equipo defina un mail público.
+- **Contacto:** los botones «Escribirnos» y «Contacto» escriben a contacto.nicecatch@gmail.com, la cuenta del equipo.
 - **La titular** entra igual que todos, con `/panel` en su chat privado. Si no usa Telegram, alguien de confianza la ayuda desde su celular.
