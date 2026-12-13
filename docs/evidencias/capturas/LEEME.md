@@ -18,5 +18,6 @@
 | 14 | 14_telegram_grupo_familia_aviso.jpg | Grupo «Familia de prueba NiceCatch» (G7, 12/12): `NICECATCH_CONTACTS` con el grupo primero y Magalí segunda; aviso real de una ventana de demo (`caida_rescatada_ia`, collar-demo): «Posible caída (la detectó la IA; el collar no la confirmó)», 99,8 %, con «Lo atiendo» y «Resuelto». 1,3 s en FunctionGraph |
 | 15 | 15_ecs_nexent_topologia.jpg | ECS `nicecatch-nexent` (13/12) para el agente en ModelEngine Nexent: 4 vCPU / 8 GiB por uso, Ubuntu 22.04, grupo de seguridad propio (solo el puerto 3000 desde una IP), EIP por tráfico, borrado programado el 20/12 |
 | 16 | 16_functiongraph_v17_prueba_panel_200.jpg | FunctionGraph v17 (con /ajustes) desplegada: evento «panel-pagina» → «Execution successful», statusCode 200 y cabeceras de seguridad |
+| 17 | 17_telegram_ajustes_resumen.jpg | Bot en producción (FunctionGraph v17, 12/12 23:27): la titular manda `/ajustes` y ve la hora y las partes del resumen de la mañana con botones (−1 h / +1 h, recordatorios, clima, movimiento, noche, apagar) |
 
 Copia en Drive: 04 Resultados / Capturas de la nube (ModelArts y FunctionGraph).
