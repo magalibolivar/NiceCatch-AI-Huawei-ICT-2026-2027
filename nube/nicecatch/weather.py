@@ -34,6 +34,17 @@ WMO = {0: "despejado", 1: "mayormente despejado", 2: "parcialmente nublado", 3: 
        85: "nevadas aisladas", 86: "nevadas fuertes", 95: "tormenta", 96: "tormenta con granizo",
        99: "tormenta fuerte con granizo"}
 
+def emoji_clima(estado: str) -> str:
+    """Un emoji según el estado del cielo (texto de WMO)."""
+    e = (estado or "").lower()
+    for clave, emo in (("tormenta", "⛈️"), ("granizo", "🧊"), ("nev", "❄️"), ("chaparr", "🌧️"), ("lluvia", "🌧️"),
+                       ("llovizna", "🌦️"), ("niebla", "🌫️"), ("parcialmente", "⛅"), ("mayormente", "🌤️"),
+                       ("despejado", "☀️"), ("nublado", "☁️")):
+        if clave in e:
+            return emo
+    return "🌡️"
+
+
 HOT_C, COLD_C, RAIN_PCT, HUMID_PCT, WIND_KMH = 32, 5, 60, 80, 45
 
 
@@ -137,16 +148,15 @@ class Weather:
         """Una línea para el resumen de la mañana."""
         f = self.forecast(1)
         if "error" in f:
-            return "Clima: no disponible ahora."
-        parts = []
+            return "🌡️ Clima: no disponible ahora."
         now = f.get("ahora") or {}
+        t = f["dias"][0] if f["dias"] else None
+        lines = [f"{emoji_clima(t['estado']) if t else '🌡️'} Clima en {f['lugar']}" + (f": {t['estado']}" if t else "")]
         if now:
-            parts.append(f"ahora {now['temperatura_c']:.0f} °C, humedad {now['humedad_pct']:.0f} %")
-        if f["dias"]:
-            t = f["dias"][0]
-            parts.append(f"{t['estado']}, máx {t['maxima_c']:.0f} / mín {t['minima_c']:.0f} °C, "
-                         f"lluvia {t['prob_lluvia_pct'] or 0:.0f} %")
+            lines.append(f"🌡️ Ahora {now['temperatura_c']:.0f} °C · 💧 humedad {now['humedad_pct']:.0f} %")
+        if t:
+            lines.append(f"🔺 Máx {t['maxima_c']:.0f} °C · 🔻 mín {t['minima_c']:.0f} °C · ☔ lluvia {t['prob_lluvia_pct'] or 0:.0f} %")
             marks = list(dict.fromkeys(t["marcas"] + now.get("marcas", [])))
             if marks:
-                parts.append("ojo: " + ", ".join(marks))
-        return f"Clima en {f['lugar']}: " + "; ".join(parts) + "."
+                lines.append("⚠️ Ojo: " + ", ".join(marks))
+        return "\n".join(lines)

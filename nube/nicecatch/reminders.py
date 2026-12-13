@@ -28,6 +28,7 @@ from typing import Callable
 TYPES = {"turno": (24 * 3600, 2 * 3600), "medicacion": (0,), "otro": (0,)}
 REPEAT = {"no": None, "diario": timedelta(days=1), "semanal": timedelta(days=7)}
 GRACE_S = 6 * 3600  # si la función estuvo caída, un aviso atrasado más de esto ya no se manda
+DIGEST_VENTANA_H = 2  # el resumen sale entre la hora configurada y 2 h después
 KEEP_AFTER_S = 3600  # un recordatorio que no se repite se borra 1 h después de su hora
 MAX_ITEMS = 100
 DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
@@ -171,12 +172,14 @@ class Reminders:
         return out
 
     def daily_digest(self, hour: int | None, weather_line: Callable[[], str] | None = None) -> str | None:
-        """Resumen de la mañana, una vez por día a partir de `hour` (hora local)."""
+        """Resumen de la mañana, una vez por día entre `hour` y `hour` + DIGEST_VENTANA_H (hora local).
+        Fuera de esa ventana no sale: si la función estuvo caída o se configuró tarde, no llega un
+        «Buen día» a la noche; se manda al día siguiente."""
         if hour is None:
             return None
         now = self.clock()
         local = datetime.fromtimestamp(now, self.tz)
-        if local.hour < hour:
+        if not hour <= local.hour < hour + DIGEST_VENTANA_H:
             return None
         data = self._load()
         today = self._local_date(now)
@@ -185,14 +188,15 @@ class Reminders:
         data["digest_date"] = today
         self.store.save(data)
         todays = [r for r in self.list() if self._local_date(r["cuando"]) == today]
-        lines = [f"Buen día. Hoy {DIAS[local.weekday()]} {local:%d/%m}:"]
+        lines = [f"☀️ ¡Buen día! Hoy es {DIAS[local.weekday()]} {local:%d/%m}", ""]
         if todays:
-            lines += [f"· {datetime.fromtimestamp(r['cuando'], self.tz):%H:%M} {r['texto']}" for r in todays]
+            lines.append("🗓️ Para hoy:")
+            lines += [f"• {datetime.fromtimestamp(r['cuando'], self.tz):%H:%M} {r['texto']}" for r in todays]
         else:
-            lines.append("· Sin turnos ni recordatorios cargados.")
+            lines.append("🗓️ Sin turnos ni recordatorios cargados para hoy.")
         if weather_line:
             try:
-                lines.append(weather_line())
+                lines += ["", weather_line()]
             except Exception:
                 pass
         return "\n".join(lines)

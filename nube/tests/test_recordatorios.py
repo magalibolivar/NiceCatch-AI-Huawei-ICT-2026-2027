@@ -155,8 +155,12 @@ def test_digest():
     txt = rem.daily_digest(8, lambda: "Clima en Buenos Aires: 30 °C.")
     check("resumen: trae los de hoy y el clima", txt and "11:00 Turno traumatólogo" in txt
           and "oculista" not in txt and "Clima" in txt, repr(txt))
-    clk.t = at(2026, 12, 3, 12)
+    clk.t = at(2026, 12, 3, 9, 30)
     check("resumen: una sola vez por día", rem.daily_digest(8) is None)
+    rem2 = Reminders(MemoryStore(), BA, Clock(at(2026, 12, 3, 22, 20)))
+    check("resumen: fuera de la ventana (22:20) no manda un «Buen día»", rem2.daily_digest(8) is None)
+    rem2.clock.t = at(2026, 12, 4, 9, 59)
+    check("resumen: dentro de la ventana (9:59) sí manda", bool(rem2.daily_digest(8)))
     clk.t = at(2026, 12, 4, 8, 5)
     txt = rem.daily_digest(8, lambda: 1 / 0)
     check("resumen: al otro día vuelve, y si el clima falla sale igual", txt and "Sin turnos" in txt)
@@ -174,7 +178,7 @@ def test_weather():
           and "humedad alta" in f["ahora"]["marcas"] and "frío" in f["dias"][1]["marcas"])
     check("clima: pide forecast_days y timezone=auto", "forecast_days=2" in calls[0] and "timezone=auto" in calls[0])
     line = w.short_text()
-    check("clima: línea corta para el resumen", line.startswith("Clima en") and "ojo: mucho calor" in line, line)
+    check("clima: línea corta para el resumen", "Clima en" in line and "Ojo: mucho calor" in line, line)
     calls = []
     w = Weather("Rosario", fetch=fake_meteo(calls))
     f = w.forecast()
@@ -240,7 +244,7 @@ def test_agent():
     out = a.reply("111", "/recordatorios", "Hija")
     check("/recordatorios: lista con fecha e id", "cardióloga" in out and "pastilla" in out and "[r1]" in out, out)
     out = a.reply("111", "/clima", "Hija")
-    check("/clima: una línea", out.startswith("Clima en Buenos Aires"), out)
+    check("/clima: una línea", "Clima en Buenos Aires" in out, out)
     check("/ayuda: menciona recordatorios y clima", "/recordatorios" in a.reply("111", "/ayuda") and "/clima" in a.reply("111", "/ayuda"))
 
     r = tools.borrar_recordatorio("r1")

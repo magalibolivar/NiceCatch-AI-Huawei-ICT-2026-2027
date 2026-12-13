@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-12 22:06:47 -0300",
+ "generado": "2026-12-12 22:22:19 -0300",
  "pruebas": [
   {
    "suite": "nube/escalation",
@@ -42,7 +42,7 @@
    "passed": 44,
    "total": 44,
    "ok": true,
-   "s": 2.1,
+   "s": 1.6,
    "ultima_linea": "Dispositivo: nicecatch-master-001"
   },
   {
@@ -50,11 +50,11 @@
    "tipo": "integración",
    "que_prueba": "recordatorios y clima",
    "rc": 0,
-   "passed": 51,
-   "total": 51,
+   "passed": 53,
+   "total": 53,
    "ok": true,
    "s": 0.1,
-   "ultima_linea": "RESULTADO: OK (51/51)"
+   "ultima_linea": "RESULTADO: OK (53/53)"
   },
   {
    "suite": "nube/despliegue",
@@ -64,7 +64,7 @@
    "passed": 74,
    "total": 74,
    "ok": true,
-   "s": 1.3,
+   "s": 1.5,
    "ultima_linea": "RESULTADO: OK (74/74)"
   },
   {
@@ -108,7 +108,7 @@
    "passed": 34,
    "total": 34,
    "ok": true,
-   "s": 2.9,
+   "s": 2.8,
    "ultima_linea": "RESULTADO: OK (34/34)"
   },
   {
@@ -130,7 +130,7 @@
    "passed": null,
    "total": null,
    "ok": true,
-   "s": 0.3,
+   "s": 0.2,
    "ultima_linea": "OK"
   },
   {
@@ -152,7 +152,7 @@
    "passed": 6,
    "total": 6,
    "ok": true,
-   "s": 12.3,
+   "s": 13.2,
    "ultima_linea": "RESULTADO: OK (6/6)"
   },
   {
@@ -163,7 +163,7 @@
    "passed": 11,
    "total": 11,
    "ok": true,
-   "s": 0.7,
+   "s": 0.8,
    "ultima_linea": "RESULTADO: OK (11/11)"
   },
   {
@@ -197,7 +197,7 @@
    "total": null,
    "ok": true,
    "s": 0.1,
-   "ultima_linea": "[SALTEADO] falta /home/claude/guardlife-ai-huawei-ict-2026-2027/dataset/convertido/fallalld_neck_full_100hz.npz"
+   "ultima_linea": "[SALTEADO] falta /home/claude/fw2/dataset/convertido/fallalld_neck_full_100hz.npz"
   },
   {
    "suite": "modelo/calibrar_metricas",
@@ -218,7 +218,7 @@
    "passed": 11,
    "total": 11,
    "ok": true,
-   "s": 14.4,
+   "s": 14.5,
    "ultima_linea": "RESULTADO: OK (11/11)"
   },
   {

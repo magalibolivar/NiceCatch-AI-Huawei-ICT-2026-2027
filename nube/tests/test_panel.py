@@ -105,7 +105,7 @@ def test_personas_y_link():
     l2 = p.crear_link("222", "private")
     reloj.t += LINK_TTL_S + 1
     check("link: vence a los 15 minutos", not p.canjear(l2["token"])["ok"])
-    check("link: texto del bot sin URL configurada lo dice", "NICECATCH_PANEL_URL" in mensaje_link(l1, ""))
+    check("link: texto del bot sin URL configurada lo dice", "todavía no está publicado" in mensaje_link(l1, ""))
     check("link: texto del bot con el token en el fragmento",
           "https://x.com/panel/entrar#" + l1["token"] in mensaje_link(l1, "https://x.com/panel"))
 

@@ -1,6 +1,6 @@
-# Evidencias NiceCatch (2026-12-12 22:06:47 -0300)
+# Evidencias NiceCatch (2026-12-12 22:22:19 -0300)
 
-Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **529/529** verificaciones.
+Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **531/531** verificaciones.
 
 | Suite | Tipo | Qué prueba | Resultado |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **52
 | nube/politica | unitaria | quién decide (collar nunca silenciado) | 13/13 |
 | nube/red | unitaria | red en numpy, invariancia a la rotación | 10/10 |
 | nube/agente | integración | agente y servidor MCP | 44/44 |
-| nube/recordatorios | integración | recordatorios y clima | 51/51 |
+| nube/recordatorios | integración | recordatorios y clima | 53/53 |
 | nube/despliegue | integración | configuración y scripts de despliegue | 74/74 |
 | nube/exportar | integración | exportación de ventanas etiquetadas | 16/16 |
 | nube/ciclo | integración | compuerta, sombra, aprobación firmada, promoción y rollback | 15/15 |

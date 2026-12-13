@@ -290,24 +290,24 @@ def texto_resumen(inf: dict, quien: str = "") -> str | None:
         return None
     d = datetime.strptime(h["fecha"], "%Y-%m-%d")
     dias = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
-    lineas = [f"Movimiento del {dias[d.weekday()]} {d:%d/%m}{' de ' + quien if quien else ''}:"]
+    lineas = [f"🚶 Movimiento del {dias[d.weekday()]} {d:%d/%m}{' de ' + quien if quien else ''}:"]
     if h["horas_con_collar"] >= 1:
         cad = f" · camina a ~{h['cadencia_pasos_min']} pasos/min" if h.get("cadencia_pasos_min") else ""
-        lineas.append(f"· {_miles(h['pasos'])} pasos · {_dur(h['minutos_activos'])} en movimiento{cad}")
+        lineas.append(f"👣 {_miles(h['pasos'])} pasos · ⏱️ {_dur(h['minutos_activos'])} en movimiento{cad}")
         if not h["dia_valido"]:
-            lineas.append(f"  (solo {h['horas_con_collar']:g} h con el collar puesto: el día queda incompleto)")
+            lineas.append(f"   (solo {h['horas_con_collar']:g} h con el collar puesto: el día queda incompleto)")
     if h.get("noche_valida"):
         lev = h["levantadas_noche"]
-        lineas.append(f"· Noche: en cama de {h['acostarse']} a {h['levantarse']} ({_dur(h['en_cama_min'])}), "
+        lineas.append(f"🛏️ Noche: en cama de {h['acostarse']} a {h['levantarse']} ({_dur(h['en_cama_min'])}), "
                       f"{'no se levantó' if lev == 0 else f'se levantó {lev} vez' if lev == 1 else f'se levantó {lev} veces'}")
     if inf["desvios"]:
-        lineas.append("Para tener en cuenta:")
-        lineas += [f"· {x}" for x in inf["desvios"]]
+        lineas.append("📌 Para tener en cuenta:")
+        lineas += [f"• {x}" for x in inf["desvios"]]
     elif inf["aprendiendo"]:
         n = max(inf["base"]["dias_dia"], inf["base"]["dias_noche"])
-        lineas.append(f"· Todavía aprendiendo su rutina ({n} de {BASE_MIN_DIAS} días).")
+        lineas.append(f"🌱 Todavía aprendiendo su rutina ({n} de {BASE_MIN_DIAS} días).")
     else:
-        lineas.append("· Todo dentro de lo habitual para sus últimos 14 días.")
+        lineas.append("✅ Todo dentro de lo habitual para sus últimos 14 días.")
     return "\n".join(lineas)
 
 

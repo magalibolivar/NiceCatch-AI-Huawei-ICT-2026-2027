@@ -174,7 +174,7 @@ def test_dia_raro():
     check("raro: más lento", "Camina más lento que su promedio (8" in d, d)
     check("raro: se movió más tarde", "Empezó a moverse más tarde" in d, d)
     txt = MET.texto_resumen(inf)
-    check("raro: el texto los lista", "Para tener en cuenta:" in txt and txt.count("· ") >= 5, "\n" + txt)
+    check("raro: el texto los lista", "Para tener en cuenta:" in txt and txt.count("• ") >= 3, "\n" + txt)
 
 
 def test_incompletos():

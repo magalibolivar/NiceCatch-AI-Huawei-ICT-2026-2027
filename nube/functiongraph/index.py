@@ -230,8 +230,8 @@ def _aviso_inactividad(esc, context) -> list[dict]:
     if estado.get("avisado"):
         return []
     quien = _env(context, "NICECATCH_PERSONA") or "la persona"
-    texto = (f"ℹ️ {quien[:1].upper() + quien[1:]} no camina desde las {inc['desde']} ({horas:g} h) y tiene el collar "
-             f"puesto. No es una alerta de caída; quizás valga la pena llamar.")
+    texto = (f"🪑 {quien[:1].upper() + quien[1:]} no camina desde las {inc['desde']} ({horas:g} h) y tiene el collar "
+             f"puesto.\nℹ️ No es una alerta de caída; quizás valga la pena llamar 📞")
     token = _env(context, "TELEGRAM_BOT_TOKEN")
     out = deliver([texto], esc.contacts, lambda chat, text: send_telegram(token, chat, text))
     estado_store.save({"avisado": now})

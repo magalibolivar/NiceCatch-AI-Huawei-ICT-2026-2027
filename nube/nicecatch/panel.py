@@ -456,13 +456,14 @@ def mensaje_link(res: dict, url_base: str) -> str:
     """Texto del bot para /panel."""
     if not res.get("ok"):
         if res.get("motivo") == "grupo":
-            return "Por seguridad, el link para entrar al panel se pide por chat privado con el bot, no en un grupo."
-        return ("Tu cuenta no tiene permiso para ver el panel. Quien usa el collar decide quién puede entrar; "
+            return ("🔒 Por seguridad, el link para entrar al panel se pide por chat privado con el bot, "
+                    "no en un grupo. Escribime /panel por privado 👋")
+        return ("🚫 Tu cuenta no tiene permiso para ver el panel. Quien usa el collar decide quién puede entrar; "
                 "si te parece un error, hablalo con ella o con el equipo.")
     if not url_base:
-        return "El panel web todavía no está publicado (falta NICECATCH_PANEL_URL)."
-    return (f"Tu link para entrar al panel:\n{url_base.rstrip('/')}/entrar#{res['token']}\n\n"
-            f"Sirve una sola vez y vence en {res['vence_min']} minutos. No lo reenvíes.")
+        return "🛠️ El panel web todavía no está publicado. En cuanto esté, este comando te va a dar el link."
+    return (f"🔐 Tu link para entrar al panel:\n{url_base.rstrip('/')}/entrar#{res['token']}\n\n"
+            f"⏳ Sirve una sola vez y vence en {res['vence_min']} minutos.\n🙅 No lo reenvíes: es solo para vos.")
 
 
 def json_body(raw) -> dict:
