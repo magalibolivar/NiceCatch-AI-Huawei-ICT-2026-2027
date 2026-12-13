@@ -70,13 +70,13 @@ En [localhost:8767](http://127.0.0.1:8767/) revisar ES/EN, los videos, la demo y
 
 ### 2. Abrir el PR y publicar
 
-1. Subir la rama y abrir un PR hacia `main`. Si las vistas previas están habilitadas, Cloudflare agrega al PR un enlace para revisar; esa vista previa no reemplaza producción.
-2. Fusionar a `main`. Cloudflare detecta los cambios de `web/**` o `deploy/landing/**`, arma la landing y la publica en el Worker existente `nicecatch-landing`. Los cambios solo de firmware, nube o de este README no deben disparar el build.
-3. En **Cloudflare → Workers & Pages → nicecatch-landing → Deployments**, comprobar que el build terminó bien y corresponde al commit fusionado. Abrir [nicecatch.mmcloud.dev](https://nicecatch.mmcloud.dev/) y el [enlace workers.dev](https://nicecatch-landing.montiel-matias.workers.dev/) y confirmar que se ve el cambio.
+1. Subir la rama y abrir un PR hacia `main`. GitHub Actions valida el build del PR sin publicar; para revisar visualmente, usá la prueba local del paso anterior.
+2. Fusionar a `main`. GitHub Actions detecta los cambios de `web/**`, `deploy/landing/**` o del workflow, arma la landing y la publica en el Worker existente `nicecatch-landing`. Los cambios solo de firmware, nube o de este README no deben disparar el build.
+3. En **GitHub → Actions → NiceCatch landing**, comprobar que el build terminó bien y corresponde al commit fusionado. Abrir [nicecatch.mmcloud.dev](https://nicecatch.mmcloud.dev/) y el [enlace workers.dev](https://nicecatch-landing.montiel-matias.workers.dev/) y confirmar que se ve el cambio.
 
-Si no aparece un build, revisar que el Worker siga conectado al repo de NiceCatch, que la rama de producción sea `main`, que los builds estén habilitados y que la ruta editada coincida con **Watch paths**. Si el build falla, abrir su log y corregirlo en GitHub. Para deshacer un cambio publicado, revertirlo con un PR a `main` y verificar el nuevo despliegue.
+Si no aparece un build, revisar que GitHub Actions esté habilitado y que el cambio haya llegado a `main` por una ruta incluida en el workflow. Si el build falla, abrir su log y corregirlo en GitHub. Para deshacer un cambio publicado, revertirlo con un PR a `main` y verificar el nuevo despliegue.
 
-**Configuración inicial, una sola vez:** ver [los campos de Cloudflare y los comandos de build/deploy](deploy/landing/README.md). La landing pública y el panel privado tienen despliegues separados; esta guía no cambia el bot, Huawei ni los dominios.
+**Configuración inicial, una sola vez:** ver [la configuración de GitHub Actions, el token limitado y los comandos de validación](deploy/landing/README.md). La landing pública y el panel privado tienen despliegues separados; esta guía no cambia el bot, Huawei ni los dominios.
 
 ## Despliegue en Huawei Cloud
 

@@ -1,0 +1,62 @@
+name: NiceCatch landing
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'deploy/landing/**'
+      - '.github/workflows/landing-cloudflare.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'web/**'
+      - 'deploy/landing/**'
+      - '.github/workflows/landing-cloudflare.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nicecatch-landing-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  landing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - name: Check out the selected commit
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Build and validate public assets
+        run: |
+          node deploy/landing/build.mjs
+          node --check deploy/landing/dist/app.js
+          node --check deploy/landing/dist/en.js
+          npm exec --yes --package=wrangler@4.173.1 -- wrangler deploy --config deploy/landing/wrangler.jsonc --dry-run
+
+      - name: Deploy existing Worker
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Configure the repository secret CLOUDFLARE_API_TOKEN}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Configure the repository variable CLOUDFLARE_ACCOUNT_ID}"
+          npm exec --yes --package=wrangler@4.173.1 -- wrangler deploy --config deploy/landing/wrangler.jsonc
+
+      - name: Check both public addresses
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        shell: bash
+        run: |
+          for host in nicecatch.mmcloud.dev nicecatch-landing.montiel-matias.workers.dev; do
+            curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 25 "https://$host/" -o "${RUNNER_TEMP}/nicecatch-$host.html"
+            grep -q 'NiceCatch' "${RUNNER_TEMP}/nicecatch-$host.html"
+            curl --fail --silent --show-error --retry 4 --retry-all-errors --max-time 25 "https://$host/en.js" -o /dev/null
+          done
