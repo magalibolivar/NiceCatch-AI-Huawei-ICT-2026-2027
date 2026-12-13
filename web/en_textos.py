@@ -108,8 +108,8 @@ EN = {
     "Historial claro": "Clear history",
     "Hoy no: el collar necesita estar cerca del receptor de la casa para que los avisos lleguen. Salir no es un problema ni genera alertas.":
         "Not today: the pendant needs to be near the home receiver for alerts to get through. Going out is not a problem and does not trigger alerts.",
-    "Huawei Cloud: IoTDA, FunctionGraph, OBS, ModelArts, ModelArts Studio (MaaS) y LTS. Entrenamiento con MindSpore.":
-        "Huawei Cloud: IoTDA, FunctionGraph, OBS, ModelArts, ModelArts Studio (MaaS) and LTS. Training with MindSpore.",
+    "Huawei Cloud: FunctionGraph, OBS, ModelArts y ModelEngine Nexent. Entrenamiento con MindSpore. IoTDA, cuando el collar esté listo.":
+        "Huawei Cloud: FunctionGraph, OBS, ModelArts and ModelEngine Nexent. Training with MindSpore. IoTDA, once the collar is ready.",
     "IA dentro del collar": "AI inside the pendant",
     "IA en el borde": "Edge AI",
     "IA que mejora con cuidado": "AI that improves carefully",
