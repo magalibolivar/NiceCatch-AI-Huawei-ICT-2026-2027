@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-12 22:22:19 -0300",
+ "generado": "2026-12-12 22:33:38 -0300",
  "pruebas": [
   {
    "suite": "nube/escalation",
@@ -108,7 +108,7 @@
    "passed": 34,
    "total": 34,
    "ok": true,
-   "s": 2.8,
+   "s": 3.0,
    "ultima_linea": "RESULTADO: OK (34/34)"
   },
   {
@@ -123,6 +123,17 @@
    "ultima_linea": "RESULTADO: OK (47/47)"
   },
   {
+   "suite": "nube/web",
+   "tipo": "integración (servidor local)",
+   "que_prueba": "Landing: archivos completos, sin restos del lienzo; servidor con CSP, videos con Range y nada fuera de web/",
+   "rc": 0,
+   "passed": 18,
+   "total": 18,
+   "ok": true,
+   "s": 0.6,
+   "ultima_linea": "GET /panel/api/yo -> 401"
+  },
+  {
    "suite": "collar/red_en_C",
    "tipo": "compilación + unitaria (PC)",
    "que_prueba": "la red en C del collar = numpy",
@@ -130,7 +141,7 @@
    "passed": null,
    "total": null,
    "ok": true,
-   "s": 0.2,
+   "s": 0.3,
    "ultima_linea": "OK"
   },
   {
@@ -141,7 +152,7 @@
    "passed": 15,
    "total": 15,
    "ok": true,
-   "s": 0.4,
+   "s": 0.6,
    "ultima_linea": "RESULTADO: OK (15/15)"
   },
   {
@@ -152,7 +163,7 @@
    "passed": 6,
    "total": 6,
    "ok": true,
-   "s": 13.2,
+   "s": 13.0,
    "ultima_linea": "RESULTADO: OK (6/6)"
   },
   {
@@ -174,7 +185,7 @@
    "passed": 30,
    "total": 30,
    "ok": true,
-   "s": 0.7,
+   "s": 0.8,
    "ultima_linea": "RESULTADO: OK (30/30)"
   },
   {
@@ -218,7 +229,7 @@
    "passed": 11,
    "total": 11,
    "ok": true,
-   "s": 14.5,
+   "s": 14.2,
    "ultima_linea": "RESULTADO: OK (11/11)"
   },
   {
@@ -256,7 +267,7 @@
   }
  ],
  "artefactos": {
-  "nube/dist/functiongraph.zip": "6230db2a9e6de96651a191f0ff27b2a1b11f75bf7e0c3e79b8bdf60e23ca888a",
+  "nube/dist/functiongraph.zip": "c35dba8824fd45d6c456899ad19bf8f919115e1b8a0183649bdbbd76ce84bdd8",
   "nube/nicecatch/cnn.json": "3e6dad139bda4454e47606981119225affec9c61e754b0d26c171a7be88d4984",
   "pulsera/main/edge_ai_weights.h": "16adcaf432ba4101d69aeb426b369e913c4f378e748c8133ae6887990e4511fd",
   "pulsera/main/model_pubkey.h": "b5df9ce996d099ad9824f8331800e4bd95c068ea8dad99b1d462f1cd3145097d"

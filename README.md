@@ -12,6 +12,7 @@ en CoNaIISI 2026 con el nombre GuardLife. Todo lo de IA y Huawei Cloud es nuevo 
 |---|---|
 | `pulsera/` | Firmware del collar: máquina de estados de caída, **IA en el collar** (la red de MindSpore en C, `edge_ai.c`), ventana de impacto por ESP-NOW, botón SOS (3 s) |
 | `master/` | Firmware del Master: ESP-NOW ↔ USB y/o directo a Huawei Cloud IoTDA por WiFi (MQTT/TLS, cola sin Internet); ver `master/README.md` |
+| `web/` | Landing pública (se publica con el panel; ver `docs/PANEL_WEB.md`) |
 | `webapp/` | Visualizador por Web Serial y grabador de sesiones etiquetadas |
 | `dataset/` | Conversores de FallAllD y de tomas propias (los datos no se suben) |
 | `modelo/` | Entrenamiento y evaluación LOSO (árboles), resultados |
