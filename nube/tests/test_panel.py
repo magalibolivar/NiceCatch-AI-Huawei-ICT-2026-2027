@@ -12,6 +12,9 @@ Pruebas del panel web (nicecatch/panel.py y su paso por FunctionGraph). Sin red 
   6. Registro de accesos y sesiones: quién miró qué; cerrar una o todas.
   7. FunctionGraph: /panel sirve la página; canjear pone una cookie HttpOnly; sin cookie 401; /panel por
      Telegram manda el link solo en chat privado; la página no trae datos ficticios.
+  8. Unificación: las alertas siguen el permiso «alertas» del panel (sin perder nunca a todos); lo de rutina
+     (resumen, recordatorios, inactividad) va solo a chats privados con permiso de rutina; en un grupo el
+     asistente no muestra datos; sin permisos no responde; el texto de las respuestas no queda en los logs.
 
 Uso: python nube/tests/test_panel.py
 """
@@ -34,7 +37,8 @@ for k in ("NICECATCH_CONTACTS", "TELEGRAM_CHAT_ID", "MAAS_API_KEY", "TELEGRAM_BO
 
 from test_metricas import BA, MET, mem_store, t_local, un_dia  # noqa: E402
 from nicecatch.escalation import Escalator, MemoryStore  # noqa: E402
-from nicecatch.panel import LINK_TTL_S, NoEncontrado, Panel, Prohibido, mensaje_link  # noqa: E402
+from nicecatch.panel import (LINK_TTL_S, NoEncontrado, Panel, Prohibido, contactos_de_alertas,  # noqa: E402
+                             contactos_de_rutina, mensaje_link)
 
 results = {}
 
@@ -255,12 +259,76 @@ def test_functiongraph():
             index.send_telegram = orig
 
 
+def test_unificacion():
+    """8. Alertas y rutina según los permisos que decide la titular en el panel."""
+    import index
+    cs = [{"name": "Familia", "chat_id": "-5"}, {"name": "Lucía", "chat_id": "111"}, {"name": "Pedro", "chat_id": "222"}]
+    pers = {"999": {"nombre": "Ana", "rol": "titular", "alertas": True, "rutina": True},
+            "-5": {"nombre": "Familia", "rol": "grupo", "alertas": True, "rutina": False},
+            "111": {"nombre": "Lucía", "rol": "contacto", "alertas": True, "rutina": True},
+            "222": {"nombre": "Pedro", "rol": "contacto", "alertas": False, "rutina": False}}
+    check("unificar: sin alertas en el panel, no le llega la alerta (orden de escalamiento intacto)",
+          [c["chat_id"] for c in contactos_de_alertas(cs, pers)] == ["-5", "111"])
+    sin = {k: dict(v, alertas=False) for k, v in pers.items()}
+    check("unificar: si el filtro dejara a nadie, avisa a todos", len(contactos_de_alertas(cs, sin)) == 3)
+    check("unificar: sin panel, alertas a todos los contactos", contactos_de_alertas(cs, {}) == cs)
+    rut = [c["chat_id"] for c in contactos_de_rutina(cs, pers)]
+    check("unificar: rutina solo a quien tiene permiso y nunca a un grupo", rut == ["999", "111"], str(rut))
+    check("unificar: sin personas todavía, rutina solo a la titular",
+          [c["chat_id"] for c in contactos_de_rutina(cs, {}, {"nombre": "Ana", "tg_id": "999"})] == ["999"])
+    check("unificar: sin panel ni titular, rutina a los contactos privados (no al grupo)",
+          [c["chat_id"] for c in contactos_de_rutina(cs, {})] == ["111", "222"])
+    with tempfile.TemporaryDirectory() as tmp:
+        Path(f"{tmp}/panel.json").write_text(json.dumps({"personas": pers}), encoding="utf-8")
+        env = {"NICECATCH_CONTACTS": json.dumps([{"name": c["name"], "chat_id": c["chat_id"]} for c in cs]),
+               "NICECATCH_TITULAR": json.dumps({"nombre": "Ana", "tg_id": "999"}),
+               "NICECATCH_PANEL_FILE": f"{tmp}/panel.json", "NICECATCH_STATE_FILE": f"{tmp}/inc.json",
+               "NICECATCH_METRICAS_DIR": f"{tmp}/met", "NICECATCH_REMINDERS_FILE": f"{tmp}/rec.json",
+               "NICECATCH_HISTORY_FILE": f"{tmp}/h.jsonl", "NICECATCH_RESUMEN_HORA": "8", "TELEGRAM_BOT_TOKEN": "x"}
+
+        class Ctx:
+            def getUserData(self, k):
+                return env.get(k)
+
+        enviados = []
+        orig, orig_t = index.send_telegram, index.time.time
+        index.send_telegram = lambda token, chat, text, *a, **k: enviados.append((str(chat), text)) or {"sent": True}
+        try:
+            esc = index._escalator(Ctx())
+            check("FunctionGraph: el escalamiento usa los permisos del panel",
+                  [c["chat_id"] for c in esc.contacts] == ["-5", "111"])
+            index.time.time = lambda: t_local("2026-12-05", 8, 5)
+            enviados.clear()
+            index._send_reminders(esc, Ctx())
+            dest = {c for c, t in enviados if "Buen día" in t}
+            check("FunctionGraph: el resumen de la mañana va solo a quien tiene rutina, nunca al grupo",
+                  dest == {"999", "111"}, str(dest))
+            index.time.time = orig_t
+            enviados.clear()
+            g = {"update_id": 9, "message": {"message_id": 9, "chat": {"id": -5, "type": "group"},
+                                             "from": {"id": 111, "first_name": "Lucía"}, "text": "¿cómo durmió?"}}
+            out = index._handle_update(g, esc, Ctx())
+            check("FunctionGraph: en el grupo el asistente no muestra datos y pide chat privado",
+                  out.get("grupo") and "privado" in enviados[-1][1])
+            pv = {"update_id": 10, "message": {"message_id": 10, "chat": {"id": 222, "type": "private"},
+                                               "from": {"id": 222, "first_name": "Pedro"}, "text": "/estado"}}
+            out = index._handle_update(pv, esc, Ctx())
+            check("FunctionGraph: sin ningún permiso, el asistente no responde datos", out.get("sin_permiso"))
+            pv["message"].update(chat={"id": 111, "type": "private"}, **{"from": {"id": 111, "first_name": "Lucía"}})
+            out = index._handle_update(pv, esc, Ctx())
+            check("FunctionGraph: con permiso, responde y no devuelve el texto (no queda en los logs)",
+                  out.get("agent") and out.get("rutina") is True and "answer" not in out)
+        finally:
+            index.send_telegram, index.time.time = orig, orig_t
+
+
 def main():
     test_personas_y_link()
     test_permisos()
     test_datos()
     test_alertas_y_registro()
     test_functiongraph()
+    test_unificacion()
     ok = all(results.values())
     print(f"\nRESULTADO: {'OK' if ok else 'HAY FALLAS'} ({sum(results.values())}/{len(results)})")
     sys.exit(0 if ok else 1)

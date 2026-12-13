@@ -452,6 +452,27 @@ class Panel:
         return {"ok": True}
 
 
+def contactos_de_alertas(contacts: list[dict], personas: dict) -> list[dict]:
+    """A quién avisar una alerta, en el orden de escalamiento de NICECATCH_CONTACTS, sin quienes la titular
+    les sacó las alertas en el panel. Si el filtro dejara a nadie, avisa a todos: una alerta nunca se pierde."""
+    if not personas:
+        return contacts
+    out = [c for c in contacts if (personas.get(str(c["chat_id"])) or {}).get("alertas", True)]
+    return out or contacts
+
+
+def contactos_de_rutina(contacts: list[dict], personas: dict, titular: dict | None = None) -> list[dict]:
+    """A quién mandar lo de rutina (resumen de la mañana con movimiento y noche, recordatorios, aviso de
+    inactividad): solo chats privados de personas con permiso de rutina, nunca un grupo. Sin personas
+    cargadas todavía, solo la titular; sin titular, los contactos privados (como antes)."""
+    if personas:
+        return [{"name": p.get("nombre") or tg, "chat_id": str(tg)} for tg, p in personas.items()
+                if p.get("rutina") and not str(tg).startswith("-")]
+    if titular and titular.get("tg_id"):
+        return [{"name": titular.get("nombre") or "Titular", "chat_id": str(titular["tg_id"])}]
+    return [c for c in contacts if not str(c["chat_id"]).startswith("-")]
+
+
 def mensaje_link(res: dict, url_base: str) -> str:
     """Texto del bot para /panel."""
     if not res.get("ok"):

@@ -117,7 +117,7 @@ Se crea un disparador «API Gateway (Dedicated)» en la función, con la ruta `/
 
 ## Límites conocidos
 
-- **Quién recibe las alertas por Telegram** sigue saliendo de `NICECATCH_CONTACTS`. Los permisos del panel controlan qué ve cada persona en la web, no a quién avisa el bot. Unificarlos es el paso siguiente.
+- **Alertas y permisos unificados (desde v16):** el orden de escalamiento sale de `NICECATCH_CONTACTS`, pero a quien la titular le saca «alertas» en el panel no le llega la alerta (si el filtro dejara a nadie, avisa a todos). Lo de rutina (resumen de la mañana con movimiento y noche, recordatorios y aviso de inactividad) va solo por chat privado a quienes tienen «rutina»; nunca a un grupo. Mientras nadie haya entrado al panel, la rutina le llega solo a la titular. En un grupo, el asistente pide que le escriban por privado; sin permisos, no responde con datos. Agregar personas nuevas como contactos de alerta todavía se hace en `NICECATCH_CONTACTS`.
 - **Escrituras simultáneas:** el estado del panel es un JSON en OBS sin bloqueo. Si la función y el servidor escriben en el mismo instante, se puede perder un registro de acceso o un link. Para el prototipo alcanza; si crece, conviene una base de datos.
 - **Sin vista de demo:** el panel no muestra datos ficticios. Si el collar no mandó datos, lo dice.
 - **La landing** sale del diseño de Claude Design (tablero «Landing»). Si se cambia el diseño, hay que volver a exportarla a `web/`. La versión en inglés está incompleta y lo avisa.

@@ -85,7 +85,8 @@ from nicecatch.history import RECORDED_TYPES, JsonlHistory, ObsHistory, decision
 from nicecatch.notify import (answer_callback, callback_from_update, get_updates,  # noqa: E402
                                  message_from_update, send_telegram, telegram_sender)
 from nicecatch.reminders import Reminders, deliver  # noqa: E402
-from nicecatch.panel import NoEncontrado, Panel, Prohibido, json_body, mensaje_link  # noqa: E402
+from nicecatch.panel import (NoEncontrado, Panel, Prohibido, contactos_de_alertas, contactos_de_rutina,  # noqa: E402
+                             json_body, mensaje_link)
 from nicecatch.tools import NiceCatchTools, _tz  # noqa: E402
 from nicecatch.weather import Weather  # noqa: E402
 
@@ -233,13 +234,14 @@ def _aviso_inactividad(esc, context) -> list[dict]:
     texto = (f"🪑 {quien[:1].upper() + quien[1:]} no camina desde las {inc['desde']} ({horas:g} h) y tiene el collar "
              f"puesto.\nℹ️ No es una alerta de caída; quizás valga la pena llamar 📞")
     token = _env(context, "TELEGRAM_BOT_TOKEN")
-    out = deliver([texto], esc.contacts, lambda chat, text: send_telegram(token, chat, text))
+    out = deliver([texto], _rutina(context, esc), lambda chat, text: send_telegram(token, chat, text))
     estado_store.save({"avisado": now})
     return out
 
 
 def _send_reminders(esc, context) -> list[dict]:
-    """Recordatorios que tocan y, una vez por día, el resumen de la mañana. A todos los contactos."""
+    """Recordatorios que tocan y, una vez por día, el resumen de la mañana. Solo a quienes tienen permiso de
+    rutina en el panel, por chat privado: las alertas de caída van aparte, a los contactos de alertas."""
     rem = _reminders(context)
     token = _env(context, "TELEGRAM_BOT_TOKEN")
     send = lambda chat, text: send_telegram(token, chat, text)  # noqa: E731
@@ -254,7 +256,7 @@ def _send_reminders(esc, context) -> list[dict]:
             extra = None
         if extra:
             digest += "\n\n" + extra
-    return deliver(items + ([digest] if digest else []), esc.contacts, send)
+    return deliver(items + ([digest] if digest else []), _rutina(context, esc), send)
 
 
 def _history(context):
@@ -276,20 +278,40 @@ def _checkin_s(context) -> float:
         return 0.0
 
 
+def _panel_store(context):
+    if _env(context, "OBS_BUCKET"):
+        return _obs_store(context, _env(context, "OBS_PANEL_KEY", "nicecatch/panel/estado.json"))
+    return JsonFileStore(_env(context, "NICECATCH_PANEL_FILE", "/tmp/nicecatch_panel.json"))
+
+
+def _titular(context) -> dict | None:
+    try:
+        t = json.loads(_env(context, "NICECATCH_TITULAR") or "null")
+        return t if isinstance(t, dict) else None
+    except ValueError:
+        return None
+
+
+def _personas_panel(context) -> dict:
+    """Personas y permisos que decidió la titular en el panel ({} si todavía no hay o no se pueden leer)."""
+    try:
+        return (_panel_store(context).load() or {}).get("personas") or {}
+    except Exception as exc:  # leer permisos nunca frena una alerta
+        print(json.dumps({"aviso": "permisos del panel no disponibles", "error": str(exc)[:200]}))
+        return {}
+
+
+def _rutina(context, esc) -> list[dict]:
+    """Destinatarios de lo de rutina según los permisos del panel (nunca un grupo)."""
+    return contactos_de_rutina(esc.contacts if esc else [], _personas_panel(context), _titular(context))
+
+
 def _panel(context, esc=None) -> Panel:
     """Permisos por persona, sesiones y registro de accesos del panel web."""
-    if _env(context, "OBS_BUCKET"):
-        store = _obs_store(context, _env(context, "OBS_PANEL_KEY", "nicecatch/panel/estado.json"))
-    else:
-        store = JsonFileStore(_env(context, "NICECATCH_PANEL_FILE", "/tmp/nicecatch_panel.json"))
-    p = Panel(store, esc if esc is not None else _escalator(context),
+    p = Panel(_panel_store(context), esc if esc is not None else _escalator(context),
               _metricas(context, _collar_de_metricas(context)), _reminders(context), _tz(),
               persona=_env(context, "NICECATCH_PERSONA") or "")
-    try:
-        titular = json.loads(_env(context, "NICECATCH_TITULAR") or "null")
-    except ValueError:
-        titular = None
-    p.configurar(titular, _env(context, "NICECATCH_CONTACTS") or _env(context, "TELEGRAM_CHAT_ID"))
+    p.configurar(_titular(context), _env(context, "NICECATCH_CONTACTS") or _env(context, "TELEGRAM_CHAT_ID"))
     return p
 
 
@@ -360,6 +382,7 @@ def _escalator(context):
     contacts = parse_contacts(_env(context, "NICECATCH_CONTACTS") or _env(context, "TELEGRAM_CHAT_ID"))
     if not contacts:
         return None
+    contacts = contactos_de_alertas(contacts, _personas_panel(context))  # la titular decide en el panel
     return Escalator(contacts, telegram_sender(_env(context, "TELEGRAM_BOT_TOKEN")), _store(context),
                      float(_env(context, "ESCALATE_AFTER_S", "120")))
 
@@ -559,15 +582,32 @@ def _agent_message(update, esc, context) -> dict:
         sent = send_telegram(_env(context, "TELEGRAM_BOT_TOKEN"), m["chat_id"],
                              mensaje_link(res, _env(context, "NICECATCH_PANEL_URL") or ""))
         return {"trigger": "telegram", "ok": True, "panel_link": res.get("ok"), "sent": sent.get("sent")}
-    name = esc._contact_name(m["chat_id"]) if m else None
-    if not m or name is None:
+    if not m:
         return {"trigger": "telegram", "ok": True, "ignored": True}
-    agent = Agent(NiceCatchTools(_history(context), esc, None, reminders=_reminders(context),
+    token = _env(context, "TELEGRAM_BOT_TOKEN")
+    name = esc._contact_name(m["chat_id"])
+    if m.get("chat_type") and m["chat_type"] != "private":  # en un grupo el asistente no muestra datos
+        if name is None:
+            return {"trigger": "telegram", "ok": True, "ignored": True}
+        sent = send_telegram(token, m["chat_id"], "🔒 Por privacidad, al asistente se le pregunta por chat "
+                                                  "privado: escribime directo 👋")
+        return {"trigger": "telegram", "ok": True, "agent": False, "grupo": True, "sent": sent.get("sent")}
+    personas = _personas_panel(context)
+    quien = personas.get(str(m.get("from_id") or m["chat_id"])) if personas else None
+    if quien is None and name is None:  # ni contacto ni persona del panel
+        return {"trigger": "telegram", "ok": True, "ignored": True}
+    if quien is not None and not (quien.get("alertas") or quien.get("rutina")):
+        sent = send_telegram(token, m["chat_id"], "🚫 Tu cuenta no tiene permiso para consultar los datos. "
+                                                  "Quien usa el collar decide quién puede.")
+        return {"trigger": "telegram", "ok": True, "agent": False, "sin_permiso": True, "sent": sent.get("sent")}
+    rutina = quien.get("rutina", False) if quien is not None else not personas  # sin panel: como antes
+    agent = Agent(NiceCatchTools(_history(context), esc, None, reminders=_reminders(context) if rutina else None,
                                  weather=_weather(context),
-                                 metricas=_metricas(context, _collar_de_metricas(context))))
-    answer = agent.reply(m["chat_id"], m["text"], m.get("from_name") or name)
-    sent = send_telegram(_env(context, "TELEGRAM_BOT_TOKEN"), m["chat_id"], answer)
-    return {"trigger": "telegram", "ok": True, "agent": True, "sent": sent.get("sent"), "answer": answer[:300]}
+                                 metricas=_metricas(context, _collar_de_metricas(context)) if rutina else None))
+    answer = agent.reply(m["chat_id"], m["text"], m.get("from_name") or (quien or {}).get("nombre") or name)
+    sent = send_telegram(token, m["chat_id"], answer)
+    # el texto de la respuesta no se devuelve: lo que devuelve la función queda en los logs
+    return {"trigger": "telegram", "ok": True, "agent": True, "rutina": rutina, "sent": sent.get("sent")}
 
 
 _OBS_CTX = {}  # credenciales de la invocación actual (las temporales de la agencia cambian)
