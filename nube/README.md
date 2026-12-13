@@ -266,6 +266,12 @@ con un modelo de lenguaje de Huawei Cloud (ModelArts Studio / MaaS, API compatib
   las alertas. Los recordatorios repiten lo que cargó la familia: el agente no sugiere dosis
   ni horarios. Viven en su propio objeto de OBS (`nicecatch/reminders.json`) y un error ahí nunca
   frena el escalamiento de una alerta.
+- **Aviso de desconexión** (`nicecatch/conexion.py`): si el collar deja de conectarse con el receptor
+  (el receptor manda `link` con `paired:false`) o el receptor queda sin conexión (regla de IoTDA de
+  «estado del dispositivo» hacia FunctionGraph), después de `NICECATCH_DESCONEXION_MIN` minutos (30 el
+  collar, 10 el receptor) se avisa una vez a quienes reciben alertas, y otra vez cuando vuelve. El
+  hardware no mide la batería: el aviso dice que *puede* haberse quedado sin batería. No es una alerta de
+  caída: no escala ni lleva botones.
 - **Sin LLM** andan `/estado`, `/alertas`, `/resumen`, `/recordatorios`, `/clima`, `/ajustes` y
   `/recordar AAAA-MM-DD HH:MM texto` (para la demo o si no hay créditos).
 - **Servidor MCP** (`mcp_server/server.py`): las mismas 14 herramientas para Nexent, la

@@ -259,6 +259,18 @@
       "secreto": false,
       "obligatoria": false,
       "descripcion": "Hora y partes del resumen de la mañana que elige la titular con /ajustes (por defecto nicecatch/config/resumen.json). NICECATCH_RESUMEN_HORA queda como valor por defecto."
+    },
+    {
+      "nombre": "NICECATCH_DESCONEXION_MIN",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Minutos sin conexión antes de avisar a quienes reciben alertas que el collar no se conecta con el receptor (batería, distancia o se lo sacó) o que el receptor está sin conexión. Sin configurar: 30 el collar y 10 el receptor. «30» vale para las dos partes; «collar=30,receptor=10» por parte; «0» no avisa."
+    },
+    {
+      "nombre": "OBS_CONEXION_KEY",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Estado de conexión del collar y del receptor (por defecto nicecatch/estado/conexion.json)."
     }
   ],
   "no_configurar": {
@@ -270,7 +282,8 @@
     "NICECATCH_MODEL_CACHE": "Carpeta local de las versiones bajadas de OBS (/tmp por defecto).",
     "NICECATCH_METRICAS_DIR": "Solo para pruebas sin OBS (/tmp).",
     "NICECATCH_PANEL_FILE": "Solo para probar sin OBS: archivo local del estado del panel.",
-    "NICECATCH_AJUSTES_FILE": "Solo para pruebas sin OBS (/tmp)."
+    "NICECATCH_AJUSTES_FILE": "Solo para pruebas sin OBS (/tmp).",
+    "NICECATCH_CONEXION_FILE": "Solo para pruebas sin OBS (/tmp)."
   },
   "agencia": {
     "nombre": "${FG_AGENCY:nicecatch-functiongraph}",

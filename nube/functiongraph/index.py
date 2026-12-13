@@ -55,6 +55,10 @@ Variables de entorno (Configuración > Variables de entorno de la función):
   MODELARTS_URL                          (opcional) URL del servicio en tiempo real
   MODELARTS_TOKEN                        (opcional) token IAM; si falta, usa el de la agencia
   MODELARTS_TIMEOUT_S                    (opcional, por defecto 3)
+  NICECATCH_DESCONEXION_MIN              minutos sin conexión antes de avisar: «30» para las dos partes,
+                                         «collar=30,receptor=10» (defecto) o «0» para no avisar
+  OBS_CONEXION_KEY                       estado de conexión del collar y del receptor (por defecto
+                                         nicecatch/estado/conexion.json)
   OBS_AJUSTES_KEY                        ajustes del resumen que elige la titular con /ajustes (por defecto
                                          nicecatch/config/resumen.json)
   NICECATCH_TITULAR                      quien usa el collar, titular de sus datos (panel web), JSON:
@@ -83,6 +87,7 @@ from nicecatch.escalation import Escalator, JsonFileStore, ObsStore, parse_conta
 from nicecatch.agent import Agent  # noqa: E402
 from nicecatch.alerts import on_collar_fall, on_wearer_ok, on_window_decision  # noqa: E402
 from nicecatch import ajustes as AJ  # noqa: E402
+from nicecatch import conexion as CX  # noqa: E402
 from nicecatch import metricas as MET  # noqa: E402
 from nicecatch.history import RECORDED_TYPES, JsonlHistory, ObsHistory, decision_record, make_record  # noqa: E402
 from nicecatch.notify import (answer_callback, callback_from_update, get_updates,  # noqa: E402
@@ -279,6 +284,30 @@ def _aviso_inactividad(esc, context) -> list[dict]:
     out = deliver([texto], _rutina(context, esc), lambda chat, text: send_telegram(token, chat, text))
     estado_store.save({"avisado": now})
     return out
+
+
+def _conexion(context) -> CX.Conexion:
+    if _env(context, "OBS_BUCKET"):
+        store = _obs_store(context, _env(context, "OBS_CONEXION_KEY", "nicecatch/estado/conexion.json"))
+    else:
+        store = JsonFileStore(_env(context, "NICECATCH_CONEXION_FILE", "/tmp/nicecatch_conexion.json"))
+    return CX.Conexion(store, _tz(), _env(context, "NICECATCH_PERSONA") or "")
+
+
+def _avisar_conexion(context, textos: list[str], esc=None) -> list[dict]:
+    """Avisos de desconexión y reconexión: a quienes reciben alertas (no escalan ni llevan botones)."""
+    esc = esc if esc is not None else _escalator(context)
+    if not textos or esc is None:
+        return []
+    token = _env(context, "TELEGRAM_BOT_TOKEN")
+    return deliver(textos, esc.contacts, lambda chat, text: send_telegram(token, chat, text))
+
+
+def _aviso_desconexion(esc, context) -> list[dict]:
+    """B1: collar o receptor sin conexión por más de NICECATCH_DESCONEXION_MIN minutos → un aviso por episodio."""
+    cfg = _env(context, "NICECATCH_DESCONEXION_MIN")
+    minutos = {p: CX.minutos_de(cfg, p) for p in CX.PARTES}
+    return _avisar_conexion(context, _conexion(context).pendientes(minutos), esc)
 
 
 def _send_reminders(esc, context) -> list[dict]:
@@ -573,6 +602,12 @@ def _timer(event, context):
             aviso = [{"error": str(exc)}]
         if aviso:
             out["inactividad"] = aviso
+        try:
+            desc = _aviso_desconexion(esc, context)
+        except Exception as exc:  # nunca frena el escalamiento
+            desc = [{"error": str(exc)}]
+        if desc:
+            out["desconexion"] = desc
     for update in messages:  # mensajes para el agente, con presupuesto de tiempo
         if time.time() - t0 > AGENT_BUDGET_S:
             out["pendientes_para_el_proximo_minuto"] = len(messages) - messages.index(update)
@@ -706,6 +741,11 @@ def handler(event, context):
         return _export_labels(event, context)
     if event.get("accion") == "demo_ventana":          # ventana de FallAllD como si la mandara un collar
         event = _demo_event(event)
+    est = CX.estado_de_iotda(event)
+    if est is not None:  # regla de IoTDA «estado del dispositivo»: el receptor se conectó o se cortó
+        msg = _conexion(context).cambio("receptor", est[1])
+        return _reply({"device_id": est[0], "type": "device.status", "conectado": est[1],
+                       "aviso": _avisar_conexion(context, [msg] if msg else [])})
     header = (event.get("notify_data") or {}).get("header") or {}
     device = header.get("device_id", "desconocido")
     content = _content(event)
@@ -762,12 +802,26 @@ def handler(event, context):
         store = _metricas(context, device)
         n = store.agregar(minutos)
         store.store_para("ultimo.json").save({"device": device, "t": time.time()})
+        try:  # llegó algo del collar: receptor y collar están conectados (por si se perdió un aviso de estado)
+            cx = _conexion(context)
+            vuelta = [m for m in (cx.cambio("receptor", True), cx.cambio("collar", True)) if m]
+            _avisar_conexion(context, vuelta)
+        except Exception as exc:
+            print(json.dumps({"aviso": "estado de conexión no disponible", "error": str(exc)[:200]}))
         return _reply({"device_id": device, "type": "activity", "minutos": n, "seq": content.get("seq")})
 
     if kind != "window":
-        # eventos, estado y enlace: solo se registran (los usa el agente)
+        # eventos, estado y enlace: se registran (los usa el agente)
         rec = history.record(content, device) if kind in RECORDED_TYPES else None
-        return _reply({"device_id": device, "type": kind, "stored": rec is not None})
+        out = {"device_id": device, "type": kind, "stored": rec is not None}
+        if kind == "link" and "paired" in content:  # el receptor perdió o recuperó al collar
+            try:
+                cx = _conexion(context)
+                msgs = [m for m in (cx.cambio("receptor", True), cx.cambio("collar", bool(content["paired"]))) if m]
+                out["aviso"] = _avisar_conexion(context, msgs)
+            except Exception as exc:
+                out["aviso_error"] = str(exc)[:200]
+        return _reply(out)
 
     prob, source = _modelarts_probability(context, content)
     result = analyze_window_message(content, probability_override=prob)

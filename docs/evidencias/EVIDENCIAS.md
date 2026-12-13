@@ -1,6 +1,6 @@
-# Evidencias NiceCatch (2026-12-12 23:21:18 -0300)
+# Evidencias NiceCatch (2026-12-12 23:43:09 -0300)
 
-Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **584/584** verificaciones.
+Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **610/610** verificaciones.
 
 | Suite | Tipo | Qué prueba | Resultado |
 |---|---|---|---|
@@ -16,6 +16,7 @@ Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **58
 | nube/metricas | unitaria + integración | métricas diarias (pasos, noche, levantadas), su base de 14 días, desvíos, resumen y aviso de inactividad | 34/34 |
 | nube/panel | unitaria + integración | Panel web: permisos por persona, link de un solo uso, sesiones, datos reales sin ceros falsos, alertas y registro de accesos | 58/58 |
 | nube/ajustes | unitaria + integración | /ajustes: la titular elige por Telegram la hora y las partes del resumen de la mañana; nadie más puede | 19/19 |
+| nube/conexion | unitaria + integración | Aviso de desconexión: collar sin receptor o receptor sin nube, un aviso por episodio y la vuelta | 26/26 |
 | nube/web | integración (servidor local) | Landing: archivos completos, sin restos del lienzo; servidor con CSP, videos con Range y nada fuera de web/ | 23/23 |
 | collar/red_en_C | compilación + unitaria (PC) | la red en C del collar = numpy | OK |
 | collar/modelo_firmado | compilación + unitaria (PC) | paquete firmado: acepta válido, rechaza alterado/otra clave/rollback/NaN | 15/15 |
@@ -32,7 +33,7 @@ Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **58
 
 ## Artefactos (sha256)
 
-- `nube/dist/functiongraph.zip`: `b0558d6ff556d1d9de3b831b32b35a0efc281992fbfa7d1360a66437ba109f22`
+- `nube/dist/functiongraph.zip`: `8851cf342f9cca74f7a3d598578e86ced82028142b0eafb52c96e4f741b36b9b`
 - `nube/nicecatch/cnn.json`: `3e6dad139bda4454e47606981119225affec9c61e754b0d26c171a7be88d4984`
 - `pulsera/main/edge_ai_weights.h`: `16adcaf432ba4101d69aeb426b369e913c4f378e748c8133ae6887990e4511fd`
 - `pulsera/main/model_pubkey.h`: `b5df9ce996d099ad9824f8331800e4bd95c068ea8dad99b1d462f1cd3145097d`
