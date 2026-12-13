@@ -1,13 +1,13 @@
-# Evidencias NiceCatch (2026-12-12 23:43:09 -0300)
+# Evidencias NiceCatch (2026-12-12 23:48:22 -0300)
 
-Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **610/610** verificaciones.
+Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **612/612** verificaciones.
 
 | Suite | Tipo | Qué prueba | Resultado |
 |---|---|---|---|
 | nube/escalation | unitaria + integración | alertas, escalamiento, niveles, «estoy bien», etiquetas, FunctionGraph local | 92/92 |
 | nube/politica | unitaria | quién decide (collar nunca silenciado) | 13/13 |
 | nube/red | unitaria | red en numpy, invariancia a la rotación | 10/10 |
-| nube/agente | integración | agente y servidor MCP | 44/44 |
+| nube/agente | integración | agente y servidor MCP | 46/46 |
 | nube/recordatorios | integración | recordatorios y clima | 53/53 |
 | nube/despliegue | integración | configuración y scripts de despliegue | 74/74 |
 | nube/exportar | integración | exportación de ventanas etiquetadas | 16/16 |
@@ -33,7 +33,7 @@ Generado por `docs/evidencias/generar_evidencias.py`. Pruebas automáticas: **61
 
 ## Artefactos (sha256)
 
-- `nube/dist/functiongraph.zip`: `8851cf342f9cca74f7a3d598578e86ced82028142b0eafb52c96e4f741b36b9b`
+- `nube/dist/functiongraph.zip`: `adfbe54a69b61d3c5cc997263c835957ec0863e4fe4740473ce3e7cb1c90598f`
 - `nube/nicecatch/cnn.json`: `3e6dad139bda4454e47606981119225affec9c61e754b0d26c171a7be88d4984`
 - `pulsera/main/edge_ai_weights.h`: `16adcaf432ba4101d69aeb426b369e913c4f378e748c8133ae6887990e4511fd`
 - `pulsera/main/model_pubkey.h`: `b5df9ce996d099ad9824f8331800e4bd95c068ea8dad99b1d462f1cd3145097d`

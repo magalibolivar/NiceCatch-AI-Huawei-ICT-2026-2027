@@ -429,6 +429,23 @@ def test_mcp_server():
         check("MCP: el pedido confirmado queda en la cola del puente",
               done["ok"] and q == [{"cmd": "set_active", "value": False}])
 
+        env_ro = {k: v for k, v in env.items() if k not in ("NICECATCH_CONTACTS", "TELEGRAM_CHAT_ID", "TELEGRAM_BOT_TOKEN")}
+        params_ro = StdioServerParameters(command=sys.executable, env=env_ro,
+                                          args=[str(NUBE / "mcp_server" / "server.py"), "--solo-lectura"])
+
+        async def run_ro(c):
+            tools = await c.list_tools()
+            names = sorted(t.name for t in tools.tools)
+            inc = _payload(await c.call_tool("incidentes", {"horas": 24 * 30}))
+            return names, inc
+
+        names_ro, inc_ro = asyncio.run(asyncio.wait_for(_mcp_session(params_ro, run_ro), 60))
+        prohibidas = {"reconocer_alerta", "cerrar_alerta", "reportar_caida_no_detectada", "pausar_nodo",
+                      "activar_nodo", "crear_recordatorio", "borrar_recordatorio", "actividad"}
+        check("MCP solo lectura (Nexent): sin herramientas que cambien algo ni de rutina",
+              not prohibidas & set(names_ro) and len(names_ro) == len(TOOL_NAMES) - len(prohibidas), str(names_ro))
+        check("MCP solo lectura: lee los incidentes sin contactos ni token de Telegram", inc_ro["cantidad"] == 2)
+
 
 def main():
     test_tools()

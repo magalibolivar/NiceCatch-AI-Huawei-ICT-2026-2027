@@ -5,6 +5,7 @@ Huawei Cloud, Claude Desktop, etc.).
 
   python nube/mcp_server/server.py                       # stdio (lo lanza el cliente)
   python nube/mcp_server/server.py --http --port 8765    # streamable HTTP en /mcp
+  python nube/mcp_server/server.py --http --host 0.0.0.0 --solo-lectura   # Nexent en Docker (guía N1)
 
 Lee lo mismo que escribe el puente:
   NICECATCH_HISTORY    historial JSONL          (por defecto nicecatch_historial.jsonl)
@@ -42,7 +43,7 @@ INSTRUCTIONS = (
 )
 
 
-def build_tools_from_env() -> NiceCatchTools:
+def build_tools_from_env(solo_lectura: bool = False) -> NiceCatchTools:
     env = os.environ.get
     bucket = env("OBS_BUCKET")
     if bucket:
@@ -64,84 +65,104 @@ def build_tools_from_env() -> NiceCatchTools:
             (carpeta / key).parent.mkdir(parents=True, exist_ok=True)
             return JsonFileStore(str(carpeta / key))
     contacts = parse_contacts(env("NICECATCH_CONTACTS") or env("TELEGRAM_CHAT_ID"))
-    escalator = Escalator(contacts, telegram_sender(env("TELEGRAM_BOT_TOKEN")), state,
-                          float(env("ESCALATE_AFTER_S", "120"))) if contacts else None
+    if solo_lectura:  # solo para leer las alertas: sin contactos ni Telegram, no puede mandar nada
+        escalator = Escalator([], lambda *a, **k: {"sent": False, "reason": "solo lectura"}, state)
+    else:
+        escalator = Escalator(contacts, telegram_sender(env("TELEGRAM_BOT_TOKEN")), state,
+                              float(env("ESCALATE_AFTER_S", "120"))) if contacts else None
     metricas = MinutosPorDia(metricas_store, _tz(), env("NICECATCH_COLLAR", ""))
     return NiceCatchTools(history, escalator, commands.push if commands else None,
                           reminders=Reminders(rem_store, _tz()), weather=Weather(), metricas=metricas)
 
 
-def build_server(tools: NiceCatchTools):
+ESCRITURA = {"reconocer_alerta", "cerrar_alerta", "reportar_caida_no_detectada", "pausar_nodo", "activar_nodo",
+             "crear_recordatorio", "borrar_recordatorio"}
+RUTINA = {"actividad"}
+
+
+def build_server(tools: NiceCatchTools, solo_lectura: bool = False):
+    """solo_lectura=True (demo en Nexent): solo consultas de alertas, eventos, recordatorios y clima. Sin
+    herramientas que cambien algo ni las de rutina, que la titular no compartió por defecto."""
     try:
         from mcp.server.mcpserver import MCPServer as Server  # mcp 2.x
     except ImportError:
         from mcp.server.fastmcp import FastMCP as Server  # mcp 1.x
 
     srv = Server("nicecatch", instructions=INSTRUCTIONS)
+    _tool = srv.tool
 
-    @srv.tool()
+    class _Filtro:  # @srv.tool() que se saltea las herramientas que no van en modo solo lectura
+        def tool(self):
+            def deco(f):
+                if solo_lectura and (f.__name__ in ESCRITURA or f.__name__ in RUTINA):
+                    return f
+                return _tool()(f)
+            return deco
+    reg = _Filtro()
+
+    @reg.tool()
     def listar_nodos() -> dict:
         """Dispositivos conocidos: último contacto, si el enlace está bien, si la detección está activa
         y cuántas alertas sin atender tiene."""
         return tools.listar_nodos()
 
-    @srv.tool()
+    @reg.tool()
     def eventos_recientes(horas: float = 24, incluir_todo: bool = False) -> dict:
         """Lo que pasó en las últimas `horas`: impactos analizados por la IA, SOS, cortes de enlace y pausas.
         incluir_todo=true suma los pasos intermedios de la máquina de estados del collar."""
         return tools.eventos_recientes(horas, incluir_todo)
 
-    @srv.tool()
+    @reg.tool()
     def detalle_evento(id: str) -> dict:
         """Un evento con sus valores (pico de impacto, giro, inclinación), la probabilidad del modelo y la alerta
         que generó, si generó una."""
         return tools.detalle_evento(id)
 
-    @srv.tool()
+    @reg.tool()
     def incidentes(horas: float = 168, solo_abiertos: bool = False) -> dict:
         """Alertas enviadas a los contactos (caídas y SOS), su estado y quién las atendió."""
         return tools.incidentes(horas, solo_abiertos)
 
-    @srv.tool()
+    @reg.tool()
     def reporte_incidente(id: str) -> dict:
         """Reporte de una alerta: qué la disparó, confianza del modelo, a quién se avisó y en qué orden,
         cuánto tardaron en responder y si hubo cortes de enlace cerca."""
         return tools.reporte_incidente(id)
 
-    @srv.tool()
+    @reg.tool()
     def resumen(dias: float = 7) -> dict:
         """Números de un período: impactos, caídas, descartes de la IA, SOS, cortes de enlace, pausas y
         tiempos de respuesta de los contactos."""
         return tools.resumen(dias)
 
-    @srv.tool()
+    @reg.tool()
     def reconocer_alerta(id: str, quien: str) -> dict:
         """Marca una alerta como atendida por `quien` y frena el escalamiento. Solo si el cuidador lo pide."""
         return tools.reconocer_alerta(id, quien)
 
-    @srv.tool()
+    @reg.tool()
     def cerrar_alerta(id: str, quien: str) -> dict:
         """Marca una alerta como resuelta y apaga la alerta del collar. Solo si el cuidador lo pide."""
         return tools.cerrar_alerta(id, quien)
 
-    @srv.tool()
+    @reg.tool()
     def reportar_caida_no_detectada(hora: str, quien: str, detalle: str = "") -> dict:
         """Registra una caída que NiceCatch NO avisó (falso negativo), contada por un contacto.
         hora: HH:MM de hoy o AAAA-MM-DD HH:MM, aproximada. No abre una alerta ni cambia el modelo."""
         return tools.reportar_caida_no_detectada(hora, quien, detalle)
 
-    @srv.tool()
+    @reg.tool()
     def pausar_nodo(confirmar: bool = False) -> dict:
         """Pausa la detección de caídas (el SOS sigue andando). Sin confirmar=true solo devuelve la advertencia:
         mostrásela al cuidador y llamala con confirmar=true únicamente si confirma."""
         return tools.pausar_nodo(confirmar)
 
-    @srv.tool()
+    @reg.tool()
     def activar_nodo() -> dict:
         """Activa la detección de caídas del collar."""
         return tools.activar_nodo()
 
-    @srv.tool()
+    @reg.tool()
     def crear_recordatorio(texto: str, fecha_hora: str, tipo: str = "", repetir: str = "no",
                            quien: str = "") -> dict:
         """Carga un recordatorio (turno médico, medicación u otro) que el bot manda a los contactos.
@@ -149,22 +170,22 @@ def build_server(tools: NiceCatchTools):
         Solo si el cuidador lo pide."""
         return tools.crear_recordatorio(texto, fecha_hora, tipo, repetir, quien or None)
 
-    @srv.tool()
+    @reg.tool()
     def listar_recordatorios(dias: float = 30) -> dict:
         """Recordatorios cargados para los próximos días."""
         return tools.listar_recordatorios(dias)
 
-    @srv.tool()
+    @reg.tool()
     def borrar_recordatorio(id: str) -> dict:
         """Borra un recordatorio por id. Solo si el cuidador lo pide."""
         return tools.borrar_recordatorio(id)
 
-    @srv.tool()
+    @reg.tool()
     def clima(dias: int = 1) -> dict:
         """Clima donde vive la persona: ahora y pronóstico de 1 a 7 días (Open-Meteo)."""
         return tools.clima(dias)
 
-    @srv.tool()
+    @reg.tool()
     def actividad(fecha: str = "hoy") -> dict:
         """Movimiento y descanso medidos por el collar en un día (hoy, ayer o AAAA-MM-DD): pasos, noche,
         levantadas y qué cambió respecto de sus últimos 14 días. No es una medición médica."""
@@ -178,8 +199,10 @@ def main(argv=None):
     ap.add_argument("--http", action="store_true", help="streamable HTTP en vez de stdio")
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--solo-lectura", action="store_true",
+                    help="solo consultas (alertas, eventos, recordatorios, clima): para la demo en Nexent")
     args = ap.parse_args(argv)
-    srv = build_server(build_tools_from_env())
+    srv = build_server(build_tools_from_env(args.solo_lectura), solo_lectura=args.solo_lectura)
     if not args.http:
         srv.run(transport="stdio")
         return
