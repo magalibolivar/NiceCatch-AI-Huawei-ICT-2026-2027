@@ -6,7 +6,7 @@ $ErrorActionPreference = "Stop"
 $repo = Resolve-Path (Join-Path $PSScriptRoot "..\..")
 Set-Location $repo
 Write-Host "Instalando lo que necesita el servidor (mcp y OBS)..."
-python -m pip install --quiet "mcp>=1.9" "esdk-obs-python>=3.26.6"
+python -m pip install --quiet numpy "mcp>=1.9" "esdk-obs-python>=3.26.6"
 $env:NICECATCH_TZ = "America/Argentina/Buenos_Aires"
 $modo = Read-Host "Modo: 1 = prueba (datos inventados)   2 = real (alertas de OBS)"
 if ($modo -eq "2") {

@@ -62,7 +62,7 @@ Para que el servidor MCP lea las alertas reales sin poder cambiar nada:
 En PowerShell, desde la carpeta del repo:
 
 ```
-pip install "mcp>=1.9" "esdk-obs-python>=3.26.6"
+pip install numpy "mcp>=1.9" "esdk-obs-python>=3.26.6"
 $env:OBS_BUCKET = "nicecatch-uai-2026"
 $env:OBS_SERVER = "https://obs.sa-brazil-1.myhuaweicloud.com"
 $env:OBS_AK = Read-Host "AK de nicecatch-nexent"
