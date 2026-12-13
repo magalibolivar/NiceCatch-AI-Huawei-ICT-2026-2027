@@ -24,5 +24,6 @@
 | 20 | 20_nexent_agente_limites.jpg | Mismo agente: no da consejos de medicación y no puede pausar el collar (solo lectura; remite al bot de Telegram) |
 | 21 | 21_nexent_agente_publicado.jpg | Agente publicado (v1) con su enlace y el acceso por API de Nexent |
 | 22 | 22_nexent_chat_resumen_semana.jpg | Chat del agente publicado: «¿Cómo estuvo mamá esta semana?» → 3 impactos (2 descartados por collar e IA), una caída con aviso a Hija atendida en 45 s, un SOS que escaló a Vecino (2 min 30 s) y quedó sin cerrar, un corte de enlace. **Datos de prueba** |
+| 23 | 23_telegram_asistente_deepseek_datos_reales.jpg | Bot de Telegram en producción (13/12 02:00) con el asistente activo (FunctionGraph + DeepSeek V4.1 Flash): «¿Qué pasó esta semana con el collar?» → resumen con los **datos reales de OBS** de las pruebas (2 alertas resueltas, 16 impactos analizados, 3 pausas; detección en pausa) |
 
 Copia en Drive: 04 Resultados / Capturas de la nube (ModelArts y FunctionGraph).

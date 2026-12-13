@@ -48,6 +48,14 @@ docker restart nexent-config nexent-runtime
 
 Ninguna clave va al repo, a Drive ni al chat.
 
+### El asistente de Telegram usa el mismo modelo
+
+FunctionGraph `nicecatch` (13/12): `MAAS_BASE_URL=https://api.deepseek.com/v1`, `MAAS_MODEL=deepseek-flash` y
+`MAAS_API_KEY` con una clave propia de DeepSeek (`telegram-nicecatch`, la pega Magalí). Probado: responde
+preguntas libres con los datos reales de OBS (captura 23). Cuando MaaS se habilite, se cambian solo esas tres
+variables. Pendiente: encriptar `MAAS_API_KEY` en la consola («Encrypt» de esa fila, sin KMS) y que el mensaje
+de error del bot no muestre el texto crudo de la API.
+
 ## Paso 1 · Instalar Nexent
 
 En Git Bash:
