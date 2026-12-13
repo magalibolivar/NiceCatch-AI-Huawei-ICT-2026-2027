@@ -40,6 +40,8 @@ SUITES = [  # (nombre, comando, tipo, qué prueba)
      "métricas diarias (pasos, noche, levantadas), su base de 14 días, desvíos, resumen y aviso de inactividad"),
     ("nube/panel", [sys.executable, "nube/tests/test_panel.py"], "unitaria + integración",
      "Panel web: permisos por persona, link de un solo uso, sesiones, datos reales sin ceros falsos, alertas y registro de accesos"),
+    ("nube/ajustes", [sys.executable, "nube/tests/test_ajustes.py"], "unitaria + integración",
+     "/ajustes: la titular elige por Telegram la hora y las partes del resumen de la mañana; nadie más puede"),
     ("nube/web", [sys.executable, "nube/tests/test_web.py"], "integración (servidor local)",
      "Landing: archivos completos, sin restos del lienzo; servidor con CSP, videos con Range y nada fuera de web/"),
     ("collar/red_en_C", [sys.executable, "tests_host/test_edge_ai.py"], "compilación + unitaria (PC)",

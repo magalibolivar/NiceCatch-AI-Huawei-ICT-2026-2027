@@ -82,6 +82,7 @@ def callback_from_update(update: dict) -> dict | None:
         "data": cq.get("data", ""),
         "chat_id": str((msg.get("chat") or {}).get("id", sender.get("id", ""))),
         "from_name": " ".join(x for x in (sender.get("first_name"), sender.get("last_name")) if x) or None,
+        "from_id": str(sender.get("id", "")) or None,
     }
 
 

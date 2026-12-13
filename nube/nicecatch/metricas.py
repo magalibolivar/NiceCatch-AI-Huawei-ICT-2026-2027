@@ -283,20 +283,23 @@ def informe(store: MinutosPorDia, fecha: str, tz) -> dict:
             "aprendiendo": max(base["dias_dia"], base["dias_noche"]) < BASE_MIN_DIAS}
 
 
-def texto_resumen(inf: dict, quien: str = "") -> str | None:
-    """Líneas para el resumen de la mañana (por Telegram). None si no hay datos de ese día ni de esa noche."""
+def texto_resumen(inf: dict, quien: str = "", movimiento: bool = True, noche: bool = True) -> str | None:
+    """Líneas para el resumen de la mañana (por Telegram). None si no hay datos de ese día ni de esa noche,
+    o si la titular apagó las dos partes (movimiento y noche) en /ajustes."""
     h = inf["hoy"]
+    if not movimiento and not noche:
+        return None
     if not h.get("dia_valido") and not h.get("noche_valida") and h["horas_con_collar"] < 1:
         return None
     d = datetime.strptime(h["fecha"], "%Y-%m-%d")
     dias = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
     lineas = [f"🚶 Movimiento del {dias[d.weekday()]} {d:%d/%m}{' de ' + quien if quien else ''}:"]
-    if h["horas_con_collar"] >= 1:
+    if movimiento and h["horas_con_collar"] >= 1:
         cad = f" · camina a ~{h['cadencia_pasos_min']} pasos/min" if h.get("cadencia_pasos_min") else ""
         lineas.append(f"👣 {_miles(h['pasos'])} pasos · ⏱️ {_dur(h['minutos_activos'])} en movimiento{cad}")
         if not h["dia_valido"]:
             lineas.append(f"   (solo {h['horas_con_collar']:g} h con el collar puesto: el día queda incompleto)")
-    if h.get("noche_valida"):
+    if noche and h.get("noche_valida"):
         lev = h["levantadas_noche"]
         lineas.append(f"🛏️ Noche: en cama de {h['acostarse']} a {h['levantarse']} ({_dur(h['en_cama_min'])}), "
                       f"{'no se levantó' if lev == 0 else f'se levantó {lev} vez' if lev == 1 else f'se levantó {lev} veces'}")

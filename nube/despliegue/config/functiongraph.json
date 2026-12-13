@@ -253,6 +253,12 @@
       "secreto": false,
       "obligatoria": false,
       "descripcion": "Permisos, sesiones (solo hash) y registro de accesos del panel (por defecto nicecatch/panel/estado.json)."
+    },
+    {
+      "nombre": "OBS_AJUSTES_KEY",
+      "secreto": false,
+      "obligatoria": false,
+      "descripcion": "Hora y partes del resumen de la mañana que elige la titular con /ajustes (por defecto nicecatch/config/resumen.json). NICECATCH_RESUMEN_HORA queda como valor por defecto."
     }
   ],
   "no_configurar": {
@@ -263,7 +269,8 @@
     "NICECATCH_REMINDERS_FILE": "Solo para pruebas sin OBS (/tmp).",
     "NICECATCH_MODEL_CACHE": "Carpeta local de las versiones bajadas de OBS (/tmp por defecto).",
     "NICECATCH_METRICAS_DIR": "Solo para pruebas sin OBS (/tmp).",
-    "NICECATCH_PANEL_FILE": "Solo para probar sin OBS: archivo local del estado del panel."
+    "NICECATCH_PANEL_FILE": "Solo para probar sin OBS: archivo local del estado del panel.",
+    "NICECATCH_AJUSTES_FILE": "Solo para pruebas sin OBS (/tmp)."
   },
   "agencia": {
     "nombre": "${FG_AGENCY:nicecatch-functiongraph}",

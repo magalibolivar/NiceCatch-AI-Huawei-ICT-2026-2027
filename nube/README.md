@@ -258,10 +258,15 @@ con un modelo de lenguaje de Huawei Cloud (ModelArts Studio / MaaS, API compatib
   `borrar_recordatorio` y `clima`. El mismo temporizador de cada minuto los manda a todos los
   contactos: un turno avisa el día anterior y 2 h antes; la medicación, a la hora (puede repetirse
   todos los días). Con `NICECATCH_RESUMEN_HORA=8`, a las 8 llega un resumen con los recordatorios
-  de hoy y el clima. Los recordatorios repiten lo que cargó la familia: el agente no sugiere dosis
+  de hoy, el clima y el movimiento y la noche de ayer. **La titular lo ajusta desde Telegram**
+  (`/ajustes`, por chat privado): cambia la hora, lo apaga o elige qué partes trae (recordatorios,
+  clima, movimiento, noche), con botones o con órdenes como `/ajustes hora 9` o
+  `/ajustes sin clima` (`nicecatch/ajustes.py`, se guarda en `nicecatch/config/resumen.json` de
+  OBS; la variable queda como valor por defecto). Nadie más puede cambiarlo y apagarlo no toca
+  las alertas. Los recordatorios repiten lo que cargó la familia: el agente no sugiere dosis
   ni horarios. Viven en su propio objeto de OBS (`nicecatch/reminders.json`) y un error ahí nunca
   frena el escalamiento de una alerta.
-- **Sin LLM** andan `/estado`, `/alertas`, `/resumen`, `/recordatorios`, `/clima` y
+- **Sin LLM** andan `/estado`, `/alertas`, `/resumen`, `/recordatorios`, `/clima`, `/ajustes` y
   `/recordar AAAA-MM-DD HH:MM texto` (para la demo o si no hay créditos).
 - **Servidor MCP** (`mcp_server/server.py`): las mismas 14 herramientas para Nexent, la
   plataforma de agentes de Huawei Cloud o cualquier cliente MCP. Lee el historial y los

@@ -1,5 +1,5 @@
 {
- "generado": "2026-12-12 23:18:25 -0300",
+ "generado": "2026-12-12 23:21:18 -0300",
  "pruebas": [
   {
    "suite": "nube/escalation",
@@ -42,7 +42,7 @@
    "passed": 44,
    "total": 44,
    "ok": true,
-   "s": 1.3,
+   "s": 2.1,
    "ultima_linea": "Dispositivo: nicecatch-master-001"
   },
   {
@@ -64,7 +64,7 @@
    "passed": 74,
    "total": 74,
    "ok": true,
-   "s": 1.2,
+   "s": 1.3,
    "ultima_linea": "RESULTADO: OK (74/74)"
   },
   {
@@ -108,7 +108,7 @@
    "passed": 34,
    "total": 34,
    "ok": true,
-   "s": 2.6,
+   "s": 2.9,
    "ultima_linea": "RESULTADO: OK (34/34)"
   },
   {
@@ -123,6 +123,17 @@
    "ultima_linea": "RESULTADO: OK (58/58)"
   },
   {
+   "suite": "nube/ajustes",
+   "tipo": "unitaria + integración",
+   "que_prueba": "/ajustes: la titular elige por Telegram la hora y las partes del resumen de la mañana; nadie más puede",
+   "rc": 0,
+   "passed": 19,
+   "total": 19,
+   "ok": true,
+   "s": 0.1,
+   "ultima_linea": "RESULTADO: OK (19/19)"
+  },
+  {
    "suite": "nube/web",
    "tipo": "integración (servidor local)",
    "que_prueba": "Landing: archivos completos, sin restos del lienzo; servidor con CSP, videos con Range y nada fuera de web/",
@@ -130,7 +141,7 @@
    "passed": 23,
    "total": 23,
    "ok": true,
-   "s": 0.6,
+   "s": 0.1,
    "ultima_linea": "GET /panel/api/yo -> 401"
   },
   {
@@ -141,7 +152,7 @@
    "passed": null,
    "total": null,
    "ok": true,
-   "s": 0.2,
+   "s": 0.3,
    "ultima_linea": "OK"
   },
   {
@@ -163,7 +174,7 @@
    "passed": 6,
    "total": 6,
    "ok": true,
-   "s": 10.9,
+   "s": 11.0,
    "ultima_linea": "RESULTADO: OK (6/6)"
   },
   {
@@ -196,7 +207,7 @@
    "passed": 16,
    "total": 16,
    "ok": true,
-   "s": 0.5,
+   "s": 0.7,
    "ultima_linea": "RESULTADO: OK (16/16)"
   },
   {

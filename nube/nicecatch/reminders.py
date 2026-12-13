@@ -171,7 +171,8 @@ class Reminders:
             self.store.save(data)
         return out
 
-    def daily_digest(self, hour: int | None, weather_line: Callable[[], str] | None = None) -> str | None:
+    def daily_digest(self, hour: int | None, weather_line: Callable[[], str] | None = None,
+                     recordatorios: bool = True) -> str | None:
         """Resumen de la mañana, una vez por día entre `hour` y `hour` + DIGEST_VENTANA_H (hora local).
         Fuera de esa ventana no sale: si la función estuvo caída o se configuró tarde, no llega un
         «Buen día» a la noche; se manda al día siguiente."""
@@ -189,7 +190,9 @@ class Reminders:
         self.store.save(data)
         todays = [r for r in self.list() if self._local_date(r["cuando"]) == today]
         lines = [f"☀️ ¡Buen día! Hoy es {DIAS[local.weekday()]} {local:%d/%m}", ""]
-        if todays:
+        if not recordatorios:
+            lines.pop()
+        elif todays:
             lines.append("🗓️ Para hoy:")
             lines += [f"• {datetime.fromtimestamp(r['cuando'], self.tz):%H:%M} {r['texto']}" for r in todays]
         else:

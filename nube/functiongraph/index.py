@@ -55,6 +55,8 @@ Variables de entorno (Configuración > Variables de entorno de la función):
   MODELARTS_URL                          (opcional) URL del servicio en tiempo real
   MODELARTS_TOKEN                        (opcional) token IAM; si falta, usa el de la agencia
   MODELARTS_TIMEOUT_S                    (opcional, por defecto 3)
+  OBS_AJUSTES_KEY                        ajustes del resumen que elige la titular con /ajustes (por defecto
+                                         nicecatch/config/resumen.json)
   NICECATCH_TITULAR                      quien usa el collar, titular de sus datos (panel web), JSON:
                                          {"nombre":"Ana","tg_id":"123"} (su usuario de Telegram)
   NICECATCH_PANEL_URL                    dirección pública del panel, por ejemplo https://panel.midominio.com/panel
@@ -80,6 +82,7 @@ from nicecatch import analyze_window_message  # noqa: E402
 from nicecatch.escalation import Escalator, JsonFileStore, ObsStore, parse_contacts, sos_key  # noqa: E402
 from nicecatch.agent import Agent  # noqa: E402
 from nicecatch.alerts import on_collar_fall, on_wearer_ok, on_window_decision  # noqa: E402
+from nicecatch import ajustes as AJ  # noqa: E402
 from nicecatch import metricas as MET  # noqa: E402
 from nicecatch.history import RECORDED_TYPES, JsonlHistory, ObsHistory, decision_record, make_record  # noqa: E402
 from nicecatch.notify import (answer_callback, callback_from_update, get_updates,  # noqa: E402
@@ -200,12 +203,51 @@ def _collar_de_metricas(context) -> str:
     return _env(context, "NICECATCH_COLLAR") or (_metricas(context).store_para("ultimo.json").load() or {}).get("device", "")
 
 
-def _texto_metricas(context) -> str | None:
+def _texto_metricas(context, movimiento: bool = True, noche: bool = True) -> str | None:
     """Movimiento y noche de AYER (el resumen sale a la mañana), comparado con sus 14 días."""
+    if not movimiento and not noche:
+        return None
     tz = _tz()
     ayer = (datetime.fromtimestamp(time.time(), tz) - timedelta(days=1)).strftime("%Y-%m-%d")
     inf = MET.informe(_metricas(context, _collar_de_metricas(context)), ayer, tz)
-    return MET.texto_resumen(inf, _env(context, "NICECATCH_PERSONA") or "")
+    return MET.texto_resumen(inf, _env(context, "NICECATCH_PERSONA") or "", movimiento=movimiento, noche=noche)
+
+
+def _ajustes_store(context):
+    if _env(context, "OBS_BUCKET"):
+        return _obs_store(context, _env(context, "OBS_AJUSTES_KEY", "nicecatch/config/resumen.json"))
+    return JsonFileStore(_env(context, "NICECATCH_AJUSTES_FILE", "/tmp/nicecatch_ajustes.json"))
+
+
+def _ajustes(context) -> dict:
+    """Hora y partes del resumen que eligió la titular (/ajustes); NICECATCH_RESUMEN_HORA es el valor por defecto."""
+    h = str(_env(context, "NICECATCH_RESUMEN_HORA") or "").strip()
+    return AJ.cargar(_ajustes_store(context), int(h) if h.isdigit() else None)
+
+
+def _es_titular(context, tg_id) -> bool:
+    t = _titular(context)
+    if t and str(t.get("tg_id")) == str(tg_id):
+        return True
+    p = _personas_panel(context).get(str(tg_id)) or {}
+    return p.get("rol") == "titular"
+
+
+def _ajustes_telegram(context, chat_id, tg_id, orden: str = "") -> dict:
+    """/ajustes (o un botón cfg:…) en el chat privado de la titular: cambia y muestra los ajustes."""
+    token = _env(context, "TELEGRAM_BOT_TOKEN")
+    if not _es_titular(context, tg_id):
+        send_telegram(token, chat_id, "🔒 El resumen de la mañana lo configura quien usa el collar.")
+        return {"ajustes": False}
+    cfg, msg = _ajustes(context), ""
+    if orden:
+        cfg, msg = AJ.aplicar(cfg, orden)
+        if msg:
+            AJ.guardar(_ajustes_store(context), cfg)
+        else:
+            msg = "🤔 No entendí. Probá «/ajustes hora 9», «/ajustes sin clima» o «/ajustes apagado»."
+    sent = send_telegram(token, chat_id, (msg + "\n\n" if msg else "") + AJ.texto(cfg), buttons=AJ.botones(cfg))
+    return {"ajustes": True, "cambio": bool(orden and msg), "sent": sent.get("sent")}
 
 
 def _aviso_inactividad(esc, context) -> list[dict]:
@@ -245,13 +287,14 @@ def _send_reminders(esc, context) -> list[dict]:
     rem = _reminders(context)
     token = _env(context, "TELEGRAM_BOT_TOKEN")
     send = lambda chat, text: send_telegram(token, chat, text)  # noqa: E731
-    hour = _env(context, "NICECATCH_RESUMEN_HORA")
+    cfg = _ajustes(context)  # hora y partes que eligió la titular
+    p = cfg["partes"]
     items = rem.due()
-    digest = rem.daily_digest(int(hour) if str(hour or "").strip().isdigit() else None,
-                              _weather(context).short_text)
+    digest = rem.daily_digest(cfg["hora"], _weather(context).short_text if p["clima"] else None,
+                              recordatorios=p["recordatorios"])
     if digest:
         try:
-            extra = _texto_metricas(context)
+            extra = _texto_metricas(context, movimiento=p["movimiento"], noche=p["noche"])
         except Exception:  # sin métricas el resumen sale igual
             extra = None
         if extra:
@@ -566,6 +609,10 @@ def _handle_update(update, esc, context) -> dict:
     cb = callback_from_update(update)
     if not cb:
         return _agent_message(update, esc, context)
+    if cb["data"].startswith("cfg:"):  # botones de /ajustes (no son de una alerta)
+        answer_callback(_env(context, "TELEGRAM_BOT_TOKEN"), cb["id"], "Listo")
+        out = _ajustes_telegram(context, cb["chat_id"], cb.get("from_id") or cb["chat_id"], cb["data"][4:])
+        return {"trigger": "telegram", "ok": True, "button": cb["data"], **out}
     res = esc.handle_callback(cb["data"], cb["chat_id"], cb.get("from_name"))
     answer_callback(_env(context, "TELEGRAM_BOT_TOKEN"), cb["id"],
                     res.get("toast", "Listo") if res.get("ok") else res.get("reason", ""))
@@ -592,6 +639,12 @@ def _agent_message(update, esc, context) -> dict:
         sent = send_telegram(token, m["chat_id"], "🔒 Por privacidad, al asistente se le pregunta por chat "
                                                   "privado: escribime directo 👋")
         return {"trigger": "telegram", "ok": True, "agent": False, "grupo": True, "sent": sent.get("sent")}
+    cmd = m["text"].strip().split(maxsplit=1)
+    if cmd and cmd[0].lower().split("@")[0] == "/ajustes":
+        if name is None and not _es_titular(context, m.get("from_id") or m["chat_id"]):
+            return {"trigger": "telegram", "ok": True, "ignored": True}  # a desconocidos no se les contesta
+        out = _ajustes_telegram(context, m["chat_id"], m.get("from_id") or m["chat_id"], cmd[1] if len(cmd) > 1 else "")
+        return {"trigger": "telegram", "ok": True, **out}
     personas = _personas_panel(context)
     quien = personas.get(str(m.get("from_id") or m["chat_id"])) if personas else None
     if quien is None and name is None:  # ni contacto ni persona del panel

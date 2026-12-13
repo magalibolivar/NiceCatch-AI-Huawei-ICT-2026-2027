@@ -74,7 +74,8 @@ HELP = ("Podés preguntarme cosas como «¿cómo estuvo esta semana?», «¿por 
         "«recordale el turno con la cardióloga el jueves a las 15:30», «¿cómo durmió anoche?» o «¿cómo está el día?».\n"
         "Comandos rápidos: /estado /alertas /resumen /recordatorios /clima\n"
         "/recordar AAAA-MM-DD HH:MM texto\n"
-        "/no_detectada HH:MM qué pasó (una caída que NiceCatch no avisó)")
+        "/no_detectada HH:MM qué pasó (una caída que NiceCatch no avisó)\n"
+        "/ajustes: hora y contenido del resumen de la mañana (solo quien usa el collar)")
 
 AFFIRMATIVE = re.compile(r"^\s*(s[ií]|dale|confirmo|confirmado|ok|okey|de acuerdo|pausala|pausá|hacelo)\b", re.I)
 
