@@ -235,8 +235,8 @@ EN = {
         "An acceleration and rotation sensor, like the one in phones, follows movement. It records no images or sound. If you pause it, it stops measuring.",
     "Un solo botón: mantenerlo 3 segundos pide ayuda; un toque corto pausa o reanuda la detección. Se carga por USB-C.":
         "A single button: hold it for 3 seconds to ask for help; a short press pauses or resumes detection. It charges over USB-C.",
-    "Una caja chica, impresa en 3D, con cuatro piezas adentro. Animación sin audio armada por Matías Montiel a partir del diseño del prototipo. Las etiquetas del video están en español.":
-        "A small 3D-printed case with four parts inside. Silent animation made by Matías Montiel from the prototype design. The video labels are in Spanish.",
+    "Una caja chica, impresa en 3D, con cuatro piezas adentro. El video muestra cómo funciona el collar. Las etiquetas están en español.":
+        "A small 3D-printed case with four parts inside. The video shows how the pendant works. The labels are in Spanish.",
     "Una placa enchufada que escucha al collar sin pasar por el WiFi y manda los avisos a la nube. Si no hay Internet, los guarda.":
         "A plugged-in board that listens to the pendant without going through WiFi and sends alerts to the cloud. If there is no Internet, it keeps them.",
     "Una red neuronal entrenada con MindSpore corre dentro del collar: si ve una caída, avisa aunque no haya Internet.":
