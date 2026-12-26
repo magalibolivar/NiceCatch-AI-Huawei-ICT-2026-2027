@@ -16,4 +16,14 @@ replaceOnce('el.querySelectorAll("[data-act]").forEach((b) => b.onclick = () => 
   'el.querySelectorAll("[data-act]").forEach((b) => { if (["atender","confirmar","resolver","clasificar","permiso","cerrarSesion"].includes(b.dataset.act)) { b.disabled = true; b.title = "Acción deshabilitada en la demo"; } else b.onclick = () => ACCIONES[b.dataset.act](b.dataset); });');
 mkdirSync(dist, { recursive: true });
 writeFileSync(new URL('panel-html.mjs', dist), 'export default ' + JSON.stringify(html) + ';\n');
+const demoHtml=html.replace('const API = BASE + "/api/";','const API = "/panel/demo/api/";');
+if(demoHtml===html)throw new Error('Demo API anchor missing');
+writeFileSync(new URL('panel-demo-html.mjs',dist),'export default '+JSON.stringify(demoHtml)+';\n');
+const privateHtml=html
+  .replace('document.getElementById("salir").hidden = true;','document.getElementById("salir").onclick = async () => { const r=await fetch(API+"salir",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"}); if(r.ok)location.replace("/panel/"); else alert("No se pudo cerrar la sesión."); };')
+  .replace('Solo lectura','Solo lectura · Acceso autenticado de prueba')
+  .replace('Sin conexión al collar ni a Telegram','Sin conexión al collar ni a Telegram <button id="pilot-exit" type="button" style="margin-left:10px">Cerrar sesión</button>')
+  .replace('const raiz = document.getElementById("raiz");','const raiz = document.getElementById("raiz"); document.getElementById("pilot-exit").onclick=async()=>{ const r=await fetch("/panel/api/salir",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:"{}"});if(r.ok)location.replace("/panel/");else alert("No se pudo cerrar la sesión."); };');
+if(privateHtml===html||!privateHtml.includes('pilot-exit'))throw new Error('Private panel anchors missing');
+writeFileSync(new URL('panel-private-html.mjs',dist),'export default '+JSON.stringify(privateHtml)+';\n');
 console.log('Panel de prueba generado: ' + fileURLToPath(src));
