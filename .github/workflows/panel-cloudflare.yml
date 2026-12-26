@@ -39,6 +39,7 @@ jobs:
         run: |
           node deploy/panel/build.mjs
           node deploy/panel/test.mjs
+          node deploy/panel/huawei-probe.test.mjs
           npm exec --yes --package=wrangler@4.173.1 -- wrangler deploy --config deploy/panel/wrangler.jsonc --dry-run
 
       - name: Deploy only the existing staging Worker
