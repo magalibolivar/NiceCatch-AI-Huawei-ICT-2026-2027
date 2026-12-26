@@ -25,6 +25,13 @@ assert.equal((await handleProbe(request(),{...env,HU_PROBE_SK:undefined},{now,fe
 let r=await handleProbe(request(),env,{now,fetchImpl}); assert.equal(r.status,200);
 assert.deepEqual(await r.json(),{ok:true,source:'huaweicloud-functiongraph',mode:'probe',httpStatus:200,functionStatus:200});
 assert.equal(calls,1);
+const emptyStream=new Request(endpoint,{method:'POST',headers:{authorization:'Bearer '+token},body:new ReadableStream({start(c){c.close()}}),duplex:'half'});
+assert.notEqual(emptyStream.body,null);
+assert.equal((await handleProbe(emptyStream,env,{now,fetchImpl})).status,200);
+assert.equal(calls,2);
+const nonemptyStream=new Request(endpoint,{method:'POST',headers:{authorization:'Bearer '+token},body:new ReadableStream({start(c){c.enqueue(new Uint8Array([123]));c.close()}}),duplex:'half'});
+assert.equal((await handleProbe(nonemptyStream,env,{now,fetchImpl})).status,404);
+assert.equal(calls,2);
 r=await handleProbe(request(),env,{now,fetchImpl:async()=>Response.json({error_code:'APIG.0301',error_msg:'secret should never appear'},{status:403})});
 assert.equal(r.status,502); assert.deepEqual(await r.json(),{ok:false,error:'upstream_http',httpStatus:403,code:'APIG.0301'});
 r=await handleProbe(request(),env,{now,fetchImpl:async()=>Response.json({statusCode:401,isBase64Encoded:false,body:'{}'})});

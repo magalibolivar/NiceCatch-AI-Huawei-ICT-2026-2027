@@ -39,9 +39,24 @@ export async function handleProbe(req,env={},options={}) {
   const now=options.now??Date.now(), expiry=Date.parse(env.HU_PROBE_EXPIRES_AT||'');
   const url = new URL(req.url), token=req.headers.get('authorization')?.match(/^Bearer ([a-f0-9]{64})$/)?.[1];
   const denied=()=>response({error:'No encontrado'},404);
-  if (url.hostname!==WORKER_HOST || url.pathname!==PROBE_PATH || url.search || req.method!=='POST' || req.body !== null ||
+  if (url.hostname!==WORKER_HOST || url.pathname!==PROBE_PATH || url.search || req.method!=='POST' ||
       !Number.isFinite(expiry) || now>=expiry || expiry-now>2*60*60*1000 || !token ||
       !sameHash(await sha256(token),env.HU_PROBE_AUTH_SHA256||'')) return denied();
+  // Some HTTP runtimes represent a zero-byte POST as a non-null stream.
+  // Authenticate first; reject the first nonempty chunk, without buffering or forwarding it.
+  if(req.body!==null) {
+    const reader=req.body.getReader();
+    try {
+      let empty=false;
+      for(let i=0;i<4;i++) {
+        const {done,value}=await reader.read();
+        if(done) { empty=true; break; }
+        if(value?.byteLength) break;
+      }
+      if(!empty) { void reader.cancel().catch(()=>{}); return denied(); }
+    } catch { return denied(); }
+    finally { reader.releaseLock(); }
+  }
   if(!env.HU_PROBE_PROJECT_ID || !env.HU_PROBE_AK || !env.HU_PROBE_SK) return response({ok:false,error:'missing_configuration'},503);
   try {
     const signed=await signProbe(env.HU_PROBE_PROJECT_ID,env.HU_PROBE_AK,env.HU_PROBE_SK,now);
