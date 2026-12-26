@@ -3,5 +3,12 @@
   "main": "./worker.mjs",
   "compatibility_date": "2026-12-26",
   "workers_dev": true,
-  "keep_vars": true
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "database_name": "nicecatch-panel-private-test",
+      "binding": "PANEL_SESSIONS",
+      "database_id": "32f52051-fff8-4806-8a41-d4781a7fab14"
+    }
+  ]
 }

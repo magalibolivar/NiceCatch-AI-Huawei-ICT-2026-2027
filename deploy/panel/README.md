@@ -1,37 +1,29 @@
-# NiceCatch: publicación independiente del panel (M11, etapa 1)
+# NiceCatch panel - synthetic access pilot
 
-El Worker existente **nicecatch-panel** es una vista de prueba aislada, con datos ficticios,
-sin login real ni conexión al collar, OBS, FunctionGraph o Telegram. Reutiliza el HTML original
-de `nube/nicecatch/panel_web/index.html`, sin modificarlo. El build añade una banda de demo y
-deshabilita las acciones de escritura. Las consultas devuelven únicamente fixtures sintéticos.
+The existing nicecatch-panel Worker serves /panel/ with an authentication gate.
+The pilot uses a single synthetic identity and a dedicated D1 test database.
+Until the Telegram issuer and Huawei data adapter are approved, no real data or
+Telegram calls are available. Only synthetic data is shown to authenticated users.
+The read-only public example remains available at /panel/demo/.
 
-No hay credenciales, bindings, reglas DNS, rutas del dominio principal ni escrituras en esta etapa.
-**No es el panel privado listo para producción.** Las pruebas de un enlace de un solo uso, cookies,
-revocación y sesiones con el backend real pertenecen a la etapa 2.
+The Worker stores only the HMAC signing key as an encrypted secret
+(PANEL_LOGIN_SIGNING_KEY), and D1 stores only token/session hashes with an opaque
+synthetic subject, expiry and revocation. Links are one-use and issued out of band.
+Never commit or log keys, links, sessions or cookies. Untrusted malformed or forged
+links/cookies are rejected before D1, and writes require exact same origin.
+Only the existing trusted domains are handled. No public issuance route.
 
-## Configuración única (igual que la landing, pero independiente)
+GitHub Actions builds, tests and deploys the existing Worker on merges to main.
+The D1 binding points at the isolated test database; keep_vars preserves encrypted
+secrets. No changes to the landing, Huawei function, OBS or DNS are made here.
 
-1. Cloudflare → Workers & Pages → **nicecatch-panel** → Settings → Builds → API token for external CI/CD.
-   Crear un token del alcance mínimo permitido para desplegar ese Worker; revisar los permisos antes
-   de aprobarlo. No reutilizar el token de `nicecatch-landing`. Si Cloudflare requiere permisos de
-   scripts para toda la cuenta, evaluar la ampliación antes de continuar.
-2. GitHub → Settings → Secrets and variables → Actions: agregar el secreto del repositorio
-   `CLOUDFLARE_PANEL_API_TOKEN` y reutilizar la variable existente `CLOUDFLARE_ACCOUNT_ID`.
-   No registrar el token en el código, ni enviarlo por chat.
-3. Validar el PR; fusionar a main **solo tras configurar el secreto y aprobar el alcance**.
-   `NiceCatch panel` publica solo en el Worker nuevo al hacer merge y comprueba la URL de pruebas:
-   https://nicecatch-panel.montiel-matias.workers.dev/panel/.
-4. En PRs únicamente se ejecutan pruebas y un dry-run. No se despliega ni se requiere un token.
-   El flujo de la landing se mantiene intacto.
+Local verification:
 
-## Probar en local (Node y Wrangler)
+    node deploy/panel/build.mjs
+    node deploy/panel/test.mjs
+    node deploy/panel/huawei-probe.test.mjs
+    node deploy/panel/private-session/sessions.test.mjs
+    npm exec --yes --package=wrangler@4.173.1 -- wrangler deploy --config deploy/panel/wrangler.jsonc --dry-run
 
-```sh
-node deploy/panel/build.mjs
-node deploy/panel/test.mjs
-npm exec --yes --package=wrangler@4.173.1 -- wrangler deploy --config deploy/panel/wrangler.jsonc --dry-run
-npm exec --yes --package=wrangler@4.173.1 -- wrangler dev --config deploy/panel/wrangler.jsonc --local
-```
-
-Abrir http://localhost:8787/panel/ . Para revertir, revertir el PR por el flujo normal.
-No agregar rutas de producción hasta probar autorización y sesión HTTPS con el equipo.
+The last session test requires Node with built-in SQLite. It uses three independent
+local connections and synthetic values to verify atomic one-use redemption.
