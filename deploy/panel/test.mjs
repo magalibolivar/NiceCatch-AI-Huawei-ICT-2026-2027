@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import worker from './worker.mjs';
+const req = (path,method='GET') => worker.fetch(new Request('https://demo.example'+path,{method}));
+let result = req('/');
+assert.equal(result.status,302);
+assert.equal(result.headers.get('location'),'/panel/');
+result = req('/panel/');
+assert.equal(result.status,200);
+assert.equal(result.headers.get('cache-control'),'no-store');
+assert.equal(result.headers.get('x-robots-tag'),'noindex, nofollow');
+const html=await result.text();
+assert.match(html,/DEMO · Datos ficticios · Solo lectura/);
+assert.match(html,/Acción deshabilitada en la demo/);
+assert.match(html,/VISTAS/);
+for (const route of ['yo','resumen','alertas','actividad','actividad?periodo=mes','noches','recordatorios','permisos','accesos','sesiones']) {
+  const r=req('/panel/api/'+route);
+  assert.equal(r.status,200,route);
+  assert.equal(r.headers.get('cache-control'),'no-store');
+  assert.ok((await r.json()),route);
+}
+const week=await req('/panel/api/actividad').json();
+assert.equal(week.dias.length,7);
+assert.ok(week.dias.some(d=>d.pasos===null));
+assert.equal((await req('/panel/api/actividad?periodo=mes').json()).dias.length,28);
+assert.equal(req('/panel/entrar').status,404);
+assert.equal(req('/panel/api/canjear','POST').status,405);
+assert.equal(req('/panel/api/permisos/demo-familiar','PUT').status,405);
+assert.equal(req('/panel/api/alertas/demo-alerta-1/resolver','POST').status,405);
+assert.equal(req('/panel/api/inventado').status,404);
+assert.equal(req('/.git/config').status,404);
+assert.equal(await req('/panel/','HEAD').text(),'');
+console.log('Smoke tests: demo aislada, vistas, datos sintéticos, seguridad y métodos OK.');
