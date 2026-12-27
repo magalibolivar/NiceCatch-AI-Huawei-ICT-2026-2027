@@ -2,6 +2,7 @@ import demoHtml from './dist/panel-demo-html.mjs';
 import privateHtml from './dist/panel-private-html.mjs';
 import { demoData } from './fixtures.mjs';
 import { PROBE_PATH, handleProbe } from './huawei-probe.mjs';
+import { DEVICE_PATH, handleDevice } from './device-ingress.mjs';
 import {auth,getSubject,loginHtml,loginJs} from './login.mjs';
 const hosts=new Set(['nicecatch.com.ar','nicecatch-panel.montiel-matias.workers.dev']);
 const baseHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'};
@@ -13,6 +14,7 @@ export default {
     const url=new URL(request.url),path=url.pathname,head=request.method==='HEAD',read=head||request.method==='GET';
     if(path===PROBE_PATH)return handleProbe(request,env);
     if(!hosts.has(url.hostname)||url.protocol!=='https:')return json({error:'No encontrado'},404,head);
+    if(path===DEVICE_PATH)return handleDevice(request,env);
     if(path==='/panel/api/canjear'||path==='/panel/api/salir')return auth(request,env,json);
     if(!read)return json({error:'Solo lectura'},405);
     if(path==='/'||path==='/panel')return new Response(null,{status:302,headers:{...baseHeaders,Location:'/panel/'}});
