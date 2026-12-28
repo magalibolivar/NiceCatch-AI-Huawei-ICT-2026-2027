@@ -18,7 +18,7 @@ assert.match(renderView('actividad',es,status),/Pasos por intervalo simulado/);
 assert.match(renderView('noches',es,status),/15 min/);
 assert.match(renderView('noches',es,status),/No mide sueño/);
 assert.match(renderView('recordatorios',es,status),/Integración pendiente/);
-assert.match(renderView('permisos',es,status),/Todavía no está integrada/);
+assert.match(renderView('permisos',es,status),/Crear invitación/);
 assert.match(renderView('sesiones',es,status),/Cerrar esta sesión/);
 assert.match(html,/\.side nav/);
 assert.match(html,/\/panel\/owner\.js/);

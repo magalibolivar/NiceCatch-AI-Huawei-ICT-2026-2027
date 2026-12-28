@@ -1,3 +1,4 @@
+import {acceptInvite,guestLogin} from './guest-pilot.mjs';
 import {sha256} from './huawei-probe.mjs';
 import {issue} from './private-session/sessions.mjs';
 import {seal} from './login.mjs';
@@ -45,8 +46,18 @@ export async function handleTelegram(req,e,now=Date.now()){
    const row=await e.PANEL_SESSIONS.prepare('UPDATE telegram_pilot SET owner_ref=?,claim_hash=NULL,claim_expires_at=NULL,claimed_at=? WHERE device_id=? AND owner_ref IS NULL AND claim_hash=? AND claim_expires_at>? RETURNING device_id').bind(ref,t,DEVICE,await sha256(data.code),t).first();
    return result({ok:!!row});
   }
+  if(data.action==='accept_invite'&&Object.keys(data).length===3&&typeof data.code==='string'){
+   const accepted=await acceptInvite(e.PANEL_SESSIONS,ref,data.code,t);
+   return result(accepted?{ok:true,verification:accepted.verification}:{ok:false});
+  }
   if(data.action==='login'&&Object.keys(data).length===2){
-   if(!await currentOwner(e.PANEL_SESSIONS,ref))return result({ok:false,reason:'not_owner'});
+   if(!await currentOwner(e.PANEL_SESSIONS,ref)){
+    const guest=await guestLogin(e.PANEL_SESSIONS,ref,t);
+    if(!guest)return result({ok:false,reason:'not_owner'});
+    if(guest.wait)return result({ok:false,reason:'wait'});
+    const link=await issue(e.PANEL_SESSIONS,guest.subject,t);
+    return result({ok:true,role:'guest',url:'https://nicecatch.com.ar/panel/#'+await seal(e.PANEL_LOGIN_SIGNING_KEY,'link',link.link)});
+   }
    const row=await e.PANEL_SESSIONS.prepare('UPDATE telegram_pilot SET last_link_at=? WHERE device_id=? AND owner_ref=? AND (last_link_at IS NULL OR last_link_at<=?) RETURNING device_id').bind(t,DEVICE,ref,t-15).first();
    if(!row)return result({ok:false,reason:'wait'});
    const link=await issue(e.PANEL_SESSIONS,ref,t);
