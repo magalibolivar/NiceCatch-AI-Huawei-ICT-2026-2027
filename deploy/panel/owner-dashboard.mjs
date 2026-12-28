@@ -47,11 +47,11 @@ export function renderView(view,events,status){
     const m=events.filter(e=>e.metrics&&e.metrics.lying_minutes>0);
     return '<h1>Noches (estimadas por movimiento)</h1><div class="aviso" style="background:var(--azul);color:var(--azult)"><b>No mide sueño.</b> Solo se muestran los minutos de postura acostada que confirmó Huawei; no hay noches completas ni hora de acostarse real.</div><section class="card"><h2>Postura acostada</h2><span style="font-size:30px;font-weight:800;color:var(--bordo)">'+(m.length?a.lying+' min':'Sin datos')+'</span>'+m.map(e=>'<div class="sw"><span>'+esc(title(e))+'<br><small class="muted">'+esc(date(e.received_at))+'</small></span><b>'+e.metrics.lying_minutes+' min</b></div>').join('')+'</section>'+statsNotice(events);
   }
-  if(view==='permisos')return '<h1>Personas y permisos</h1><section class="card"><b>Titular verificado por Telegram</b><span class="muted">Acceso al collar virtual nicecatch-sim-001. Todavía no está integrada la invitación de otros usuarios ni la gestión de permisos desde este panel.</span></section>';
+  if(view==='permisos')return '<h1>Personas y permisos</h1><section class="card"><b>Invitar a alguien al panel virtual</b><p class="muted">Los permisos son solo de lectura. No agregan a nadie a los avisos de emergencia de Telegram.</p><form id="invite-form" style="display:grid;gap:10px"><label>Nombre para identificar a la persona<br><input name="label" maxlength="40" required placeholder="Ej. Amigo de prueba" style="padding:10px; width:100%; border:1px solid var(--borde);border-radius:8px"></label><label>Qué puede ver<br><select name="scope" style="padding:10px;width:100%;border:1px solid var(--borde);border-radius:8px">'+scopeOptions('activity')+'</select></label><button class="btn">Crear invitación (15 min)</button></form><div id="invite-message" role="status" style="overflow-wrap:anywhere"></div></section><div class="fila" style="justify-content:space-between"><h2>Invitaciones y accesos</h2><button class="btn2" id="invite-refresh">Actualizar lista</button></div><div id="invite-list" style="display:grid;gap:12px">Consultando…</div>';
   if(view==='recordatorios')return '<h1>Recordatorios</h1><section class="card"><b>Integración pendiente</b><span class="muted">El simulador no envía recordatorios. No se muestran recordatorios ficticios como datos reales.</span></section>';
   return '<h1>Sesiones</h1><section class="card"><b>Sesión de titular activa</b><span class="muted">Ingresa desde el bot de Telegram. Todavía no está integrada la administración de otras sesiones.</span><button class="btn2" id="signout-view">Cerrar esta sesión</button></section>';
 }
-if(typeof document!=='undefined'){
+if(typeof document!=='undefined'&&document.body.dataset.mode!=='guest'){
  let events=[],status=null,view=SECC.some(x=>x[0]===location.hash.slice(1))?location.hash.slice(1):'inicio',loaded=false,loading=false,error=false;
  const root=document.getElementById('raiz');
  const nav=()=>SECC.map(([k,n])=>'<button class="nav-b" data-view="'+k+'" '+(view===k?'aria-current="page"':'')+'>'+ico(k)+esc(n)+'</button>').join('');
@@ -60,6 +60,7 @@ if(typeof document!=='undefined'){
    root.innerHTML='<div class="app"><aside class="side"><span class="marca">nice<b>catch</b></span><nav aria-label="Secciones">'+nav()+'</nav><div class="muted" style="margin-top:auto">Titular verificado por Telegram<br><a href="/panel/demo/">Ver demo con datos ficticios</a><br><button id="signout" class="btn2" style="margin-top:10px;width:100%">Cerrar sesión</button></div></aside><div class="main"><header class="top"><span class="marca">nice<b>catch</b></span><span class="chip" style="background:var(--rosa);color:var(--bordo)">Collar virtual</span></header><main id="vista" tabindex="-1"><div class="fila" style="justify-content:space-between"><span class="muted">Datos sintéticos confirmados por Huawei</span><button id="refresh" class="btn2" '+(loading?'disabled':'')+'>'+ (loading?'Actualizando…':'Actualizar')+'</button></div>'+(error?'<div class="aviso" role="status" style="background:var(--rojof)">No se pudieron consultar los datos. Intentá actualizar.</div>':loaded?(view==='mas'?'<h1>Más</h1><section class="card">'+SECC.slice(4).map(([k,n])=>'<button class="nav-b" data-view="'+k+'">'+ico(k)+esc(n)+'</button>').join('')+'<a href="/panel/demo/">Ver demo ficticia</a></section>':renderView(view,events,status)):'<div class="card" role="status">Consultando los datos de Huawei…</div>')+'</main><nav class="tabs" aria-label="Secciones">'+mobile()+'</nav></div></div>';
    root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;history.replaceState(null,'','#'+view);render();document.getElementById('vista').focus();});
    document.getElementById('refresh').onclick=load;
+   if(view==='permisos'&&loaded&&!error)void invitationUI();
    for(const id of ['signout','signout-view']){const el=document.getElementById(id);if(el)el.onclick=async()=>{try{const r=await fetch('/panel/api/salir',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error();location.replace('/panel/');}catch{alert('No se pudo cerrar la sesión.');}};}
  }
  async function load(){if(loading)return;loading=true;error=false;render();try{
@@ -70,5 +71,86 @@ if(typeof document!=='undefined'){
    if(s.virtual!==true||d.virtual!==true||!Array.isArray(d.events))throw Error('invalid');
    status=s;events=d.events;loaded=true;
  }catch{events=[];status=null;loaded=false;error=true;}finally{loading=false;render();}}
+ void load();
+}
+
+// The invitation code stays in the titular's browser only. No email/Telegram send
+// happens here, and the candidate must provide a separate bot verification code.
+const scopeNames={activity:'Actividad y noches',alerts:'Alertas simuladas',both:'Actividad y alertas'};
+const scopeOptions=current=>Object.entries(scopeNames).map(([k,n])=>'<option value="'+k+'" '+(k===current?'selected':'')+'>'+esc(n)+'</option>').join('');
+async function invitationUI(){
+ const box=document.getElementById('invite-list'),form=document.getElementById('invite-form'),info=document.getElementById('invite-message');
+ if(!box||!form||!info)return;
+ const api='/panel/api/collar/invitaciones';
+ async function request(body){
+   const opt={credentials:'same-origin',cache:'no-store'};
+   if(body){opt.method='POST';opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(body);}
+   const r=await fetch(api,opt);
+   if(r.status===401||r.status===403){location.replace('/panel/');throw Error('access');}
+   if(!r.ok)throw Error(r.status===409?'La solicitud venció, ya se aplicó o alcanzaste el límite.':'No se pudo completar la operación.');
+   return r.json();
+ }
+ function setInfo(t){info.textContent=t}
+ function toggleBusy(b){for(const e of [...form.querySelectorAll('button,input,select'),...box.querySelectorAll('button,input,select')])e.disabled=b;}
+ async function reload(){
+   try{const {invites}=await request();if(!box.isConnected)return;
+     box.innerHTML=invites.length?invites.map(g=>{
+       const status={pending:'Esperando a la persona',accepted:'Esperando tu aprobación',approved:'Acceso autorizado'}[g.state];
+       return '<section class="card"><div class="fila" style="justify-content:space-between"><b>'+esc(g.label)+'</b><span class="chip" style="background:var(--rosa);color:var(--bordo)">'+esc(status)+'</span></div><span class="muted">'+esc(scopeNames[g.scope])+(g.state==='approved'?'':' · vence '+esc(date(g.expires_at*1000)))+'</span>'+
+       (g.state==='accepted'?'<label>Escribí el código de verificación que te compartió esa persona por fuera del bot.<br><input maxlength="8" autocomplete="off" spellcheck="false" data-verify="'+esc(g.id)+'" placeholder="8 caracteres" style="padding:10px;border:1px solid var(--borde);border-radius:8px;width:100%"></label><button class="btn" data-action="approve" data-id="'+esc(g.id)+'">Aprobar invitado</button>':'')+
+       (g.state==='approved'?'<label>Permisos del panel <select data-scope="'+esc(g.id)+'" style="width:100%;padding:10px;border:1px solid var(--borde);border-radius:8px">'+scopeOptions(g.scope)+'</select></label><button class="btn2" data-action="scope" data-id="'+esc(g.id)+'">Guardar permisos</button>':'')+
+       '<button class="btn2" data-action="revoke" data-id="'+esc(g.id)+'">'+(g.state==='approved'?'Revocar acceso':'Cancelar invitación')+'</button></section>';
+     }).join(''):'<section class="card"><b>Por ahora solo vos tenés acceso.</b><span class="muted">Creá una invitación para probar con otra cuenta de Telegram.</span></section>';
+     box.querySelectorAll('[data-action]').forEach(btn=>btn.onclick=async()=>{
+       const {action,id}=btn.dataset,body={action,id};
+       if(action==='approve'){
+         body.verification=box.querySelector('[data-verify="'+id+'"]').value.trim().toUpperCase();
+         if(!/^[A-F0-9]{8}$/.test(body.verification)){setInfo('Ingresá los 8 caracteres que te envió la persona.');return;}
+         if(!confirm('¿Confirmás que la persona que te dio ese código es la que querés autorizar?'))return;
+       }
+       if(action==='scope') {body.scope=box.querySelector('[data-scope="'+id+'"]').value;if(!confirm('¿Confirmás el cambio de permisos del panel?'))return;}
+       if(action==='revoke'&&!confirm('¿Cancelar este acceso? La persona dejará de recibir datos al consultar nuevamente.'))return;
+       toggleBusy(true);try{await request(body);setInfo(action==='approve'?'Invitado autorizado. Ya puede pedir /panel en Telegram.':action==='scope'?'Permisos actualizados.':'Acceso cancelado.');await reload();}catch(e){setInfo(e.message);}finally{toggleBusy(false);}
+     });
+   }catch(e){box.textContent='No se pudieron consultar las invitaciones.';setInfo(e.message);}
+ }
+ form.onsubmit=async e=>{
+   e.preventDefault();const label=form.elements.label.value.trim(),scope=form.elements.scope.value;if(!label)return;
+   toggleBusy(true);
+   try{const r=await request({action:'create',label,scope});const cmd='/aceptar '+r.code;info.textContent='Copiá este comando y compartilo únicamente con la persona que querés invitar. Debe enviarlo al bot privado de NiceCatch dentro de 15 minutos.';
+     const output=document.createElement('p');output.style.overflowWrap='anywhere';const b=document.createElement('b');b.textContent=cmd;output.append(b);info.append(output);
+     const copy=document.createElement('button');copy.type='button';copy.className='btn2';copy.textContent='Copiar comando';copy.onclick=async()=>{try{await navigator.clipboard.writeText(cmd);copy.textContent='Copiado';}catch{copy.textContent='Seleccioná el comando y copialo';}};info.append(copy);
+     form.reset();await reload();
+   }catch(e){setInfo(e.message);}finally{toggleBusy(false);}
+ };
+ document.getElementById('invite-refresh').onclick=reload;
+ await reload();
+}
+function guestActivity(rows){
+ const total=k=>rows.reduce((n,e)=>n+e.metrics[k],0),max=Math.max(1,...rows.map(e=>e.metrics.steps));
+ return '<div class="grid">'+kpi('Pasos estimados',rows.length?num.format(total('steps')):'—','Intervalos compartidos')+kpi('Actividad',rows.length?total('active_minutes')+' min':'—',total('minutes')+' min de datos')+kpi('Postura acostada',rows.length?total('lying_minutes')+' min':'—','No mide sueño')+'</div><section class="card"><h2>Actividad compartida</h2>'+(rows.length?'<div class="owner-bars">'+rows.slice().reverse().map(e=>'<div class="owner-bar-row"><span>'+esc(title(e))+'<br><small class="muted">'+esc(simTime.format(new Date(e.metrics.simulated_end_unix*1000)))+'</small></span><span class="owner-track"><span style="width:'+100*e.metrics.steps/max+'%"></span></span><b>'+num.format(e.metrics.steps)+'</b></div>').join('')+'</div>':'<p class="muted">Todavía no hay datos compartidos.</p>')+'</section>';
+}
+function guestAlerts(rows){return '<section class="card"><h2>Alertas simuladas compartidas</h2><p class="muted">No son emergencias reales ni avisos de Telegram.</p>'+(rows.length?rows.map(e=>'<div class="sw"><span><b>'+esc(title(e))+'</b><br><span class="muted">'+esc(date(e.received_at))+(e.decision?' · '+esc(decision(e)):'')+'</span></span><span class="chip" style="background:var(--rosa);color:var(--bordo)">'+e.simulated_incidents+' prueba</span></div>').join(''):'<p class="muted">Todavía no hay incidentes de prueba compartidos.</p>')+'</section>';}
+export function renderGuest(view,d){
+ const a=d.activity,b=d.alerts;
+ const activity=Array.isArray(a),alert=Array.isArray(b);
+ if(view==='actividad'&&activity)return '<h1>Actividad</h1>'+guestActivity(a);
+ if(view==='noches'&&activity)return '<h1>Noches</h1><section class="card"><h2>Postura acostada</h2><b>'+a.reduce((n,e)=>n+e.metrics.lying_minutes,0)+' min registrados</b><p class="muted">No mide sueño. No hay noches completas verificadas.</p></section>';
+ if(view==='alertas'&&alert)return '<h1>Alertas</h1>'+guestAlerts(b);
+ return '<h1>Collar virtual compartido</h1><p>Tu acceso es de solo lectura. El titular decide qué podés ver.</p>'+(activity?guestActivity(a):'')+(alert?guestAlerts(b):'');
+}
+if(typeof document!=='undefined'&&document.body.dataset.mode==='guest'){
+ let d=null,view='inicio',busy=false,failure='';
+ const root=document.getElementById('raiz');
+ const available=()=>SECC.filter(([k])=>k==='inicio'||(k==='alertas'&&Array.isArray(d?.alerts))||(['actividad','noches'].includes(k)&&Array.isArray(d?.activity)));
+ function render(message=''){
+   if(d&&!available().some(([k])=>k===view))view='inicio';
+   const nav=cl=>available().map(([k,n])=>'<button class="'+cl+'" data-v="'+k+'" '+(k===view?'aria-current="page"':'')+'>'+ico(k)+esc(n)+'</button>').join('');
+   root.innerHTML='<div class="app"><aside class="side"><span class="marca">nice<b>catch</b></span><nav>'+nav('nav-b')+'</nav></aside><div class="main"><header class="top"><span class="marca">nice<b>catch</b></span><span class="chip" style="background:var(--rosa);color:var(--bordo)">Invitado · solo lectura</span></header><main id="vista" tabindex="-1"><div class="fila"><button class="btn2" id="guest-refresh" '+(busy?'disabled':'')+'>Actualizar</button><button class="btn2" id="guest-exit">Cerrar sesión</button></div>'+(d?renderGuest(view,d):'<div class="card" role="status">'+esc(message||failure||'Consultando permisos…')+'</div>')+'</main><nav class="tabs">'+nav('tab')+'</nav></div></div>';
+   root.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{view=b.dataset.v;void load();});
+   document.getElementById('guest-refresh').onclick=load;
+   document.getElementById('guest-exit').onclick=async()=>{try{const r=await fetch('/panel/api/salir',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});if(r.ok)location.replace('/panel/');}catch{}};
+ }
+ async function load(){if(busy)return;busy=true;d=null;failure='';render();try{const r=await fetch('/panel/api/collar/invitado',{credentials:'same-origin',cache:'no-store'});if(r.status===401||r.status===403){location.replace('/panel/');return;}if(!r.ok)throw Error();const next=await r.json();if(next.role!=='invitado'||next.virtual!==true)throw Error();d=next;render();}catch{d=null;failure='No se pudieron consultar los datos.';}finally{busy=false;render();}}
  void load();
 }

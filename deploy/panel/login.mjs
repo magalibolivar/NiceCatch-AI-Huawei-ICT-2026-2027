@@ -1,3 +1,4 @@
+import {isGuest,guestGrant} from './guest-pilot.mjs';
 import {redeem,sessionSubject,revoke} from './private-session/sessions.mjs';
 const COOKIE='__Host-nc_panel';
 const tokenPattern=/^[A-Za-z0-9_-]{43}$/;
@@ -27,6 +28,7 @@ export const configured=env=>keyValid(env.PANEL_LOGIN_SIGNING_KEY)&&!!env.PANEL_
 async function allowedSubject(env,subject){
   const db=env.PANEL_SESSIONS;
   if(subject==='synthetic-pilot')return true;
+  if(isGuest(subject))return keyValid(env.NC_TELEGRAM_BRIDGE_KEY)&&!!await guestGrant(db,subject);
   return keyValid(env.NC_TELEGRAM_BRIDGE_KEY)&&typeof subject==='string'&&/^telegram-pilot-[a-f0-9]{64}$/.test(subject)&&!!await db.prepare('SELECT device_id FROM telegram_pilot WHERE device_id=? AND owner_ref=?').bind('nicecatch-sim-001',subject).first();
 }
 export async function getSubject(req,env){
@@ -35,7 +37,7 @@ export async function getSubject(req,env){
   const subject=raw?await sessionSubject(env.PANEL_SESSIONS,raw):null;
   return await allowedSubject(env,subject)?subject:null;
 }
-async function smallBody(req){
+export async function smallBody(req){
   if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get('Content-Type')||'')) throw new Error('content');
   const n=req.headers.get('Content-Length');
   if(n!==null&&(!/^\d+$/.test(n)||Number(n)>1024))throw new Error('size');

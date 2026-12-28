@@ -1,0 +1,7 @@
+# Virtual collar guests
+
+The titular opens Personas y permisos, enters a label and chooses activity, alerts or both. Share the one-use /aceptar command manually (15 minutes). The invited person sends it to the private NiceCatch bot; the bot returns an eight-character verification code. The titular verifies the person's identity out-of-band and enters that code in the panel. After approval the guest asks /panel, redeems the existing single-use login link and receives a read-only view. Change scopes or revoke in Personas y permisos. A revoked grant cannot be restored by an existing cookie, even after a new invite for the same account.
+
+D1 `guests.sql` is additive. The bridge verifies existing time-bound HMAC. Only the Telegram pseudonymous reference is stored, never raw ID. The current grant participates in the DB query; guest endpoints contain narrowly projected activity OR alerts (or both), not the full receipt bundle. Does not grant emergency recipient permissions, assistant access, or alter original notification history. New commands are restricted to a private bot chat. Existing owner, demo and status paths remain intact. No real Telegram notices were tested by automated tests.
+
+Validation: node deploy/panel/build.mjs; node deploy/panel/guest-pilot.test.mjs; python -B nube/tests/test_telegram_pilot.py. Production pilot requires a second real Telegram account to complete the manual invite flow.

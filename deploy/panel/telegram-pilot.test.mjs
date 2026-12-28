@@ -7,7 +7,7 @@ import {handleClaim,handleTelegram,CLAIM_PATH,BRIDGE_PATH} from './telegram-pilo
 import {sha256} from './huawei-probe.mjs';
 import {storeConfirmedStatus} from './device-status.mjs';
 const sql=new DatabaseSync(':memory:');
-for(const name of ['schema.sql','telegram-pilot.sql','device-status.sql','simulation.sql'])sql.exec(readFileSync(new URL('./private-session/'+name,import.meta.url),'utf8'));
+for(const name of ['schema.sql','telegram-pilot.sql','device-status.sql','simulation.sql','guests.sql'])sql.exec(readFileSync(new URL('./private-session/'+name,import.meta.url),'utf8'));
 let hits=0;
 const db={prepare(q){hits++;return {bind(...args){const s=sql.prepare(q);return {async first(){return s.get(...args)??null},async run(){return s.run(...args)},async all(){return {results:s.all(...args)}}}}}}};
 const host='https://nicecatch.com.ar',key='b'.repeat(64),token='c'.repeat(64),now=Date.now();

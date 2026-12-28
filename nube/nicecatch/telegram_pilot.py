@@ -9,6 +9,8 @@ import urllib.request
 URL = "https://nicecatch.com.ar/panel/internal/v1/telegram"
 KEY = re.compile(r"[a-f0-9]{64}")
 CODE = re.compile(r"nc1_[A-Za-z0-9_-]{22}")
+INVITE = re.compile(r"nci1_[A-Za-z0-9_-]{22}")
+VERIFY = re.compile(r"[A-F0-9]{8}")
 ID = re.compile(r"[1-9][0-9]{0,15}")
 LINK = re.compile(r"https://nicecatch\.com\.ar/panel/#[A-Za-z0-9_-]{43}\.[a-f0-9]{64}")
 
@@ -45,27 +47,37 @@ def pilot_message(message, key, call=request_bridge):
         return None
     name = cmd[0].lower()
     claim = name == "/vincular"
+    invite = name == "/aceptar"
     login = (name == "/panel" and len(cmd) == 1) or cmd == ["/start", "panel"]
-    if not claim and not login:
+    if not claim and not login and not invite:
         return None
     sender = message.get("from_id")
     if message.get("chat_type") != "private" or not isinstance(sender, str) or not ID.fullmatch(sender) or sender != message.get("chat_id"):
         return None
     if claim and (len(cmd) != 2 or not CODE.fullmatch(cmd[1])):
         return "Usa /vincular seguido del codigo que aparece en tu collar virtual."
-    payload = {"action": "claim" if claim else "login", "telegram_id": sender}
-    if claim:
+    if invite and (len(cmd) != 2 or not INVITE.fullmatch(cmd[1])):
+        return "Usa /aceptar seguido del codigo de invitacion del titular."
+    payload = {"action": "claim" if claim else "accept_invite" if invite else "login", "telegram_id": sender}
+    if claim or invite:
         payload["code"] = cmd[1]
     try:
         res = call(key, payload)
     except Exception:
         # Never include bearer material, payload or exception details in logs.
-        return "No pude conectar con la vinculacion de prueba. Intenta nuevamente." if claim else None
+        return "No pude conectar con la vinculacion o invitacion de prueba. Intenta nuevamente." if claim or invite else None
     if claim:
         return ("Collar virtual vinculado. Escribi /panel para ingresar como titular."
                 if res.get("ok") is True else "Codigo invalido, vencido o collar ya vinculado. Si ya sos titular, usa /panel.")
+    if invite:
+        verification = res.get("verification")
+        if res.get("ok") is True and isinstance(verification, str) and VERIFY.fullmatch(verification):
+            return ("Solicitud de acceso recibida. Compartile al titular este codigo de verificacion por privado: "
+                    + verification + ". Cuando lo apruebe, escribi /panel. No te agrega a los avisos de emergencia.")
+        return "Invitacion invalida, vencida o ya utilizada. Pedi otra al titular."
     if res.get("ok") is True and isinstance(res.get("url"), str) and LINK.fullmatch(res["url"]):
-        return "Acceso de titular al collar virtual (un solo uso, vence en 15 minutos):\n" + res["url"]
+        role = "invitado" if res.get("role") == "guest" else "titular"
+        return "Acceso de " + role + " al collar virtual (un solo uso, vence en 15 minutos):\n" + res["url"]
     if res.get("reason") == "wait":
         return "Espera 15 segundos antes de pedir otro enlace."
     return None
