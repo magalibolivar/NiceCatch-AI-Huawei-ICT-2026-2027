@@ -23,7 +23,8 @@ def request_bridge(key, payload):
     stamp = str(int(time.time()))
     sig = hmac.new(key.encode("ascii"), stamp.encode("ascii") + b"\n" + body, hashlib.sha256).hexdigest()
     req = urllib.request.Request(URL, data=body, method="POST", headers={
-        "Content-Type": "application/json", "X-NC-Time": stamp, "X-NC-Signature": sig
+        "Content-Type": "application/json", "X-NC-Time": stamp, "X-NC-Signature": sig,
+        "User-Agent": "NiceCatch-FunctionGraph/1.0 (+https://nicecatch.com.ar)"
     })
     with urllib.request.build_opener(NoRedirect).open(req, timeout=4) as res:
         raw = res.read(2049)
