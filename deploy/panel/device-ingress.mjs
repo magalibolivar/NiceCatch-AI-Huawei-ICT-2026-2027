@@ -1,4 +1,5 @@
 import { sha256, canonicalRequest } from './huawei-probe.mjs';
+import {storeConfirmedStatus} from './device-status.mjs';
 export const DEVICE_PATH='/panel/device/v1/events';
 const DEVICE_ID='nicecatch-sim-001';
 const HOST='functiongraph.sa-brazil-1.myhuaweicloud.com';
@@ -60,7 +61,13 @@ export async function handleDevice(req,env={},options={}){
     if(parsed.statusCode!==200||parsed.isBase64Encoded!==false||typeof parsed.body!=='string')return response({error:'respuesta_invalida'},502);
     const b=JSON.parse(parsed.body);
     if(b.device_id!==DEVICE_ID||b.type!=='status'||b.stored!==true)return response({error:'respuesta_invalida'},502);
-    return response({ok:true,device_id:DEVICE_ID,type:'status',stored:true});
+    let panel_synced=false;
+    try{
+      const confirmed=options.confirmedNow?.()??Date.now();
+      await storeConfirmedStatus(env.PANEL_SESSIONS,event.notify_data.body.content.active,now,confirmed);
+      panel_synced=true;
+    }catch{/* Huawei already accepted; never say it failed or invent a receipt. */}
+    return response({ok:true,device_id:DEVICE_ID,type:'status',stored:true,panel_synced});
   }catch{return response({error:'backend_no_disponible'},502);}
 }
 
