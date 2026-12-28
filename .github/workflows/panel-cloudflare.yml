@@ -42,6 +42,7 @@ jobs:
           node deploy/panel/huawei-probe.test.mjs
           node deploy/panel/device-ingress.test.mjs
           node deploy/panel/telegram-pilot.test.mjs
+          node deploy/panel/simulation-ingress.test.mjs
           npm exec --yes --package=wrangler@4.173.1 -- wrangler deploy --config deploy/panel/wrangler.jsonc --dry-run
 
       - name: Deploy only the existing staging Worker
