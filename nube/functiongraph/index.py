@@ -742,6 +742,16 @@ def handler(event, context):
         if "/panel" in (event.get("path") or ""):
             return _panel_http(event, context)
         return _telegram_webhook(event, context)
+    if event.get("accion") == "nicecatch_virtual_batch_v1":
+        # This path never reaches the live escalator, connectivity store or Telegram.
+        from nicecatch.simulation_cloud import process
+        if set(event) != {"accion", "batch"} or not _env(context, "OBS_BUCKET"):
+            return _reply({"error": "simulation_unavailable"}, 503)
+        try:
+            result, status = process(event["batch"], lambda key: _obs_store(context, key))
+            return _reply(result, status)
+        except Exception:
+            return _reply({"error": "simulation_unavailable"}, 503)
     if event.get("accion") == "exportar_etiquetas":   # paso 4 del ciclo (evento de prueba manual)
         return _export_labels(event, context)
     if event.get("accion") == "demo_ventana":          # ventana de FallAllD como si la mandara un collar

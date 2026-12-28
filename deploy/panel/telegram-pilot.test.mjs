@@ -7,9 +7,9 @@ import {handleClaim,handleTelegram,CLAIM_PATH,BRIDGE_PATH} from './telegram-pilo
 import {sha256} from './huawei-probe.mjs';
 import {storeConfirmedStatus} from './device-status.mjs';
 const sql=new DatabaseSync(':memory:');
-for(const name of ['schema.sql','telegram-pilot.sql','device-status.sql'])sql.exec(readFileSync(new URL('./private-session/'+name,import.meta.url),'utf8'));
+for(const name of ['schema.sql','telegram-pilot.sql','device-status.sql','simulation.sql'])sql.exec(readFileSync(new URL('./private-session/'+name,import.meta.url),'utf8'));
 let hits=0;
-const db={prepare(q){hits++;return {bind(...args){const s=sql.prepare(q);return {async first(){return s.get(...args)??null},async run(){return s.run(...args)}}}}}};
+const db={prepare(q){hits++;return {bind(...args){const s=sql.prepare(q);return {async first(){return s.get(...args)??null},async run(){return s.run(...args)},async all(){return {results:s.all(...args)}}}}}}};
 const host='https://nicecatch.com.ar',key='b'.repeat(64),token='c'.repeat(64),now=Date.now();
 const env={NC_TELEGRAM_BRIDGE_KEY:key,PANEL_LOGIN_SIGNING_KEY:'d'.repeat(64),NC_DEVICE_SHA256:await sha256(token),NC_DEVICE_EXPIRES_AT:new Date(now+3600000).toISOString(),PANEL_SESSIONS:db};
 const makeClaim=(auth=token)=>new Request(host+CLAIM_PATH,{method:'POST',headers:{Authorization:'Bearer '+auth}});
@@ -47,6 +47,8 @@ assert.equal((await client('/panel/api/canjear','POST',headers,{token:link.url.s
 assert.match(await (await client('/panel/','GET',{Cookie:cookie})).text(),/Mi collar virtual/);
 await assertJson(await client('/panel/api/yo','GET',{Cookie:cookie}),{device_id:'nicecatch-sim-001',role:'titular',virtual:true});
 assert.equal((await client('/panel/api/collar/estado')).status,401);
+assert.equal((await client('/panel/api/collar/simulaciones')).status,401);
+assert.deepEqual((await (await client('/panel/api/collar/simulaciones','GET',{Cookie:cookie})).json()).events,[]);
 const statusHeaders={Cookie:cookie};
 let st=await (await client('/panel/api/collar/estado','GET',statusHeaders)).json();assert.equal(st.status,null);
 await storeConfirmedStatus(db,true,now-1000,now-950);

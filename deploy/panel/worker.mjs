@@ -6,6 +6,7 @@ import { DEVICE_PATH, handleDevice } from './device-ingress.mjs';
 import {auth,getSubject,loginHtml,loginJs} from './login.mjs';
 import {CLAIM_PATH,BRIDGE_PATH,handleClaim,handleTelegram,isTelegramSubject} from './telegram-pilot.mjs';
 import {DEVICE_STATUS_PATH,readConfirmedStatus,ownerHtml,ownerJs} from './device-status.mjs';
+import {SIM_PATH,SIM_READ,handleSimulation,readSimulationReceipts} from './simulation-ingress.mjs';
 const hosts=new Set(['nicecatch.com.ar','nicecatch-panel.montiel-matias.workers.dev']);
 const baseHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'};
 const csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
@@ -17,6 +18,7 @@ export default {
     if(path===PROBE_PATH)return handleProbe(request,env);
     if(!hosts.has(url.hostname)||url.protocol!=='https:')return json({error:'No encontrado'},404,head);
     if(path===DEVICE_PATH)return handleDevice(request,env);
+    if(path===SIM_PATH)return handleSimulation(request,env);
     if(path===CLAIM_PATH)return handleClaim(request,env);
     if(path===BRIDGE_PATH)return handleTelegram(request,env);
     if(path==='/panel/api/canjear'||path==='/panel/api/salir')return auth(request,env,json);
@@ -38,6 +40,12 @@ export default {
     if(path.startsWith('/panel/api/')){
       try{
         const subject=await getSubject(request,env);
+        if(path===SIM_READ){
+          if(!isTelegramSubject(subject))return json({error:'sin_permiso'},subject?403:401,head);
+          if(url.search)return json({error:'solicitud_invalida'},400,head);
+          const d=await readSimulationReceipts(env.PANEL_SESSIONS,subject);
+          return d?json(d,200,head):json({error:'sin_permiso'},403,head);
+        }
         if(path===DEVICE_STATUS_PATH){
           if(!isTelegramSubject(subject))return json({error:'sin_permiso'},subject?403:401,head);
           if(url.search)return json({error:'solicitud_invalida'},400,head);
