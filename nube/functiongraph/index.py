@@ -659,6 +659,11 @@ def _handle_update(update, esc, context) -> dict:
 def _agent_message(update, esc, context) -> dict:
     """Mensaje de texto de un contacto: lo contesta el agente. (Sin memoria entre invocaciones.)"""
     m = message_from_update(update)
+    from nicecatch.telegram_pilot import pilot_message
+    pilot = pilot_message(m, _env(context, "NC_TELEGRAM_BRIDGE_KEY"))
+    if pilot is not None:
+        sent = send_telegram(_env(context, "TELEGRAM_BOT_TOKEN"), m["chat_id"], pilot)
+        return {"trigger": "telegram", "ok": True, "pilot": True, "sent": sent.get("sent")}
     if m and m["text"].strip().lower().split("@")[0] in ("/panel", "/start panel"):
         res = _panel(context, esc).crear_link(m.get("from_id") or m["chat_id"], m.get("chat_type"))
         sent = send_telegram(_env(context, "TELEGRAM_BOT_TOKEN"), m["chat_id"],

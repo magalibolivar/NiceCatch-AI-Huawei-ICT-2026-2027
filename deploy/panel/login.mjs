@@ -24,10 +24,16 @@ function getCookie(req){
   return found.length===1?found[0].slice(COOKIE.length+1):null;
 }
 export const configured=env=>keyValid(env.PANEL_LOGIN_SIGNING_KEY)&&!!env.PANEL_SESSIONS;
+async function allowedSubject(env,subject){
+  const db=env.PANEL_SESSIONS;
+  if(subject==='synthetic-pilot')return true;
+  return keyValid(env.NC_TELEGRAM_BRIDGE_KEY)&&typeof subject==='string'&&/^telegram-pilot-[a-f0-9]{64}$/.test(subject)&&!!await db.prepare('SELECT device_id FROM telegram_pilot WHERE device_id=? AND owner_ref=?').bind('nicecatch-sim-001',subject).first();
+}
 export async function getSubject(req,env){
   if(!configured(env)) return null;
   const raw=await unseal(env.PANEL_LOGIN_SIGNING_KEY,'session',getCookie(req));
-  return raw?await sessionSubject(env.PANEL_SESSIONS,raw):null;
+  const subject=raw?await sessionSubject(env.PANEL_SESSIONS,raw):null;
+  return await allowedSubject(env,subject)?subject:null;
 }
 async function smallBody(req){
   if(!/^application\/json(?:\s*;|$)/i.test(req.headers.get('Content-Type')||'')) throw new Error('content');
@@ -57,7 +63,7 @@ export async function auth(req,env,json){
       const raw=await unseal(env.PANEL_LOGIN_SIGNING_KEY,'link',body.token);
       if(!raw)return json({error:'enlace_invalido'},401);
       const r=await redeem(env.PANEL_SESSIONS,raw);
-      if(!r||r.subject!=='synthetic-pilot'){
+      if(!r||!await allowedSubject(env,r.subject)){
         if(r)await revoke(env.PANEL_SESSIONS,r.session);
         return json({error:'enlace_invalido'},401);
       }
@@ -73,7 +79,7 @@ export async function auth(req,env,json){
     return json({error:'no_encontrado'},404);
   }catch{return json({error:'no_disponible'},503);}
 }
-export const loginHtml='<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NiceCatch | Iniciar sesión</title><style>body{margin:0;background:#f5f2f5;color:#302630;font:16px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}main{width:min(420px,calc(100% - 56px));background:#fff;border-radius:22px;padding:32px;box-shadow:0 12px 40px #42203916}.brand{font-size:27px;color:#752145;letter-spacing:-1.2px}h1{font-size:26px;margin:24px 0 12px}p{line-height:1.6;color:#655761}label{display:block;margin:20px 0 8px;font-weight:600}input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #c6b9c5;border-radius:10px;font:inherit}button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:11px;background:#752145;color:#fff;font:600 17px system-ui;cursor:pointer}a{color:#752145}small{display:block;border-top:1px solid #eee;padding-top:18px;margin-top:20px;color:#655761}</style><main><div class="brand">nice<b>catch</b></div><h1>Ingresá al panel</h1><p>El acceso está protegido. Por ahora, usá un código de prueba de un solo uso que te entrega el equipo NiceCatch.</p><form id="login"><label for="code">Código de acceso</label><input id="code" autocomplete="off" spellcheck="false" required type="password"><button>Iniciar sesión</button></form><p id="status" role="status"></p><small>Acceso piloto · todavía sin datos reales ni conexión al bot de Telegram.<br><a href="/panel/demo/">Ver demo pública con datos ficticios</a></small></main><script src="/panel/login.js" defer></script></html>';
+export const loginHtml='<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>NiceCatch | Iniciar sesión</title><style>body{margin:0;background:#f5f2f5;color:#302630;font:16px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center}main{width:min(420px,calc(100% - 56px));background:#fff;border-radius:22px;padding:32px;box-shadow:0 12px 40px #42203916}.brand{font-size:27px;color:#752145;letter-spacing:-1.2px}h1{font-size:26px;margin:24px 0 12px}p{line-height:1.6;color:#655761}label{display:block;margin:20px 0 8px;font-weight:600}input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #c6b9c5;border-radius:10px;font:inherit}button{width:100%;margin-top:14px;padding:13px;border:0;border-radius:11px;background:#752145;color:#fff;font:600 17px system-ui;cursor:pointer}a{color:#752145}small{display:block;border-top:1px solid #eee;padding-top:18px;margin-top:20px;color:#655761}</style><main><div class="brand">nice<b>catch</b></div><h1>Ingresá al panel</h1><p>El acceso está protegido. Usá el enlace personal que te entrega el bot de Telegram o un código de prueba del equipo NiceCatch.</p><form id="login"><label for="code">Código de acceso</label><input id="code" autocomplete="off" spellcheck="false" required type="password"><button>Iniciar sesión</button></form><p id="status" role="status"></p><small>Acceso piloto · aún no muestra datos reales del collar.<br><a href="/panel/demo/">Ver demo pública con datos ficticios</a></small></main><script src="/panel/login.js" defer></script></html>';
 export const loginJs=`
 const code=document.getElementById('code'),status=document.getElementById('status');
 async function enter(token){code.value='';status.textContent='Verificando el acceso…';try{const r=await fetch('/panel/api/canjear',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({token})});if(r.ok)location.replace('/panel/');else status.textContent=r.status===503?'El acceso todavía no está disponible.':'El código no es válido o ya fue utilizado.';}catch{status.textContent='No se pudo conectar.';}}
