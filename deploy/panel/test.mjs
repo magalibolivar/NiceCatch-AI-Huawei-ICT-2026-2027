@@ -39,6 +39,7 @@ assert.equal(r.status,200);const set=r.headers.get('Set-Cookie');assert.match(se
 const session=set.split(';')[0];
 assert.equal((await req('/panel/api/canjear','POST',headers,{token:signed})).status,401);
 assert.equal((await req('/panel/api/yo','GET',{Cookie:session})).status,200);
+assert.equal((await req('/panel/api/collar/estado','GET',{Cookie:session})).status,403);
 r=await req('/panel/','GET',{Cookie:session});assert.match(await r.text(),/Acceso autenticado de prueba/);
 assert.equal((await req('/panel/api/alertas/demo-alerta-1/resolver','POST',{...headers,Cookie:session},{})).status,405);
 assert.equal((await req('/panel/api/yo','GET',{Cookie:session+'; '+session})).status,401);

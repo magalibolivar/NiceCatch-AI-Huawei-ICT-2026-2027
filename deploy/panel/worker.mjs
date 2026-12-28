@@ -4,7 +4,8 @@ import { demoData } from './fixtures.mjs';
 import { PROBE_PATH, handleProbe } from './huawei-probe.mjs';
 import { DEVICE_PATH, handleDevice } from './device-ingress.mjs';
 import {auth,getSubject,loginHtml,loginJs} from './login.mjs';
-import {CLAIM_PATH,BRIDGE_PATH,handleClaim,handleTelegram,isTelegramSubject,ownerHtml,ownerJs} from './telegram-pilot.mjs';
+import {CLAIM_PATH,BRIDGE_PATH,handleClaim,handleTelegram,isTelegramSubject} from './telegram-pilot.mjs';
+import {DEVICE_STATUS_PATH,readConfirmedStatus,ownerHtml,ownerJs} from './device-status.mjs';
 const hosts=new Set(['nicecatch.com.ar','nicecatch-panel.montiel-matias.workers.dev']);
 const baseHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'};
 const csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
@@ -37,6 +38,12 @@ export default {
     if(path.startsWith('/panel/api/')){
       try{
         const subject=await getSubject(request,env);
+        if(path===DEVICE_STATUS_PATH){
+          if(!isTelegramSubject(subject))return json({error:'sin_permiso'},subject?403:401,head);
+          if(url.search)return json({error:'solicitud_invalida'},400,head);
+          const status=await readConfirmedStatus(env.PANEL_SESSIONS,subject);
+          return status?json(status,200,head):json({error:'sin_permiso'},403,head);
+        }
         if(isTelegramSubject(subject))return path==='/panel/api/yo'?json({device_id:'nicecatch-sim-001',role:'titular',virtual:true},200,head):json({error:'datos_aun_no_integrados'},404,head);
         if(subject!=='synthetic-pilot')return json({error:'sin_sesion'},401,head);
         const d=demoData(path.slice('/panel/api/'.length),url.searchParams.get('periodo'));
