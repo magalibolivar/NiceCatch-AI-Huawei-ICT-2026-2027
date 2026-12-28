@@ -4,6 +4,7 @@ import { demoData } from './fixtures.mjs';
 import { PROBE_PATH, handleProbe } from './huawei-probe.mjs';
 import { DEVICE_PATH, handleDevice } from './device-ingress.mjs';
 import {auth,getSubject,loginHtml,loginJs} from './login.mjs';
+import {CLAIM_PATH,BRIDGE_PATH,handleClaim,handleTelegram,isTelegramSubject,ownerHtml,ownerJs} from './telegram-pilot.mjs';
 const hosts=new Set(['nicecatch.com.ar','nicecatch-panel.montiel-matias.workers.dev']);
 const baseHeaders={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, nofollow'};
 const csp="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
@@ -15,6 +16,8 @@ export default {
     if(path===PROBE_PATH)return handleProbe(request,env);
     if(!hosts.has(url.hostname)||url.protocol!=='https:')return json({error:'No encontrado'},404,head);
     if(path===DEVICE_PATH)return handleDevice(request,env);
+    if(path===CLAIM_PATH)return handleClaim(request,env);
+    if(path===BRIDGE_PATH)return handleTelegram(request,env);
     if(path==='/panel/api/canjear'||path==='/panel/api/salir')return auth(request,env,json);
     if(!read)return json({error:'Solo lectura'},405);
     if(path==='/'||path==='/panel')return new Response(null,{status:302,headers:{...baseHeaders,Location:'/panel/'}});
@@ -25,14 +28,17 @@ export default {
       return d===null?json({error:'No disponible en demo'},404,head):json(d,200,head);
     }
     if(path==='/panel/login.js')return new Response(head?null:loginJs,{headers:{...baseHeaders,'Content-Type':'application/javascript; charset=utf-8'}});
+    if(path==='/panel/owner.js')return new Response(head?null:ownerJs,{headers:{...baseHeaders,'Content-Type':'application/javascript; charset=utf-8'}});
     if(path==='/panel/entrar')return page(loginHtml,head);
     if(path==='/panel/') {
-      try{return page(await getSubject(request,env)==='synthetic-pilot'?privateHtml:loginHtml,head);}
+      try{const subject=await getSubject(request,env);return page(isTelegramSubject(subject)?ownerHtml:subject==='synthetic-pilot'?privateHtml:loginHtml,head);}
       catch{return page(loginHtml,head);}
     }
     if(path.startsWith('/panel/api/')){
       try{
-        if(await getSubject(request,env)!=='synthetic-pilot')return json({error:'sin_sesion'},401,head);
+        const subject=await getSubject(request,env);
+        if(isTelegramSubject(subject))return path==='/panel/api/yo'?json({device_id:'nicecatch-sim-001',role:'titular',virtual:true},200,head):json({error:'datos_aun_no_integrados'},404,head);
+        if(subject!=='synthetic-pilot')return json({error:'sin_sesion'},401,head);
         const d=demoData(path.slice('/panel/api/'.length),url.searchParams.get('periodo'));
         return d===null?json({error:'No disponible en prueba'},404,head):json(d,200,head);
       }catch{return json({error:'no_disponible'},503,head);}
