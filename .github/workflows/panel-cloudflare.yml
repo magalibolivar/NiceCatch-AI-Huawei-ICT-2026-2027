@@ -45,6 +45,7 @@ jobs:
           node deploy/panel/simulation-ingress.test.mjs
           node deploy/panel/owner-dashboard.test.mjs
           node deploy/panel/guest-pilot.test.mjs
+          node deploy/panel/alert-recipients.test.mjs
           npm exec --yes --package=wrangler@4.173.1 -- wrangler deploy --config deploy/panel/wrangler.jsonc --dry-run
 
       - name: Deploy only the existing staging Worker

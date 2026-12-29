@@ -40,7 +40,7 @@ def gui():
     def captured(m):
         r=original_send(m);events.append(m);return r
     s.send=captured
-    state=tk.StringVar(value="Listo para enviar. Los avisos se simulan, no se mandan a contactos reales.")
+    state=tk.StringVar(value="Listo para enviar. Si el titular activó avisos, caída y SOS pueden mandar SIMULACIÓN al contacto principal.")
     tk.Label(root,text="NICECATCH / COLLAR VIRTUAL EN HUAWEI",fg="#91ead3",bg="#101c2c",font=("Segoe UI",12,"bold")).pack(anchor="w",padx=24,pady=(20,0))
     tk.Label(root,text="Simulaciones en la nube",fg="white",bg="#101c2c",font=("Segoe UI",25,"bold")).pack(anchor="w",padx=24,pady=(4,12))
     tk.Label(root,textvariable=state,fg="white",bg="#23455d",font=("Segoe UI",12),wraplength=850,justify="left",padx=15,pady=12).pack(fill="x",padx=24)
@@ -73,7 +73,7 @@ def gui():
             write("HUAWEI CONFIRMÓ | "+r["scenario"]+" | "+str(r["message_count"])+" mensajes")
             if r.get("metrics"):write("Actividad: "+json.dumps(r["metrics"],ensure_ascii=False))
             if r.get("decision"):write("IA: "+json.dumps(r["decision"],ensure_ascii=False))
-            write("Incidentes simulados: "+str(r["simulated_incidents"])+" | avisos externos: 0")
+            write("Incidentes simulados: "+str(r["simulated_incidents"])+" | consultá entrega de Telegram en Personas y permisos")
             (folder/"nube-confirmadas.jsonl").open("a",encoding="utf-8").write(json.dumps(r,ensure_ascii=False)+"\n")
             pending=None;state.set("Confirmado por Huawei. Actualizá el panel para ver el resultado.")
         else:
@@ -108,7 +108,7 @@ def gui():
     discard=ttk.Button(controls,text="Omitir reintento",command=discard_pending);discard.grid(row=3,column=1,sticky="ew",padx=4,pady=4)
     ttk.Button(controls,text="Abrir panel privado",command=lambda:os.startfile("https://nicecatch.com.ar/panel/")).grid(row=3,column=2,sticky="ew",padx=4,pady=4)
     set_buttons()
-    write("El motor local sigue aislado de Internet. Cada botón transmite un lote por un cliente HTTPS limitado al collar virtual. No envía alertas reales ni usa datos médicos.")
+    write("El motor local sigue aislado de Internet. Cada botón transmite un lote por un cliente HTTPS limitado al collar virtual. Solo puede enviar avisos etiquetados SIMULACIÓN; no usa datos médicos.")
     write("Iniciá el collar con el primer botón. Cortar el enlace simula desconexión del collar, no interrumpe Internet de la PC.")
     root.after(150,poll);root.mainloop()
 

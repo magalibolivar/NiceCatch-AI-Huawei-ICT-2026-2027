@@ -659,6 +659,13 @@ def _handle_update(update, esc, context) -> dict:
 def _agent_message(update, esc, context) -> dict:
     """Mensaje de texto de un contacto: lo contesta el agente. (Sin memoria entre invocaciones.)"""
     m = message_from_update(update)
+    from nicecatch.alert_delivery_test import handle_test
+    if m and m["text"].strip().split() and m["text"].strip().split()[0].lower().split("@")[0] == "/prueba_alertas":
+        result = handle_test(m, _env(context, "NC_TELEGRAM_BRIDGE_KEY"),
+            lambda key: _obs_store(context,key),
+            lambda chat,text: send_telegram(_env(context,"TELEGRAM_BOT_TOKEN"),chat,text),
+            getattr(esc,"contacts",[]))
+        return {"trigger":"telegram", **result}
     from nicecatch.telegram_pilot import pilot_message
     pilot = pilot_message(m, _env(context, "NC_TELEGRAM_BRIDGE_KEY"))
     if pilot is not None:
@@ -749,6 +756,12 @@ def handler(event, context):
             return _reply({"error": "simulation_unavailable"}, 503)
         try:
             result, status = process(event["batch"], lambda key: _obs_store(context, key))
+            # The stored receipt remains the isolated replay result. Optional
+            # Telegram delivery has a separate atomic claim and status in D1.
+            if status == 200:
+                from nicecatch.automatic_alert_test import deliver
+                deliver(result, _env(context,"NC_TELEGRAM_BRIDGE_KEY"),
+                        lambda chat,text:send_telegram(_env(context,"TELEGRAM_BOT_TOKEN"),chat,text))
             return _reply(result, status)
         except Exception:
             return _reply({"error": "simulation_unavailable"}, 503)

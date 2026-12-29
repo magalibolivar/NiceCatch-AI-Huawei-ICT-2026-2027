@@ -1,0 +1,64 @@
+import assert from 'node:assert/strict';
+import {createHmac} from 'node:crypto';
+import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
+import worker from './worker.mjs';
+import {BRIDGE_PATH,handleTelegram} from './telegram-pilot.mjs';
+import {renderView} from './owner-dashboard.mjs';
+const sql=new DatabaseSync(':memory:');
+for(const n of ['schema.sql','telegram-pilot.sql','device-status.sql','simulation.sql','guests.sql','alert-recipients.sql'])sql.exec(readFileSync(new URL('./private-session/'+n,import.meta.url),'utf8'));
+const db={prepare(q){return{bind(...args){const s=sql.prepare(q);return{async first(){return s.get(...args)??null},async run(){return s.run(...args)},async all(){return{results:s.all(...args)}}}}}}};
+const H='https://nicecatch.com.ar',key='a'.repeat(64),now=Date.now(),t=Math.floor(now/1000),D='nicecatch-sim-001';
+const env={NC_TELEGRAM_BRIDGE_KEY:key,PANEL_LOGIN_SIGNING_KEY:'d'.repeat(64),PANEL_SESSIONS:db};
+const ref=id=>'telegram-pilot-'+createHmac('sha256',key).update('owner:'+id).digest('hex');
+const ownerRef=ref('123456789'),guestRef=ref('987654321'),badRef=ref('333333333'),gid='b'.repeat(32),badId='c'.repeat(32);
+sql.prepare('INSERT INTO telegram_pilot(device_id,claim_issued_at,owner_ref) VALUES(?,?,?)').run(D,t,ownerRef);
+for(const [id,who,scope] of [[gid,guestRef,'alerts'],[badId,badRef,'activity']]){
+ sql.prepare("INSERT INTO panel_guest_invites(id,device_id,owner_ref,label,scope,created_at,expires_at,state,candidate_ref,guest_subject) VALUES(?,?,?,?,?,?,?,'approved',?,?)").run(id,D,ownerRef,'Guest '+id.slice(0,1),scope,t,t+900,who,'telegram-guest-'+id.repeat(2));
+}
+function bridge(body,sigkey=key,stamp=t){const raw=JSON.stringify(body);return new Request(H+BRIDGE_PATH,{method:'POST',headers:{'X-NC-Time':String(stamp),'X-NC-Signature':createHmac('sha256',sigkey).update(stamp+'\n'+raw).digest('hex')},body:raw});}
+const call=async(body,stamp=t)=>{const result=await handleTelegram(bridge(body,key,stamp),env,stamp*1000);assert.equal(result.status,200,JSON.stringify(body));return result.json()};
+const api='/panel/api/collar/contactos-alertas';
+function c(path,cookie='',method='GET',b,origin=H){return worker.fetch(new Request(H+path,{method,headers:{Cookie:cookie,Origin:origin,'Content-Type':'application/json'},...(b===undefined?{}:{body:JSON.stringify(b)})}),env);}
+async function login(id){const l=await call({action:'login',telegram_id:id});assert.equal(l.ok,true);let r=await c('/panel/api/canjear','','POST',{token:l.url.split('#')[1]});assert.equal(r.status,200);return r.headers.get('set-cookie').split(';')[0];}
+const own=await login('123456789'),guest=await login('987654321');
+assert.equal((await c(api)).status,401);assert.equal((await c(api,guest)).status,403);
+assert.equal((await c(api,guest,'POST',{recipients:[]})).status,403);
+assert.equal((await c(api,own,'POST',{recipients:[]},'https://evil.example')).status,403);
+assert.deepEqual((await(await c(api,own)).json()).order,[]);
+assert.equal((await call({action:'consent_on',telegram_id:'333333333'})).ok,false);
+assert.equal((await call({action:'consent_on',telegram_id:'111111111'})).ok,false);
+assert.equal((await call({action:'consent_on',telegram_id:'123456789'})).ok,true);
+assert.equal((await call({action:'consent_on',telegram_id:'987654321'})).ok,true);
+let d=await(await c(api,own)).json();assert.equal(d.available.length,2);assert.deepEqual(d.order,[]);
+assert.doesNotMatch(JSON.stringify(d),/123456789|987654321|cipher|contact_ref/);
+assert.doesNotMatch(JSON.stringify(sql.prepare('SELECT * FROM alert_consents').all()),/123456789|987654321/);
+const oid=d.available.find(x=>x.label.includes('titular')).id,guestid=d.available.find(x=>x.label.includes('Guest')).id;
+const batch=n=>n.toString(16).padStart(32,'0');
+const claim=(n,scenario='caida',stamp=t)=>call({action:'claim_alert',batch_id:batch(n),scenario,processed_unix:stamp},stamp);
+assert.equal((await claim(1)).ok,false,'consent is not activation');
+assert.equal((await c(api,own,'POST',{recipients:[oid,oid]})).status,400);
+assert.equal((await c(api,own,'POST',{recipients:['f'.repeat(32)]})).status,409);
+assert.equal((await c(api,own,'POST',{recipients:[oid,guestid]})).status,200);
+assert.equal((await handleTelegram(bridge({action:'claim_alert',batch_id:batch(2),scenario:'caida',processed_unix:t},'z'.repeat(64)),env,t*1000)).status,404);
+let a=await claim(2);assert.deepEqual(a,{ok:true,chat_id:'123456789'});
+assert.equal((await claim(2)).ok,false,'atomic duplicate rejected');
+assert.equal((await call({action:'finish_alert',batch_id:batch(2),sent:true})).ok,true);
+assert.equal((await call({action:'finish_alert',batch_id:batch(2),sent:false})).ok,false);
+assert.equal((await c(api,own,'POST',{recipients:[guestid,oid]})).status,200);
+assert.deepEqual(await claim(3,'sos'),{ok:true,chat_id:'987654321'});
+assert.equal((await call({action:'consent_off',telegram_id:'987654321'})).ok,true);
+assert.deepEqual(await claim(4),{ok:true,chat_id:'123456789'},'skip no consent');
+assert.equal((await call({action:'consent_on',telegram_id:'987654321'})).ok,true);
+d=await(await c(api,own)).json();assert.deepEqual(d.order,[oid],'re-consent does not reactivate old route');
+const newGuest=d.available.find(x=>x.label.includes('Guest')).id;assert.notEqual(newGuest,guestid);
+assert.equal((await c(api,own,'POST',{recipients:[newGuest,oid]})).status,200);
+sql.prepare("UPDATE panel_guest_invites SET scope='activity' WHERE id=?").run(gid);
+assert.deepEqual(await claim(5),{ok:true,chat_id:'123456789'},'scope revocation immediately excludes recipient');
+sql.prepare("UPDATE panel_guest_invites SET scope='alerts' WHERE id=?").run(gid);
+assert.deepEqual((await(await c(api,own)).json()).order,[oid],'scope regain needs consent');
+assert.equal((await c(api,own,'POST',{recipients:[]})).status,200);
+assert.equal((await claim(6,'sos')).ok,false);
+assert.match(renderView('permisos',[],null),/Contactos de alertas/);
+assert.doesNotMatch(JSON.stringify(await(await c(api,own)).json()),/123456789|987654321/);
+sql.close();console.log('Recipient pilot: explicit consent, encrypted identity, owner-only order, guest scopes, revocation, atomic claim, primary-only, no public PII OK');

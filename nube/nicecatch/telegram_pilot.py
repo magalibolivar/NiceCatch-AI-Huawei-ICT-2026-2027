@@ -49,11 +49,24 @@ def pilot_message(message, key, call=request_bridge):
     claim = name == "/vincular"
     invite = name == "/aceptar"
     login = (name == "/panel" and len(cmd) == 1) or cmd == ["/start", "panel"]
-    if not claim and not login and not invite:
+    consent = len(cmd) == 1 and name in ("/activar_alertas", "/desactivar_alertas")
+    if not claim and not login and not invite and not consent:
         return None
     sender = message.get("from_id")
     if message.get("chat_type") != "private" or not isinstance(sender, str) or not ID.fullmatch(sender) or sender != message.get("chat_id"):
         return None
+    if consent:
+        enable = name == "/activar_alertas"
+        try:
+            res = call(key, {"action": "consent_on" if enable else "consent_off", "telegram_id": sender})
+        except Exception:
+            return "No pude registrar tu preferencia. Intenta nuevamente."
+        if res.get("ok") is not True:
+            return "El titular debe autorizarte primero con permiso de alertas."
+        return ("Aceptaste recibir avisos marcados SIMULACION del collar virtual. "
+                "El titular debe agregarte en Personas y permisos > Contactos de alertas. "
+                "Para dejar de recibirlos, usa /desactivar_alertas." if enable else
+                "Dejaste de aceptar avisos de prueba del collar virtual.")
     if claim and (len(cmd) != 2 or not CODE.fullmatch(cmd[1])):
         return "Usa /vincular seguido del codigo que aparece en tu collar virtual."
     if invite and (len(cmd) != 2 or not INVITE.fullmatch(cmd[1])):
