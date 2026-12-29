@@ -1,3 +1,4 @@
+import {listRecipients,setRecipients} from './alert-recipients.mjs';
 import {isGuest,listInvites,changeInvite,readGuestPanel} from './guest-pilot.mjs';
 import demoHtml from './dist/panel-demo-html.mjs';
 import privateHtml from './dist/panel-private-html.mjs';
@@ -25,6 +26,19 @@ export default {
     if(path===CLAIM_PATH)return handleClaim(request,env);
     if(path===BRIDGE_PATH)return handleTelegram(request,env);
     if(path==='/panel/api/canjear'||path==='/panel/api/salir')return auth(request,env,json);
+    if(path==='/panel/api/collar/contactos-alertas'){
+      try{
+        const subject=await getSubject(request,env);
+        if(!isTelegramSubject(subject))return json({error:'sin_permiso'},subject?403:401,head);
+        if(url.search)return json({error:'solicitud_invalida'},400,head);
+        if(read){const r=await listRecipients(env.PANEL_SESSIONS,subject);return r?json(r,200,head):json({error:'sin_permiso'},403,head);}
+        if(request.method!=='POST')return json({error:'metodo'},405);
+        if(request.headers.get('Origin')!==url.origin)return json({error:'origen'},403);
+        let body;try{body=await smallBody(request);}catch{return json({error:'solicitud_invalida'},400);}
+        const r=await setRecipients(env.PANEL_SESSIONS,subject,body,Math.floor(Date.now()/1000));
+        return json(r.body??{error:'solicitud_no_aplicada'},r.status);
+      }catch{return json({error:'no_disponible'},503,head);}
+    }
     if(path==='/panel/api/collar/invitaciones'){
       try{
         const subject=await getSubject(request,env);

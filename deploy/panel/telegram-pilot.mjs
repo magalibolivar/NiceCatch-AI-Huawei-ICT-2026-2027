@@ -1,3 +1,4 @@
+import {registerConsent,claimDelivery,finishDelivery} from './alert-recipients.mjs';
 import {acceptInvite,guestLogin} from './guest-pilot.mjs';
 import {sha256} from './huawei-probe.mjs';
 import {issue} from './private-session/sessions.mjs';
@@ -39,9 +40,16 @@ export async function handleTelegram(req,e,now=Date.now()){
  const ts=req.headers.get('x-nc-time')||'',sig=req.headers.get('x-nc-signature')||'',t=Math.floor(now/1000);
  if(!/^\d{10}$/.test(ts)||Math.abs(Number(ts)-t)>60||!KEY.test(sig))return denied();
  let raw,data;try{raw=await bounded(req);if(!eq(await mac(e.NC_TELEGRAM_BRIDGE_KEY,ts+'\n'+raw),sig))return denied();data=JSON.parse(raw);}catch{return denied();}
- if(!data||Array.isArray(data)||typeof data!=='object'||typeof data.telegram_id!=='string'||!/^[1-9]\d{0,15}$/.test(data.telegram_id))return denied();
+ if(!data||Array.isArray(data)||typeof data!=='object')return denied();
+ // These service-only actions share the existing time-bounded HMAC bridge.
+ try{
+  if(data.action==='claim_alert'&&Object.keys(data).length===4)return result(await claimDelivery(e.PANEL_SESSIONS,e.NC_TELEGRAM_BRIDGE_KEY,data.batch_id,data.scenario,data.processed_unix,t));
+  if(data.action==='finish_alert'&&Object.keys(data).length===3)return result({ok:await finishDelivery(e.PANEL_SESSIONS,data.batch_id,data.sent,t)});
+ }catch{return result({error:'no_disponible'},503);}
+ if(typeof data.telegram_id!=='string'||!/^[1-9]\d{0,15}$/.test(data.telegram_id))return denied();
  const ref='telegram-pilot-'+await mac(e.NC_TELEGRAM_BRIDGE_KEY,'owner:'+data.telegram_id);
  try{
+  if(['consent_on','consent_off'].includes(data.action)&&Object.keys(data).length===2)return result({ok:await registerConsent(e.PANEL_SESSIONS,e.NC_TELEGRAM_BRIDGE_KEY,ref,data.telegram_id,data.action==='consent_on',t)});
   if(data.action==='claim'&&Object.keys(data).length===3&&typeof data.code==='string'&&CODE.test(data.code)){
    const row=await e.PANEL_SESSIONS.prepare('UPDATE telegram_pilot SET owner_ref=?,claim_hash=NULL,claim_expires_at=NULL,claimed_at=? WHERE device_id=? AND owner_ref IS NULL AND claim_hash=? AND claim_expires_at>? RETURNING device_id').bind(ref,t,DEVICE,await sha256(data.code),t).first();
    return result({ok:!!row});

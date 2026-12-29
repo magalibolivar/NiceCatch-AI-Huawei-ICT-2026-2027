@@ -16,7 +16,7 @@ export function aggregate(events){
   return {samples:metrics.length,steps:sum('steps'),minutes:sum('minutes'),active:sum('active_minutes'),lying:sum('lying_minutes'),incidents:events.reduce((n,e)=>n+e.simulated_incidents,0),messages:events.reduce((n,e)=>n+e.message_count,0)};
 }
 function kpi(label,value,sub){return '<div class="kpi"><span class="muted">'+esc(label)+'</span><span class="v">'+esc(value)+'</span><span class="muted">'+esc(sub)+'</span></div>'}
-function metricsCards(a){return '<div class="grid">'+kpi('Pasos (estimados)',a.samples?num.format(a.steps):'—','En los lotes recientes')+kpi('Actividad',a.samples?a.active+' min':'—',a.samples?a.minutes+' min de datos simulados':'Sin datos')+kpi('Postura acostada',a.samples?a.lying+' min':'—','No mide sueño')+kpi('Incidentes simulados',a.incidents,'No se enviaron avisos')+'</div>'}
+function metricsCards(a){return '<div class="grid">'+kpi('Pasos (estimados)',a.samples?num.format(a.steps):'—','En los lotes recientes')+kpi('Actividad',a.samples?a.active+' min':'—',a.samples?a.minutes+' min de datos simulados':'Sin datos')+kpi('Postura acostada',a.samples?a.lying+' min':'—','No mide sueño')+kpi('Incidentes simulados',a.incidents,'Consultar entrega de prueba en permisos')+'</div>'}
 function eventRows(events){
   if(!events.length)return '<p class="muted">Todavía no hay envíos confirmados.</p>';
   return events.map(e=>'<div class="sw event"><span><b>'+esc(title(e))+'</b><br><span class="muted">'+esc(date(e.received_at))+' · '+e.message_count+' mensaje(s)'+(e.metrics?' · '+num.format(e.metrics.steps)+' pasos · '+e.metrics.minutes+' min':'')+(e.paired===null?'':e.paired?' · enlace recuperado':' · enlace cortado')+(e.active===null?'':e.active?' · activo informado':' · inactivo informado')+'</span></span>'+(e.simulated_incidents?'<span class="chip" style="background:var(--rojof);color:var(--rojo)">'+e.simulated_incidents+' prueba</span>':'')+'</div>').join('');
@@ -35,8 +35,8 @@ export function renderView(view,events,status){
   }
   if(view==='alertas'){
     const incidents=events.filter(e=>e.simulated_incidents);
-    return '<h1>Alertas</h1><div class="aviso" style="background:var(--rosa);color:var(--oscuro)"><b>Solo simulaciones.</b> No son emergencias reales y no se enviaron a Telegram.</div>'+
-      (incidents.length?incidents.map(e=>'<section class="card"><div class="fila"><span class="ico" style="background:var(--rojof);color:var(--rojo)">'+ico('alertas')+'</span><div><b>'+esc(title(e))+'</b><div class="muted">'+esc(date(e.received_at))+'</div></div><span class="chip" style="background:var(--rosa);color:var(--bordo);margin-left:auto">Prueba confirmada</span></div><div class="grid">'+kpi('Incidentes',e.simulated_incidents,'Procesados por Huawei')+kpi('Mensajes',e.message_count,'Del simulador')+'</div>'+(e.decision?'<div class="aviso" style="background:var(--azul)">'+esc(decision(e))+'</div>':'')+'<p class="muted" style="margin:0">Avisos externos: '+e.external_notifications+'. No corresponde atender ni resolver esta prueba.</p></section>').join(''):'<section class="card">Todavía no hay incidentes de prueba confirmados.</section>');
+    return '<h1>Alertas</h1><div class="aviso" style="background:var(--rosa);color:var(--oscuro)"><b>Solo simulaciones.</b> No son emergencias reales. Si activaste avisos de prueba, consultá su resultado en Personas y permisos.</div>'+
+      (incidents.length?incidents.map(e=>'<section class="card"><div class="fila"><span class="ico" style="background:var(--rojof);color:var(--rojo)">'+ico('alertas')+'</span><div><b>'+esc(title(e))+'</b><div class="muted">'+esc(date(e.received_at))+'</div></div><span class="chip" style="background:var(--rosa);color:var(--bordo);margin-left:auto">Prueba confirmada</span></div><div class="grid">'+kpi('Incidentes',e.simulated_incidents,'Procesados por Huawei')+kpi('Mensajes',e.message_count,'Del simulador')+'</div>'+(e.decision?'<div class="aviso" style="background:var(--azul)">'+esc(decision(e))+'</div>':'')+'<p class="muted" style="margin:0">No corresponde atender ni resolver esta prueba. Consultá la entrega de Telegram en Personas y permisos.</p></section>').join(''):'<section class="card">Todavía no hay incidentes de prueba confirmados.</section>');
   }
   if(view==='actividad'){
     const samples=events.filter(e=>e.metrics).slice().reverse();
@@ -47,7 +47,7 @@ export function renderView(view,events,status){
     const m=events.filter(e=>e.metrics&&e.metrics.lying_minutes>0);
     return '<h1>Noches (estimadas por movimiento)</h1><div class="aviso" style="background:var(--azul);color:var(--azult)"><b>No mide sueño.</b> Solo se muestran los minutos de postura acostada que confirmó Huawei; no hay noches completas ni hora de acostarse real.</div><section class="card"><h2>Postura acostada</h2><span style="font-size:30px;font-weight:800;color:var(--bordo)">'+(m.length?a.lying+' min':'Sin datos')+'</span>'+m.map(e=>'<div class="sw"><span>'+esc(title(e))+'<br><small class="muted">'+esc(date(e.received_at))+'</small></span><b>'+e.metrics.lying_minutes+' min</b></div>').join('')+'</section>'+statsNotice(events);
   }
-  if(view==='permisos')return '<h1>Personas y permisos</h1><section class="card"><b>Invitar a alguien al panel virtual</b><p class="muted">Los permisos son solo de lectura. No agregan a nadie a los avisos de emergencia de Telegram.</p><form id="invite-form" style="display:grid;gap:10px"><label>Nombre para identificar a la persona<br><input name="label" maxlength="40" required placeholder="Ej. Amigo de prueba" style="padding:10px; width:100%; border:1px solid var(--borde);border-radius:8px"></label><label>Qué puede ver<br><select name="scope" style="padding:10px;width:100%;border:1px solid var(--borde);border-radius:8px">'+scopeOptions('activity')+'</select></label><button class="btn">Crear invitación (15 min)</button></form><div id="invite-message" role="status" style="overflow-wrap:anywhere"></div></section><div class="fila" style="justify-content:space-between"><h2>Invitaciones y accesos</h2><button class="btn2" id="invite-refresh">Actualizar lista</button></div><div id="invite-list" style="display:grid;gap:12px">Consultando…</div>';
+  if(view==='permisos')return '<h1>Personas y permisos</h1><section class="card"><h2>Contactos de alertas</h2><p>Para aceptar avisos de prueba, cada persona debe escribir <b>/activar_alertas</b> en el chat privado del bot. Podés elegir a quién avisar y ordenar la lista. En este collar virtual solo se envían avisos marcados SIMULACIÓN al primer contacto activo; no hay escalamiento todavía.</p><div class="fila"><a href="https://t.me/nicecatch_alertas_bot" target="_blank" rel="noopener">Abrir bot</a><button class="btn2" id="contacts-refresh">Actualizar contactos</button></div><div id="contacts-list" role="status">Consultando.</div><p id="contacts-message" role="status"></p><button class="btn" id="contacts-save" disabled>Guardar orden y activar avisos de prueba</button></section><section class="card"><b>Invitar a alguien al panel virtual</b><p class="muted">Los permisos son solo de lectura. No agregan a nadie a los avisos de emergencia de Telegram.</p><form id="invite-form" style="display:grid;gap:10px"><label>Nombre para identificar a la persona<br><input name="label" maxlength="40" required placeholder="Ej. Amigo de prueba" style="padding:10px; width:100%; border:1px solid var(--borde);border-radius:8px"></label><label>Qué puede ver<br><select name="scope" style="padding:10px;width:100%;border:1px solid var(--borde);border-radius:8px">'+scopeOptions('activity')+'</select></label><button class="btn">Crear invitación (15 min)</button></form><div id="invite-message" role="status" style="overflow-wrap:anywhere"></div></section><div class="fila" style="justify-content:space-between"><h2>Invitaciones y accesos</h2><button class="btn2" id="invite-refresh">Actualizar lista</button></div><div id="invite-list" style="display:grid;gap:12px">Consultando…</div>';
   if(view==='recordatorios')return '<h1>Recordatorios</h1><section class="card"><b>Integración pendiente</b><span class="muted">El simulador no envía recordatorios. No se muestran recordatorios ficticios como datos reales.</span></section>';
   return '<h1>Sesiones</h1><section class="card"><b>Sesión de titular activa</b><span class="muted">Ingresa desde el bot de Telegram. Todavía no está integrada la administración de otras sesiones.</span><button class="btn2" id="signout-view">Cerrar esta sesión</button></section>';
 }
@@ -60,7 +60,7 @@ if(typeof document!=='undefined'&&document.body.dataset.mode!=='guest'){
    root.innerHTML='<div class="app"><aside class="side"><span class="marca">nice<b>catch</b></span><nav aria-label="Secciones">'+nav()+'</nav><div class="muted" style="margin-top:auto">Titular verificado por Telegram<br><a href="/panel/demo/">Ver demo con datos ficticios</a><br><button id="signout" class="btn2" style="margin-top:10px;width:100%">Cerrar sesión</button></div></aside><div class="main"><header class="top"><span class="marca">nice<b>catch</b></span><span class="chip" style="background:var(--rosa);color:var(--bordo)">Collar virtual</span></header><main id="vista" tabindex="-1"><div class="fila" style="justify-content:space-between"><span class="muted">Datos sintéticos confirmados por Huawei</span><button id="refresh" class="btn2" '+(loading?'disabled':'')+'>'+ (loading?'Actualizando…':'Actualizar')+'</button></div>'+(error?'<div class="aviso" role="status" style="background:var(--rojof)">No se pudieron consultar los datos. Intentá actualizar.</div>':loaded?(view==='mas'?'<h1>Más</h1><section class="card">'+SECC.slice(4).map(([k,n])=>'<button class="nav-b" data-view="'+k+'">'+ico(k)+esc(n)+'</button>').join('')+'<a href="/panel/demo/">Ver demo ficticia</a></section>':renderView(view,events,status)):'<div class="card" role="status">Consultando los datos de Huawei…</div>')+'</main><nav class="tabs" aria-label="Secciones">'+mobile()+'</nav></div></div>';
    root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;history.replaceState(null,'','#'+view);render();document.getElementById('vista').focus();});
    document.getElementById('refresh').onclick=load;
-   if(view==='permisos'&&loaded&&!error)void invitationUI();
+   if(view==='permisos'&&loaded&&!error){void invitationUI();void recipientsUI();}
    for(const id of ['signout','signout-view']){const el=document.getElementById(id);if(el)el.onclick=async()=>{try{const r=await fetch('/panel/api/salir',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});if(!r.ok)throw Error();location.replace('/panel/');}catch{alert('No se pudo cerrar la sesión.');}};}
  }
  async function load(){if(loading)return;loading=true;error=false;render();try{
@@ -130,7 +130,7 @@ function guestActivity(rows){
  const total=k=>rows.reduce((n,e)=>n+e.metrics[k],0),max=Math.max(1,...rows.map(e=>e.metrics.steps));
  return '<div class="grid">'+kpi('Pasos estimados',rows.length?num.format(total('steps')):'—','Intervalos compartidos')+kpi('Actividad',rows.length?total('active_minutes')+' min':'—',total('minutes')+' min de datos')+kpi('Postura acostada',rows.length?total('lying_minutes')+' min':'—','No mide sueño')+'</div><section class="card"><h2>Actividad compartida</h2>'+(rows.length?'<div class="owner-bars">'+rows.slice().reverse().map(e=>'<div class="owner-bar-row"><span>'+esc(title(e))+'<br><small class="muted">'+esc(simTime.format(new Date(e.metrics.simulated_end_unix*1000)))+'</small></span><span class="owner-track"><span style="width:'+100*e.metrics.steps/max+'%"></span></span><b>'+num.format(e.metrics.steps)+'</b></div>').join('')+'</div>':'<p class="muted">Todavía no hay datos compartidos.</p>')+'</section>';
 }
-function guestAlerts(rows){return '<section class="card"><h2>Alertas simuladas compartidas</h2><p class="muted">No son emergencias reales ni avisos de Telegram.</p>'+(rows.length?rows.map(e=>'<div class="sw"><span><b>'+esc(title(e))+'</b><br><span class="muted">'+esc(date(e.received_at))+(e.decision?' · '+esc(decision(e)):'')+'</span></span><span class="chip" style="background:var(--rosa);color:var(--bordo)">'+e.simulated_incidents+' prueba</span></div>').join(''):'<p class="muted">Todavía no hay incidentes de prueba compartidos.</p>')+'</section>';}
+function guestAlerts(rows){return '<section class="card"><h2>Alertas simuladas compartidas</h2><p class="muted">No son emergencias reales. Los avisos de prueba se configuran por separado.</p>'+(rows.length?rows.map(e=>'<div class="sw"><span><b>'+esc(title(e))+'</b><br><span class="muted">'+esc(date(e.received_at))+(e.decision?' · '+esc(decision(e)):'')+'</span></span><span class="chip" style="background:var(--rosa);color:var(--bordo)">'+e.simulated_incidents+' prueba</span></div>').join(''):'<p class="muted">Todavía no hay incidentes de prueba compartidos.</p>')+'</section>';}
 export function renderGuest(view,d){
  const a=d.activity,b=d.alerts;
  const activity=Array.isArray(a),alert=Array.isArray(b);
@@ -153,4 +153,46 @@ if(typeof document!=='undefined'&&document.body.dataset.mode==='guest'){
  }
  async function load(){if(busy)return;busy=true;d=null;failure='';render();try{const r=await fetch('/panel/api/collar/invitado',{credentials:'same-origin',cache:'no-store'});if(r.status===401||r.status===403){location.replace('/panel/');return;}if(!r.ok)throw Error();const next=await r.json();if(next.role!=='invitado'||next.virtual!==true)throw Error();d=next;render();}catch{d=null;failure='No se pudieron consultar los datos.';}finally{busy=false;render();}}
  void load();
+}
+
+async function recipientsUI(){
+ const box=document.getElementById('contacts-list'),msg=document.getElementById('contacts-message'),save=document.getElementById('contacts-save'),refresh=document.getElementById('contacts-refresh');
+ if(!box||!msg||!save||!refresh)return;
+ let data=null,order=[],busy=false;
+ const api='/panel/api/collar/contactos-alertas';
+ async function req(body){
+   const opt={credentials:'same-origin',cache:'no-store'};
+   if(body){opt.method='POST';opt.headers={'Content-Type':'application/json'};opt.body=JSON.stringify(body);}
+   const r=await fetch(api,opt);
+   if(!r.ok)throw Error(r.status===409?'Un contacto cambió. Actualizá la lista.':'No se pudo consultar o guardar.');
+   return r.json();
+ }
+ const find=id=>data.available.find(c=>c.id===id);
+ function render(){
+   if(!box.isConnected||!data)return;
+   const label=id=>esc(find(id)?.label||'Contacto');
+   box.innerHTML='<h3>Orden de aviso</h3>'+(order.length?order.map((id,i)=>'<div class="sw"><span><b>'+(i+1)+'. '+label(id)+'</b>'+(i===0?' · Principal':'')+'</span><span><button class="btn2" data-cmd="up" data-id="'+esc(id)+'" '+(i===0?'disabled':'')+'>↑</button> <button class="btn2" data-cmd="down" data-id="'+esc(id)+'" '+(i===order.length-1?'disabled':'')+'>↓</button> <button class="btn2" data-cmd="remove" data-id="'+esc(id)+'">Quitar</button></span></div>').join(''):'<p class="muted">Ningún destinatario activado.</p>')+
+   '<h3>Contactos que aceptaron recibir avisos</h3>'+(data.available.filter(c=>!order.includes(c.id)).map(c=>'<div class="sw"><span>'+esc(c.label)+'</span><button class="btn2" data-cmd="add" data-id="'+esc(c.id)+'">Agregar</button></div>').join('')||'<p class="muted">No hay otros contactos disponibles. Enviá /activar_alertas al bot y actualizá.</p>')+
+   '<h3>Últimos envíos automáticos de prueba</h3>'+(data.deliveries.length?data.deliveries.map(d=>'<div class="sw"><span>'+esc(names[d.scenario]||d.scenario)+' · '+esc(date(d.created_at*1000))+'</span><b>'+esc({sent:'Aceptado por Telegram',failed:'Falló',claimed:'Sin confirmación'}[d.state])+'</b></div>').join(''):'<p class="muted">Sin entregas automáticas.</p>');
+   save.disabled=busy;
+   box.querySelectorAll('[data-cmd]').forEach(b=>b.onclick=()=>{
+     const id=b.dataset.id,i=order.indexOf(id);
+     if(b.dataset.cmd==='add'&&i<0&&order.length<5)order.push(id);
+     if(b.dataset.cmd==='remove'&&i>=0)order.splice(i,1);
+     if(b.dataset.cmd==='up'&&i>0)[order[i-1],order[i]]=[order[i],order[i-1]];
+     if(b.dataset.cmd==='down'&&i>=0&&i<order.length-1)[order[i+1],order[i]]=[order[i],order[i+1]];
+     msg.textContent='Cambios sin guardar.';render();
+   });
+ }
+ async function load(){try{data=await req();order=[...data.order];render();}catch(e){box.textContent=e.message;save.disabled=true;}}
+ refresh.onclick=load;
+ save.onclick=async()=>{
+   if(busy)return;
+   if(!confirm(order.length?'¿Activar avisos de simulación al contacto principal de esta lista?':'¿Desactivar los avisos de simulación?'))return;
+   busy=true;save.disabled=true;
+   try{await req({recipients:order});msg.textContent='Orden guardado.';await load();}
+   catch(e){msg.textContent=e.message;}
+   finally{busy=false;if(data)render();}
+ };
+ await load();
 }
